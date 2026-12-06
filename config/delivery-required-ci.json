@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "repository": "Mikeyphw/AppManagerX",
+  "base_branch": "custom",
+  "event": "pull_request",
+  "required_workflows": [
+    {"name": "Tests", "workflow_id": 422592734},
+    {"name": "Lint", "workflow_id": 422592735}
+  ],
+  "release_qualification": "separate"
+}

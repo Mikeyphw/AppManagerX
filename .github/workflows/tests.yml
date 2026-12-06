@@ -2,43 +2,65 @@ name: Tests
 
 on:
   push:
-    branches:
-      - 'master'
-      - 'AppManager-*'
-    paths-ignore:
-      - 'fastlane/**'
-      - 'scripts/**'
-      - '*.md'
+    branches: ['custom', 'master', 'AppManager-*']
   pull_request:
-    branches:
-      - 'master'
-      - 'AppManager-*'
-    paths-ignore:
-      - 'fastlane/**'
-      - 'scripts/**'
-      - '*.md'
+    branches: ['custom', 'master', 'AppManager-*']
+
+permissions:
+  contents: read
 
 jobs:
-  build:
+  source:
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
-      - name: Clone the repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@v4
         with:
-          submodules: 'recursive'
-      - name: Set up JDK
-        uses: actions/setup-java@v4
+          persist-credentials: false
+      - name: Local source contract
+        run: python3 -B -m unittest tests.test_appmanagerx_bootstrap -v
+  build:
+    needs: source
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
         with:
-          distribution: 'zulu'
+          fetch-depth: 0
+          submodules: recursive
+          persist-credentials: false
+      - name: Preserve upstream version mirror
+        shell: bash
+        run: |
+          if git show-ref --verify --quiet refs/heads/master; then
+            git rev-parse --verify refs/heads/master
+          else
+            git branch master refs/remotes/origin/master
+          fi
+          git merge-base HEAD master
+      - uses: actions/setup-java@v4
+        with:
+          distribution: zulu
           java-version: '21'
-          cache: 'gradle'
-      - name: Grant execute permission for gradlew
-        run: chmod +x gradlew
-      - name: Run tests
-        run: ./gradlew test
-      - name: Upload test results
+          cache: gradle
+      - name: Android SDK
+        run: sdkmanager --install 'platforms;android-36' 'build-tools;36.1.0' 'platform-tools'
+      - name: Full upstream JVM tests and preview APK
+        run: ./gradlew --no-daemon --no-parallel :app:assembleDebug test
+      - name: Verify APK and embedded privileged server payloads
+        shell: bash
+        run: |
+          python3 -B tools/appmanagerx_ci.py apk app/build/outputs/apk/debug/app-arm64-v8a-debug.apk &&
+          "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
+      - name: Upload unit test reports
         if: ${{ always() }}
         uses: actions/upload-artifact@v4
         with:
           name: unitTestResults
-          path: ./app/build/reports/tests/testDebugUnitTest/
+          path: '**/build/test-results/**/TEST-*.xml'
+      - name: Upload development preview APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: AppManagerX-preview-arm64-v8a
+          path: app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
+          if-no-files-found: error

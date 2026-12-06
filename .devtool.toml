@@ -1,0 +1,39 @@
+# Local validation is intentionally SDK-free. Android builds belong to hosted CI.
+[project]
+runner = "python"
+platform = "server"
+
+[workspace]
+default_target = "bootstrap"
+
+[targets.bootstrap]
+runner = "python"
+platform = "server"
+root = "."
+
+[python]
+manager = "auto"
+install_project = false
+
+[[test]]
+id = "appmanagerx-bootstrap"
+name = "AppManagerX source and CI contract"
+runner = "command"
+timeout_seconds = 120
+command = ["python3", "-B", "-m", "unittest", "tests.test_appmanagerx_bootstrap", "-v"]
+
+[targets.android]
+runner = "android"
+platform = "android"
+root = "."
+
+[targets.android.android]
+variant = "debug"
+
+[targets.android.android.instrumentation]
+policy = "disabled"
+
+[targets.android.tasks]
+build = [":app:assembleDebug"]
+test = ["test"]
+lint = ["lint"]

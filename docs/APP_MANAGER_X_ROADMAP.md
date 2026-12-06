@@ -1,0 +1,25 @@
+# AppManagerX roadmap
+
+Direct upstream: `ShiroiKuma0/shiroikuma-oyokanri`, branch `custom`.
+Original App Manager mirror: `master`. Preserve upstream commit history and version-pin semantics.
+Initial base: `ab3dc8f01bede9a0e9ef0da33ce4ec59ac6b0278`.
+
+| ID | Dependency | Scope | Acceptance |
+| --- | --- | --- | --- |
+| M00 | Fork | Native Devtool config; required Tests/Lint CI; manual repository-specific CI24; source tests and preview APK packaging check | Native overlay, exact hosted PR results, separately verified CI24 |
+| M01 | M00 | Compact Material main list; preserve all actions and state indicators; independent debug identity after auditing package-specific integration contracts | RecyclerView binding, accessibility, screenshot/device checks, existing operations |
+| M02 | M01 | Standard toolbar and search; retain access to existing toolbar actions | Narrow/wide layouts and search regressions |
+| M03 | M01 | Expanded app pane; preserve freeze, backup, notes, tags and profiles | Operation routing and state preservation |
+| M04 | M03 | Material dialogs, menus and controls; preserve confirmation and permission semantics | Dialog/menu action and cancellation checks |
+| M05 | M02, M04 | Consistent light/dark Material appearance; retain original customization engine and opt-in original skin | Theme migration, contrast, configuration import/export |
+| M06 | M00–M05 | Reviewed upstream synchronization and regression protection | Source-bound sync/rebase review, full hosted/device gates |
+
+## M00 operating boundaries
+
+The lightweight local target runs Python source-contract tests without Gradle or an SDK. Android compilation, APK packaging, Gradle tests and lint run in GitHub Actions. No build or release-signing credential is supplied by this overlay. The inherited debug APK (`shiroikuma.oyokanri.debug`, public development signing key) is a preview only, not an upgrade of the official release. A separate AppManagerX identity is planned with an audit of the privileged and sister-app contracts; do not blindly rename Java packages, authorities or intent actions.
+
+The existing `Tests` and `Lint` workflow names and numeric IDs are preserved. Both run on pull requests to `custom` without path exclusions. The separate `AppManagerX CI24` workflow is manual; it runs the complete discovered debug JVM test-class roster in 24 disjoint shards and verifies the exact report inventory. Normal Tests still runs the full upstream `test` task and assembles the debug APK. Lint retains the upstream configured severity policy; this is not evidence of a zero-warning lint baseline. No emulator/device or release acceptance is implied.
+
+Do not use Devtool's repository-specific Python CI24 provider for this Android project. After the manual workflow is registered on the default branch, observe its explicit run ID, source SHA, attempt, all shards and summary. Do not dispatch again solely because a prior observation is incomplete. A failed CI24 attempt must be rerun with all jobs to produce one coherent, attempt-bound roster. The summary artifact is a report, not a signed release receipt.
+
+For sync, fetch `upstream/custom` and `upstream/master`, review the range and update the mirror without rewriting unrelated history. Use a dedicated worktree and reviewed merge/rebase plan; never force-push the public branch automatically. Do not merge UI modifications into the upstream mirror. Changes to the fork's generated palette/resources must be covered by the role-generator regression.
