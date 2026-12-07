@@ -34,8 +34,6 @@
 -keep public class io.github.muntashirakon.AppManager.servermanager.** { *; }
 -keep public class io.github.muntashirakon.AppManager.server.** { *; }
 -keep public class io.github.muntashirakon.AppManager.ipc.** { *; }
-# Don't minify debug-sepcific resource file
--keep public class io.github.muntashirakon.AppManager.debug.R$raw {*;}
 # Don't minify OpenPGP API
 -keep public class org.openintents.openpgp.IOpenPgpService { *; }
 -keep public class org.openintents.openpgp.IOpenPgpService2 { *; }

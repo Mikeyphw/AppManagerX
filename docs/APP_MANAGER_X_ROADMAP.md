@@ -38,3 +38,15 @@ The other migrated Actions use Node 24 with pinned commits; the CI24 upload and
 download pairing still uses ZIP artifacts. No test, lint, APK, summary, or
 manual-only CI24 gate is removed. Hosted results remain independent of SDK-free
 local fixtures.
+
+## M00-HF02 — stale debug manual resource alias
+
+PR #2 Tests run 47740370994 and Lint run 47740370938 successfully provisioned
+and verified the SDK, then failed `:app:compileDebugJavaWithJavac` because the
+legacy debug-only `R.java` alias still linked five resources from the `:docs`
+module, which Oyokanri intentionally stopped bundling in +139. Remove that
+unreferenced alias and its obsolete shrinker keep rule. Keep the upstream docs
+module itself, HelpActivity's external-help fallback, all runtime functionality,
+and the existing build/lint/test/CI24 policy unchanged. A bootstrap regression
+rejects reintroduced references to the unbundled resource class. Hosted Android
+acceptance remains pending.

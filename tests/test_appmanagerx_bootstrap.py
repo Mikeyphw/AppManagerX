@@ -132,6 +132,23 @@ class BootstrapTests(unittest.TestCase):
                     ci.verify_sdk()
                 self.assertEqual(err.exception.returncode, 17)
 
+    def test_removed_manual_has_no_stale_debug_resource_alias(self):
+        # Oyokanri +139 intentionally stopped bundling :docs. The old debug-only
+        # R alias therefore cannot compile against the app's dependency graph.
+        app = ROOT / 'app'
+        build = (app / 'build.gradle').read_text()
+        self.assertNotRegex(build, r"(?m)^\s*\w+\s+project\(path:\s*['\"]:docs['\"]\)")
+        alias = app / 'src/debug/java/io/github/muntashirakon/AppManager/debug/R.java'
+        self.assertFalse(alias.exists())
+        for source in (app / 'src').rglob('*'):
+            if source.suffix in ('.java', '.kt'):
+                body = source.read_text()
+                with self.subTest(source=str(source.relative_to(app))):
+                    self.assertNotIn('io.github.muntashirakon.AppManager.docs.R', body)
+                    self.assertNotIn('io.github.muntashirakon.AppManager.debug.R', body)
+        self.assertNotIn('io.github.muntashirakon.AppManager.debug.R$raw',
+                         (app / 'proguard-rules.pro').read_text())
+
     def test_actual_jvm_roster_partition(self):
         items = ci.roster(ROOT)
         self.assertGreaterEqual(len(items), 24)
