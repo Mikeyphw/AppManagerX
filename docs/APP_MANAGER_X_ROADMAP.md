@@ -23,3 +23,18 @@ The existing `Tests` and `Lint` workflow names and numeric IDs are preserved. Bo
 Do not use Devtool's repository-specific Python CI24 provider for this Android project. After the manual workflow is registered on the default branch, observe its explicit run ID, source SHA, attempt, all shards and summary. Do not dispatch again solely because a prior observation is incomplete. A failed CI24 attempt must be rerun with all jobs to produce one coherent, attempt-bound roster. The summary artifact is a report, not a signed release receipt.
 
 For sync, fetch `upstream/custom` and `upstream/master`, review the range and update the mirror without rewriting unrelated history. Use a dedicated worktree and reviewed merge/rebase plan; never force-push the public branch automatically. Do not merge UI modifications into the upstream mirror. Changes to the fork's generated palette/resources must be covered by the role-generator regression.
+
+## M00-HF01 — hosted SDK setup recovery
+
+PR #2 Tests run 47718895570 and Lint run 47718895488 stopped before Gradle with
+`sdkmanager: command not found` (exit 127). Every hosted Android build lane now
+uses the reviewed SHA-pinned `android-actions/setup-android` v4.0.3 (command-line
+tools 14742923), accepts SDK licenses, installs the exact API 36 / Build Tools
+36.1.0 / platform-tools packages, and executes a fail-closed SDK preflight before
+Gradle or CodeQL. The inherited AGP owns any automatic NDK/CMake installation;
+its version selection and native build configuration are unchanged. CodeQL
+retains its existing triggers, with the same version mirror and SDK setup.
+The other migrated Actions use Node 24 with pinned commits; the CI24 upload and
+download pairing still uses ZIP artifacts. No test, lint, APK, summary, or
+manual-only CI24 gate is removed. Hosted results remain independent of SDK-free
+local fixtures.

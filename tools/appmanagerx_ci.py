@@ -197,6 +197,36 @@ def verify_apk(path: Path) -> None:
                     raise ValueError(f"Missing or corrupt server DEX: {item}")
 
 
+def verify_sdk() -> None:
+    """Fail before Gradle if the provisioned SDK is absent, wrong or unusable."""
+    home = os.environ.get("ANDROID_HOME")
+    if not home or not Path(home).is_absolute():
+        raise ValueError("ANDROID_HOME must identify the provisioned absolute SDK root")
+    root = Path(home).resolve(strict=True)
+    alternate = os.environ.get("ANDROID_SDK_ROOT")
+    if alternate and Path(alternate).resolve(strict=True) != root:
+        raise ValueError("ANDROID_HOME and ANDROID_SDK_ROOT disagree")
+    manager = shutil.which("sdkmanager")
+    if manager is None or not Path(manager).resolve().is_relative_to(root / "cmdline-tools"):
+        raise ValueError("sdkmanager is missing from the provisioned SDK command-line tools")
+    platform = root / "platforms/android-36/android.jar"
+    if not platform.is_file() or not zipfile.is_zipfile(platform):
+        raise ValueError(f"Missing or invalid Android API 36 platform: {platform}")
+    build = root / "build-tools/36.1.0"
+    probes = [
+        (Path(manager), [f"--sdk_root={root}", "--version"]),
+        (root / "platform-tools/adb", ["version"]),
+        (build / "aapt2", ["version"]),
+        (build / "d8", ["--version"]),
+        (build / "apksigner", ["version"]),
+    ]
+    for tool, args in probes:
+        if not tool.is_file() or not os.access(tool, os.X_OK):
+            raise ValueError(f"Missing or non-executable Android SDK tool: {tool}")
+        subprocess.run([str(tool), *args], check=True, timeout=60)
+    print("Android API 36, Build Tools 36.1.0 and SDK executables verified")
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="action", required=True)
@@ -209,6 +239,7 @@ def main() -> None:
     apk = sub.add_parser("apk")
     apk.add_argument("path", type=Path)
     sub.add_parser("roster")
+    sub.add_parser("sdk")
     args = parser.parse_args()
     if args.action == "shard":
         run_shard(ROOT, args.shard, args.output)
@@ -217,6 +248,8 @@ def main() -> None:
     elif args.action == "apk":
         verify_apk(args.path)
         print("Preview APK archive, ARM64 libraries and server DEX verified")
+    elif args.action == "sdk":
+        verify_sdk()
     else:
         print(json.dumps(roster(ROOT), indent=2))
 

@@ -2,6 +2,7 @@
 import hashlib
 import io
 import json
+import os
 import re
 import subprocess
 import tempfile
@@ -66,6 +67,70 @@ class BootstrapTests(unittest.TestCase):
         self.assertIn('needs: [source, shards]', body)
         self.assertIn('test "$SOURCE_RESULT" = success && test "$SHARDS_RESULT" = success', body)
         self.assertIn('tools/appmanagerx_ci.py summary', body)
+
+    def test_all_hosted_builds_provision_and_verify_sdk_before_gradle(self):
+        for name in ('tests', 'lint', 'appmanagerx-ci24', 'codeql'):
+            with self.subTest(workflow=name):
+                body = (ROOT / f'.github/workflows/{name}.yml').read_text()
+                self.assertEqual(body.count('uses: android-actions/setup-android@138b5fb1cf087fdb4c5f3c621466fe304d0cf2e3'), 1)
+                self.assertIn("cmdline-tools-version: '14742923'", body)
+                self.assertIn("accept-android-sdk-licenses: 'true'", body)
+                self.assertIn("packages: 'platforms;android-36 build-tools;36.1.0 platform-tools'", body)
+                self.assertNotIn('run: sdkmanager --install', body)
+                self.assertLess(body.index('Provision Android SDK'), body.index('Verify Android SDK'))
+                self.assertIn('run: python3 -B tools/appmanagerx_ci.py sdk', body)
+                trigger = {'tests': './gradlew', 'lint': './gradlew',
+                           'appmanagerx-ci24': 'tools/appmanagerx_ci.py shard',
+                           'codeql': 'github/codeql-action/init@'}[name]
+                self.assertLess(body.index('Verify Android SDK'), body.index(trigger))
+                self.assertNotIn('continue-on-error:', body)
+                self.assertNotRegex(body, r'uses: (?:actions/[^\s]+@v4|github/codeql-action/[^\s]+@v3)\b')
+
+    def test_sdk_probe_executes_tools_and_rejects_missing_or_broken_sdk(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'sdk'
+            marker = Path(tmp) / 'probes'
+            platform = root / 'platforms/android-36/android.jar'
+            platform.parent.mkdir(parents=True)
+            with zipfile.ZipFile(platform, 'w') as jar:
+                jar.writestr('fixture.class', b'fixture')
+            manager = root / 'cmdline-tools/20.0/bin/sdkmanager'
+            paths = [manager, root / 'platform-tools/adb',
+                     *(root / 'build-tools/36.1.0' / tool for tool in ('aapt2', 'd8', 'apksigner'))]
+            for tool in paths:
+                tool.parent.mkdir(parents=True, exist_ok=True)
+                tool.write_text('#!/bin/sh\nprintf "%s\\n" "$0 $*" >> "$PROBE_LOG"\nexit 0\n')
+                tool.chmod(0o755)
+            env = {'ANDROID_HOME': str(root), 'ANDROID_SDK_ROOT': str(root),
+                   'PATH': str(manager.parent), 'PROBE_LOG': str(marker)}
+            with patch.dict(os.environ, env, clear=True):
+                ci.verify_sdk()
+                lines = marker.read_text().splitlines()
+                self.assertEqual(len(lines), len(paths))
+                self.assertEqual(lines[0], f'{manager} --sdk_root={root} --version')
+                marker.unlink()
+                for key in ('ANDROID_HOME', 'PATH'):
+                    with (self.subTest(missing=key), patch.dict(os.environ, {key: ''}),
+                          self.assertRaises(ValueError)):
+                        ci.verify_sdk()
+                other = Path(tmp) / 'other'
+                other.mkdir()
+                with patch.dict(os.environ, {'ANDROID_SDK_ROOT': str(other)}), self.assertRaises(ValueError):
+                    ci.verify_sdk()
+                original = platform.read_bytes()
+                platform.write_bytes(b'broken')
+                with self.assertRaises(ValueError):
+                    ci.verify_sdk()
+                platform.write_bytes(original)
+                self.assertFalse(marker.exists())
+                paths[-1].chmod(0o644)
+                with self.assertRaises(ValueError):
+                    ci.verify_sdk()
+                paths[-1].chmod(0o755)
+                manager.write_text('#!/bin/sh\nexit 17\n')
+                with self.assertRaises(subprocess.CalledProcessError) as err:
+                    ci.verify_sdk()
+                self.assertEqual(err.exception.returncode, 17)
 
     def test_actual_jvm_roster_partition(self):
         items = ci.roster(ROOT)
