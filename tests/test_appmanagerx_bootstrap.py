@@ -1,0 +1,406 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+import hashlib
+import io
+import json
+import os
+import re
+import subprocess
+import tempfile
+import tomllib
+import unittest
+import xml.etree.ElementTree as ET
+import zipfile
+from pathlib import Path
+from unittest.mock import patch
+
+from tools import appmanagerx_ci as ci
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def report(cls, *, failed=False):
+    return (f'<testsuite tests="1" failures="{int(failed)}" errors="0">'
+            f'<testcase classname="{cls}" name="testOne"/></testsuite>').encode()
+
+
+class BootstrapTests(unittest.TestCase):
+    def test_local_target_never_invokes_gradle(self):
+        config = tomllib.loads((ROOT / '.devtool.toml').read_text())
+        target = config['workspace']['default_target']
+        self.assertEqual(config['targets'][target]['runner'], 'python')
+        self.assertFalse(config['python']['install_project'])
+        self.assertEqual(config['test'][0]['command'],
+                         ['python3', '-B', '-m', 'unittest', 'tests.test_appmanagerx_bootstrap', '-v'])
+        self.assertEqual(config['targets']['android']['android']['instrumentation']['policy'], 'disabled')
+
+    def test_required_workflows_preserve_ids_and_unconditional_custom_pr(self):
+        policy = json.loads((ROOT / 'config/delivery-required-ci.json').read_text())
+        self.assertEqual(policy['repository'], 'Mikeyphw/AppManagerX')
+        self.assertEqual(policy['base_branch'], 'custom')
+        self.assertEqual(policy['event'], 'pull_request')
+        self.assertEqual(policy['required_workflows'], [{'name': 'Tests', 'workflow_id': 422592734},
+                                                       {'name': 'Lint', 'workflow_id': 422592735}])
+        for name in ('tests', 'lint'):
+            body = (ROOT / f'.github/workflows/{name}.yml').read_text()
+            self.assertIn(f'name: {name.title()}\n', body)
+            self.assertRegex(body, r"pull_request:\n    branches: \['custom', 'master', 'AppManager-\*'\]")
+            self.assertNotIn('paths-ignore:', body)
+            self.assertNotIn('paths:', body)
+            self.assertIn('needs: source', body)
+            self.assertIn('fetch-depth: 0', body)
+            self.assertIn('git merge-base HEAD master', body)
+            self.assertIn('persist-credentials: false', body)
+        body = (ROOT / '.github/workflows/tests.yml').read_text()
+        self.assertIn(':app:assembleDebug test', body)
+        self.assertIn('apksigner', body)
+        self.assertIn('tools/appmanagerx_ci.py preview', body)
+        self.assertIn('id: preview', body)
+        self.assertIn('path: ${{ steps.preview.outputs.apk_path }}', body)
+        self.assertNotIn('app-arm64-v8a-debug.apk', body)
+        self.assertIn('if-no-files-found: error', body)
+
+    def test_manual_ci24_matrix_and_exact_summary(self):
+        body = (ROOT / '.github/workflows/appmanagerx-ci24.yml').read_text()
+        self.assertIn('workflow_dispatch:', body)
+        self.assertNotIn('pull_request:', body)
+        self.assertNotIn('  push:', body)
+        matrix = re.search(r'shard: (\[\d[^\n]+\])', body)
+        self.assertIsNotNone(matrix)
+        self.assertEqual(json.loads(matrix.group(1)), list(range(1, 25)))
+        self.assertIn('fail-fast: false', body)
+        self.assertIn('needs: [source, shards]', body)
+        self.assertIn('test "$SOURCE_RESULT" = success && test "$SHARDS_RESULT" = success', body)
+        self.assertIn('tools/appmanagerx_ci.py summary', body)
+
+    def test_all_hosted_builds_provision_and_verify_sdk_before_gradle(self):
+        for name in ('tests', 'lint', 'appmanagerx-ci24', 'codeql'):
+            with self.subTest(workflow=name):
+                body = (ROOT / f'.github/workflows/{name}.yml').read_text()
+                self.assertEqual(body.count('uses: android-actions/setup-android@138b5fb1cf087fdb4c5f3c621466fe304d0cf2e3'), 1)
+                self.assertIn("cmdline-tools-version: '14742923'", body)
+                self.assertIn("accept-android-sdk-licenses: 'true'", body)
+                self.assertIn("packages: 'platforms;android-36 build-tools;36.1.0 platform-tools'", body)
+                self.assertNotIn('run: sdkmanager --install', body)
+                self.assertLess(body.index('Provision Android SDK'), body.index('Verify Android SDK'))
+                self.assertIn('run: python3 -B tools/appmanagerx_ci.py sdk', body)
+                trigger = {'tests': './gradlew', 'lint': './gradlew',
+                           'appmanagerx-ci24': 'tools/appmanagerx_ci.py shard',
+                           'codeql': 'github/codeql-action/init@'}[name]
+                self.assertLess(body.index('Verify Android SDK'), body.index(trigger))
+                self.assertNotIn('continue-on-error:', body)
+                self.assertNotRegex(body, r'uses: (?:actions/[^\s]+@v4|github/codeql-action/[^\s]+@v3)\b')
+
+    def test_sdk_probe_executes_tools_and_rejects_missing_or_broken_sdk(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / 'sdk'
+            marker = Path(tmp) / 'probes'
+            platform = root / 'platforms/android-36/android.jar'
+            platform.parent.mkdir(parents=True)
+            with zipfile.ZipFile(platform, 'w') as jar:
+                jar.writestr('fixture.class', b'fixture')
+            manager = root / 'cmdline-tools/20.0/bin/sdkmanager'
+            paths = [manager, root / 'platform-tools/adb',
+                     *(root / 'build-tools/36.1.0' / tool for tool in ('aapt2', 'd8', 'apksigner'))]
+            for tool in paths:
+                tool.parent.mkdir(parents=True, exist_ok=True)
+                tool.write_text('#!/bin/sh\nprintf "%s\\n" "$0 $*" >> "$PROBE_LOG"\nexit 0\n')
+                tool.chmod(0o755)
+            env = {'ANDROID_HOME': str(root), 'ANDROID_SDK_ROOT': str(root),
+                   'PATH': str(manager.parent), 'PROBE_LOG': str(marker)}
+            with patch.dict(os.environ, env, clear=True):
+                ci.verify_sdk()
+                lines = marker.read_text().splitlines()
+                self.assertEqual(len(lines), len(paths))
+                self.assertEqual(lines[0], f'{manager} --sdk_root={root} --version')
+                marker.unlink()
+                for key in ('ANDROID_HOME', 'PATH'):
+                    with (self.subTest(missing=key), patch.dict(os.environ, {key: ''}),
+                          self.assertRaises(ValueError)):
+                        ci.verify_sdk()
+                other = Path(tmp) / 'other'
+                other.mkdir()
+                with patch.dict(os.environ, {'ANDROID_SDK_ROOT': str(other)}), self.assertRaises(ValueError):
+                    ci.verify_sdk()
+                original = platform.read_bytes()
+                platform.write_bytes(b'broken')
+                with self.assertRaises(ValueError):
+                    ci.verify_sdk()
+                platform.write_bytes(original)
+                self.assertFalse(marker.exists())
+                paths[-1].chmod(0o644)
+                with self.assertRaises(ValueError):
+                    ci.verify_sdk()
+                paths[-1].chmod(0o755)
+                manager.write_text('#!/bin/sh\nexit 17\n')
+                with self.assertRaises(subprocess.CalledProcessError) as err:
+                    ci.verify_sdk()
+                self.assertEqual(err.exception.returncode, 17)
+
+    def test_removed_manual_has_no_stale_debug_resource_alias(self):
+        # Oyokanri +139 intentionally stopped bundling :docs. The old debug-only
+        # R alias therefore cannot compile against the app's dependency graph.
+        app = ROOT / 'app'
+        build = (app / 'build.gradle').read_text()
+        self.assertNotRegex(build, r"(?m)^\s*\w+\s+project\(path:\s*['\"]:docs['\"]\)")
+        alias = app / 'src/debug/java/io/github/muntashirakon/AppManager/debug/R.java'
+        self.assertFalse(alias.exists())
+        for source in (app / 'src').rglob('*'):
+            if source.suffix in ('.java', '.kt'):
+                body = source.read_text()
+                with self.subTest(source=str(source.relative_to(app))):
+                    self.assertNotIn('io.github.muntashirakon.AppManager.docs.R', body)
+                    self.assertNotIn('io.github.muntashirakon.AppManager.debug.R', body)
+        self.assertNotIn('io.github.muntashirakon.AppManager.debug.R$raw',
+                         (app / 'proguard-rules.pro').read_text())
+
+    def test_virus_total_upload_test_uses_current_stream_contract(self):
+        package = 'io/github/muntashirakon/AppManager/scanner/vt'
+        production = (ROOT / 'app/src/main/java' / package / 'VirusTotal.java').read_text()
+        integration = (ROOT / 'app/src/test/java' / package / 'VirusTotalTest.java').read_text()
+        self.assertRegex(production, r'uploadFile\(@NonNull String filename, @NonNull InputStream is,\s*long fileLength, @Nullable UploadProgressListener progress\)')
+        self.assertIn('vt.uploadFile("dnsfilter.android", fis, fis.getChannel().size(), null)', integration)
+        self.assertNotIn('vt.uploadFile("dnsfilter.android", fis)', integration)
+        self.assertIn('vt.fetchFileReport(', integration)
+        self.assertTrue((ROOT / 'app/src/test/resources/oandbackups/dnsfilter.android/base.apk').is_file())
+
+    def test_backup_tests_use_per_package_v5_layout(self):
+        backup = ROOT / 'app/src/test/java/io/github/muntashirakon/AppManager/backup'
+        helper = (backup / 'BackupLayoutTestUtils.java').read_text()
+        self.assertIn('base.findFile(packageName)', helper)
+        self.assertIn('assertEquals("Expected exactly one committed backup", 1, paths.length)', helper)
+        self.assertIn('assertEquals(relativeDir, item.getRelativeDir())', helper)
+        self.assertIn('assertEquals(packageName, metadata.metadata.packageName)', helper)
+        self.assertIn('assertEquals(backupName, metadata.metadata.backupName)', helper)
+        self.assertIn('assertFalse("Unexpected legacy backup directory"', helper)
+        expected = {'BackupManagerTest.java': 2, 'convert/OABConverterTest.java': 4,
+                    'convert/SBConverterTest.java': 4, 'convert/TBConverterTest.java': 4}
+        for name, count in expected.items():
+            with self.subTest(file=name):
+                body = (backup / name).read_text()
+                active = '\n'.join(line for line in body.splitlines() if not line.lstrip().startswith('//'))
+                self.assertEqual(active.count('BackupLayoutTestUtils.findSingleV5Backup('), count)
+                self.assertNotIn('findFile(BackupItems.BACKUP_DIRECTORY)', active)
+                self.assertNotIn('BackupUtils.getV5RelativeDir(', active)
+                self.assertNotRegex(active, r'@(Ignore|Disabled)\b')
+        production = (ROOT / 'app/src/main/java/io/github/muntashirakon/AppManager/backup/BackupItems.java').read_text()
+        self.assertIn('getBaseDirectory().findOrCreateDirectory(packageName)', production)
+        self.assertIn('BackupUtils.timestampBackupName()', production)
+
+    def test_actual_jvm_roster_partition(self):
+        items = ci.roster(ROOT)
+        self.assertGreaterEqual(len(items), 24)
+        partitions = [ci.assigned(items, n) for n in range(1,25)]
+        self.assertTrue(all(partitions))
+        flat = [x for group in partitions for x in group]
+        self.assertEqual(sorted(flat), items)
+        self.assertEqual(len(flat), len(set(flat)))
+        self.assertEqual({mod for mod, _ in flat}, set(ci.MODULES))
+        for value in (0, 25):
+            with self.assertRaises(ValueError):
+                ci.assigned(items, value)
+
+    def test_report_negative_controls(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / 'app'
+            path.mkdir()
+            f = path / 'TEST-A.xml'
+            f.write_bytes(report('example.A'))
+            self.assertEqual(ci.verify_reports(path.parent, [('app', 'example.A')]),
+                             {'app/TEST-A.xml': ci.digest(f.read_bytes())})
+            with self.assertRaises(ValueError):
+                ci.verify_reports(path.parent, [('app', 'example.B')])
+            f.write_bytes(report('example.A', failed=True))
+            with self.assertRaises(ValueError):
+                ci.verify_reports(path.parent, [('app', 'example.A')])
+            with self.assertRaises(ValueError):
+                ci.inspect_report(b'<!DOCTYPE testsuite><testsuite/>')
+            with self.assertRaises(ValueError):
+                ci.inspect_report(b'<testsuite tests="1"><testcase classname="p.T"><skipped/></testcase></testsuite>')
+            with self.assertRaises(ValueError):
+                ci.inspect_report(b'<testsuite tests="2"><testcase classname="p.T"/></testsuite>')
+
+    def test_summary_all_24_and_tamper_refusal(self):
+        ident = {'schema': ci.SCHEMA, 'source': 'a'*40, 'tree': 'b'*40, 'run_id': '123', 'attempt': '1'}
+        items = [('app', f'p.T{i}') for i in range(30)]
+        with tempfile.TemporaryDirectory() as tmp, patch.object(ci, 'source_identity', return_value=ident), patch.object(ci, 'roster', return_value=items):
+            root = Path(tmp)
+            shards = root/'shards'
+            for shard in range(1,25):
+                target = shards/f'shard-{shard}-attempt-1'
+                reports = target/'reports'/'app'
+                reports.mkdir(parents=True)
+                expected = ci.assigned(items, shard)
+                for _, cls in expected:
+                    (reports/f'TEST-{cls}.xml').write_bytes(report(cls))
+                hashes = ci.verify_reports(target/'reports', expected)
+                (target/'receipt.json').write_text(json.dumps({**ident, 'shard': shard,
+                    'classes': [list(x) for x in expected], 'reports': hashes}))
+            output = root/'summary.json'
+            ci.summarize(ROOT, shards, output)
+            result = json.loads(output.read_text())
+            self.assertEqual(result['classes'], len(items))
+            self.assertEqual(len(result['shards']), 24)
+            self.assertFalse(result['release_qualified'])
+            with self.assertRaises(FileExistsError):
+                ci.summarize(ROOT, shards, output)
+            bad = shards/'shard-1-attempt-1'/'receipt.json'
+            original = bad.read_text()
+            bad.write_text(original.replace('"attempt": "1"', '"attempt": "2"'))
+            with self.assertRaises(ValueError):
+                ci.summarize(ROOT, shards, root/'wrong-attempt.json')
+            bad.write_text(original)
+            (shards/'shard-24-attempt-1').rename(shards/'shard-25-attempt-1')
+            with self.assertRaises(ValueError):
+                ci.summarize(ROOT, shards, root/'missing.json')
+
+    def test_shard_executes_only_its_modules_and_refuses_failure(self):
+        items = [('app', f'p.T{i}') for i in range(24)]
+        ident = {'schema': ci.SCHEMA, 'source': 'a'*40, 'tree': 'b'*40, 'run_id': '123', 'attempt': '1'}
+        with tempfile.TemporaryDirectory() as tmp, patch.object(ci, 'source_identity', return_value=ident), patch.object(ci, 'roster', return_value=items):
+            root = Path(tmp)
+            def execute(argv, cwd, check):
+                self.assertEqual(argv[-3:], [':app:testDebugUnitTest', '--tests', 'p.T0'])
+                self.assertTrue(check)
+                reports = cwd/'app/build/test-results/testDebugUnitTest'
+                reports.mkdir(parents=True)
+                (reports/'TEST-p.T0.xml').write_bytes(report('p.T0'))
+            with patch.object(ci.subprocess, 'run', side_effect=execute):
+                ci.run_shard(root, 1, root/'out')
+            self.assertEqual(json.loads((root/'out/receipt.json').read_text())['classes'], [['app', 'p.T0']])
+            with patch.object(ci.subprocess, 'run', side_effect=subprocess.CalledProcessError(1, ['gradlew'])), self.assertRaises(subprocess.CalledProcessError):
+                ci.run_shard(root, 2, root/'failed')
+            self.assertFalse((root/'failed/receipt.json').exists())
+
+    def test_apk_missing_empty_and_invalid_server_payloads(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            apk = Path(tmp)/'preview.apk'
+            inner = io.BytesIO()
+            with zipfile.ZipFile(inner, 'w') as jar:
+                jar.writestr('classes.dex', b'dex\n035\0sample')
+            def write(server):
+                with zipfile.ZipFile(apk, 'w') as z:
+                    for path in ('AndroidManifest.xml','classes.dex','lib/arm64-v8a/libam.so','lib/arm64-v8a/librun_server.so'):
+                        z.writestr(path, b'fixture')
+                    z.writestr('assets/am.jar', inner.getvalue())
+                    if server is not None:
+                        z.writestr('assets/main.jar', server)
+            write(inner.getvalue())
+            ci.verify_apk(apk)
+            for bad in (None, b'', b'invalid'):
+                write(bad)
+                with self.assertRaises((KeyError, ValueError, zipfile.BadZipFile)):
+                    ci.verify_apk(apk)
+
+    def test_preview_metadata_selection_and_signature_gate(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(ci, 'ROOT', Path(tmp)):
+            root = Path(tmp)
+            directory = root / 'app/build/outputs/apk/debug'
+            directory.mkdir(parents=True)
+            apk = directory / 'AppManager-arm64-v8a-debug.apk'
+            metadata = directory / 'output-metadata.json'
+            output = root / 'github-output'
+            log = root / 'signer.log'
+            signer = root / 'apksigner'
+            signer.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "$SIGNER_LOG"\nexit "${SIGNER_EXIT:-0}"\n')
+            signer.chmod(0o755)
+            inner = io.BytesIO()
+            with zipfile.ZipFile(inner, 'w') as jar:
+                jar.writestr('classes.dex', b'dex\n035\0fixture')
+            with zipfile.ZipFile(apk, 'w') as z:
+                for name in ('AndroidManifest.xml', 'classes.dex', 'lib/arm64-v8a/libam.so',
+                             'lib/arm64-v8a/librun_server.so'):
+                    z.writestr(name, b'fixture')
+                for name in ('assets/am.jar', 'assets/main.jar'):
+                    z.writestr(name, inner.getvalue())
+            valid = {'version': 3, 'artifactType': {'type': 'APK', 'kind': 'Directory'},
+                     'applicationId': 'shiroikuma.oyokanri.debug', 'variantName': 'debug',
+                     'elements': [{'type': 'ONE_OF_MANY', 'filters': [{'filterType': 'ABI', 'value': 'arm64-v8a'}],
+                                   'outputFile': apk.name}]}
+            metadata.write_text(json.dumps(valid))
+            with patch.dict(os.environ, {'SIGNER_LOG': str(log), 'SIGNER_EXIT': '0'}):
+                self.assertEqual(ci.verify_preview(directory, output, signer), apk)
+                self.assertEqual(output.read_text(), f'apk_path={apk.relative_to(root).as_posix()}\n')
+                self.assertEqual(log.read_text().splitlines(), ['verify', '--verbose', str(apk)])
+                output.unlink()
+                # AGP single output is also valid, but still must carry ARM64 code.
+                single = {**valid, 'elements': [{'type': 'SINGLE', 'filters': [], 'outputFile': apk.name}]}
+                metadata.write_text(json.dumps(single))
+                self.assertEqual(ci.verify_preview(directory, output, signer), apk)
+                output.unlink()
+                renamed = apk.with_name('app-debug.apk')
+                apk.rename(renamed)
+                single['elements'][0]['outputFile'] = renamed.name
+                metadata.write_text(json.dumps(single))
+                self.assertEqual(ci.verify_preview(directory, output, signer), renamed)
+                self.assertEqual(output.read_text(), f'apk_path={renamed.relative_to(root).as_posix()}\n')
+                output.unlink()
+                renamed.rename(apk)
+                metadata.write_text(json.dumps(valid))
+                with patch.dict(os.environ, {'SIGNER_EXIT': '17'}), self.assertRaises(subprocess.CalledProcessError):
+                    ci.verify_preview(directory, output, signer)
+                self.assertFalse(output.exists())
+                for changed in ({'version': 2}, {'variantName': 'release'}, {'applicationId': 'other'},
+                                {'artifactType': {'type': 'AAB', 'kind': 'Directory'}}, {'elements': []},
+                                {'elements': valid['elements'] * 2}):
+                    with self.subTest(changed=changed):
+                        metadata.write_text(json.dumps({**valid, **changed}))
+                        with self.assertRaises(ValueError):
+                            ci.verify_preview(directory, output, signer)
+                        self.assertFalse(output.exists())
+                for name in ('../escape.apk', '/tmp/outside.apk', 'missing.apk', 'glob*.apk', 'bad\n.apk'):
+                    with self.subTest(filename=name):
+                        metadata.write_text(json.dumps({**valid, 'elements': [{**valid['elements'][0], 'outputFile': name}]}))
+                        with self.assertRaises(ValueError):
+                            ci.verify_preview(directory, output, signer)
+                        self.assertFalse(output.exists())
+                metadata.write_text(json.dumps({**valid, 'elements': [{**valid['elements'][0],
+                    'filters': [{'filterType': 'ABI', 'value': 'x86_64'}]}]}))
+                with self.assertRaises(ValueError):
+                    ci.verify_preview(directory, output, signer)
+                metadata.write_text(json.dumps(valid))
+                extra = directory / 'stale.apk'
+                extra.write_bytes(apk.read_bytes())
+                with self.assertRaises(ValueError):
+                    ci.verify_preview(directory, output, signer)
+                extra.unlink()
+                original = apk.read_bytes()
+                apk.unlink()
+                target = root / 'outside.apk'
+                target.write_bytes(original)
+                apk.symlink_to(target)
+                with self.assertRaises(ValueError):
+                    ci.verify_preview(directory, output, signer)
+                apk.unlink()
+                apk.write_bytes(b'corrupt')
+                with self.assertRaises(zipfile.BadZipFile):
+                    ci.verify_preview(directory, output, signer)
+                self.assertFalse(output.exists())
+                apk.write_bytes(original)
+                metadata.unlink()
+                with self.assertRaises(ValueError):
+                    ci.verify_preview(directory, output, signer)
+                self.assertFalse(output.exists())
+
+    def test_role_generator_runs_on_source_without_mutating_it(self):
+        src = ROOT/'app/src/main/res'
+        def files_hash(root):
+            return {p.relative_to(root).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
+                    for p in root.rglob('*') if p.is_file()}
+        before = files_hash(src)
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)/'generated'
+            subprocess.run(['python3', '-B', str(ROOT/'tools/fork_colour_roles.py'), '--out', str(out)],
+                           cwd=ROOT, check=True, capture_output=True)
+            roles = ET.parse(out/'res/values/fork_item_roles.xml').getroot()
+            names = [el.attrib['name'] for el in roles.findall('color')]
+            self.assertGreater(len(names), 100)
+            self.assertEqual(len(names), len(set(names)))
+            java = (out/'java/io/github/muntashirakon/AppManager/utils/ForkItemRoles.java').read_text()
+            self.assertEqual(set(names), set(re.findall(r'new ForkPalette.Item\("([^"]+)"', java)))
+            for path in (out/'res/layout').glob('*.xml'):
+                ET.parse(path)
+        self.assertEqual(before, files_hash(src))
+
+
+if __name__ == '__main__':
+    unittest.main()

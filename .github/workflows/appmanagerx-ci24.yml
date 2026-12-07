@@ -1,0 +1,89 @@
+name: AppManagerX CI24
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  source:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6 (Node 24)
+        with:
+          persist-credentials: false
+      - name: Local source contract
+        run: python3 -B -m unittest tests.test_appmanagerx_bootstrap -v
+  shards:
+    needs: source
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6 (Node 24)
+        with:
+          fetch-depth: 0
+          submodules: recursive
+          persist-credentials: false
+      - name: Preserve upstream version mirror
+        shell: bash
+        run: |
+          if git show-ref --verify --quiet refs/heads/master; then
+            git rev-parse --verify refs/heads/master
+          else
+            git branch master refs/remotes/origin/master
+          fi
+          git merge-base HEAD master
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5 (Node 24)
+        with:
+          distribution: zulu
+          java-version: '21'
+          cache: gradle
+      - name: Provision Android SDK
+        uses: android-actions/setup-android@138b5fb1cf087fdb4c5f3c621466fe304d0cf2e3 # v4.0.3
+        with:
+          cmdline-tools-version: '14742923'
+          accept-android-sdk-licenses: 'true'
+          packages: 'platforms;android-36 build-tools;36.1.0 platform-tools'
+      - name: Verify Android SDK
+        run: python3 -B tools/appmanagerx_ci.py sdk
+      - name: Run exact debug JVM shard
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: python3 -B tools/appmanagerx_ci.py shard "$SHARD" "$RUNNER_TEMP/ci24-shard"
+      - name: Upload shard evidence
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6 (Node 24)
+        with:
+          name: shard-${{ matrix.shard }}-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ci24-shard/
+          if-no-files-found: error
+  summary:
+    if: ${{ always() }}
+    needs: [source, shards]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Require successful prerequisite and all shards
+        env:
+          SOURCE_RESULT: ${{ needs.source.result }}
+          SHARDS_RESULT: ${{ needs.shards.result }}
+        run: test "$SOURCE_RESULT" = success && test "$SHARDS_RESULT" = success
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6 (Node 24)
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7 (Node 24)
+        with:
+          pattern: shard-*-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ci24-input
+      - name: Verify complete source-bound roster and report digests
+        run: python3 -B tools/appmanagerx_ci.py summary "$RUNNER_TEMP/ci24-input" "$RUNNER_TEMP/ci24-summary.json"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6 (Node 24)
+        with:
+          name: ci24-summary-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/ci24-summary.json
+          if-no-files-found: error
