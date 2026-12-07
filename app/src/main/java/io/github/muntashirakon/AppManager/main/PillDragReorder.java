@@ -50,6 +50,12 @@ public final class PillDragReorder {
      */
     public static void attach(@NonNull ViewGroup container, @NonNull List<String> keys,
                               @NonNull OnReordered listener) {
+        attach(container, keys, listener, null);
+    }
+
+    /** Pane-only transactional variant: an unsuccessful drop redraws without persisting. */
+    public static void attach(@NonNull ViewGroup container, @NonNull List<String> keys,
+                              @NonNull OnReordered listener, @androidx.annotation.Nullable Runnable onCancelled) {
         if (container.getChildCount() != keys.size()) {
             // The views and the keys must correspond one to one, or a drop would reorder the
             // wrong thing. Rather than reorder something at random, do nothing.
@@ -64,6 +70,7 @@ public final class PillDragReorder {
 
         final List<String> order = new ArrayList<>(keys);
         final boolean[] moved = {false};
+        final View[] activeDrag = {null};
         View.OnDragListener dragListener = (view, event) -> {
             Object local = event.getLocalState();
             if (!(local instanceof View)) {
@@ -72,6 +79,8 @@ public final class PillDragReorder {
             View dragged = (View) local;
             switch (event.getAction()) {
                 case DragEvent.ACTION_DRAG_STARTED:
+                    if (onCancelled != null && container.indexOfChild(dragged) < 0) return false;
+                    activeDrag[0] = dragged;
                     return true;
                 case DragEvent.ACTION_DRAG_ENTERED: {
                     if (view == dragged || view == container) {
@@ -84,6 +93,7 @@ public final class PillDragReorder {
                     }
                     // Next frame: never restructure the hierarchy inside its own event dispatch.
                     container.post(() -> {
+                        if (onCancelled != null && activeDrag[0] != dragged) return;
                         int currentFrom = container.indexOfChild(dragged);
                         int currentTo = container.indexOfChild(view);
                         if (currentFrom < 0 || currentTo < 0 || currentFrom == currentTo) {
@@ -101,11 +111,20 @@ public final class PillDragReorder {
                     return true;
                 case DragEvent.ACTION_DRAG_ENDED:
                     dragged.setAlpha(1f);
-                    if (view == container && moved[0]) {
-                        // Once, from the container — every child gets this event too, and
-                        // persisting per child would write the file a dozen times.
-                        moved[0] = false;
-                        listener.onReordered(new ArrayList<>(order));
+                    if (view == container) {
+                        activeDrag[0] = null;
+                        if (moved[0]) {
+                            // Persist once, from the container. The pane opts into successful-drop
+                            // semantics; other existing pill users retain the original contract.
+                            moved[0] = false;
+                            if (onCancelled != null) {
+                                List<String> committedOrder = new ArrayList<>(order);
+                                container.post(event.getResult()
+                                        ? () -> listener.onReordered(committedOrder) : onCancelled);
+                            } else {
+                                listener.onReordered(new ArrayList<>(order));
+                            }
+                        }
                     }
                     return true;
                 default:

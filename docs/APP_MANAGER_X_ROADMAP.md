@@ -143,3 +143,23 @@ search engine, existing market search entry point and filter/sort operations
 remain in place. Required hosted Android compilation, Robolectric tests, Lint,
 manual CI24, narrow/wide/RTL and real-device visual/interaction acceptance are
 separate gates.
+
+## M03 — Material expanded application pane
+
+M02 merged through PR #4 as `92e480f569d1a4b66f9a3e277cae358bf733b718`.
+The expanded main-list pane now defaults to a scoped Material surface with
+wrapping, labelled information cards, note and profile annotations, and
+48dp-minimum multiline action targets. Current freeze level has selected state
+and an accessible description. Destructive operations use warning ink without
+changing confirmations or permission checks. The existing action registry,
+visibility settings, action dispatcher, profile editing, backup and row
+operations remain unchanged. The pane appearance is independent from the row
+and toolbar preferences; the old pane remains available in the main overflow.
+Reordering preserves unavailable action slots, refuses stale configuration,
+and only saves a successful drop. Pane dispatch resolves the current row by
+package/user identity and existing eligibility; selection clicks select, and
+removed rows no longer leave an invisible expanded state. Note edits refresh
+all matching package rows and reapply the existing with-notes filter.
+Hosted Android compilation, five new Robolectric tests, Lint, manual CI24 and
+physical-device narrow/wide/RTL, drag, selection and privileged-operation
+acceptance remain independent.

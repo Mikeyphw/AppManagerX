@@ -481,6 +481,43 @@ class BootstrapTests(unittest.TestCase):
         if ci.git(ROOT, 'ls-files', '--', test_path) or os.environ.get('GITHUB_ACTIONS') == 'true':
             self.assertIn(('app', 'io.github.muntashirakon.AppManager.main.MainToolbarSkinTest'), ci.roster(ROOT))
 
+    def test_material_pane_preserves_existing_dispatch_and_isolation(self):
+        main = ROOT / 'app/src/main/java/io/github/muntashirakon/AppManager/main'
+        binder = (main / 'AppPaneBinder.java').read_text()
+        adapter = (main / 'MainRecyclerAdapter.java').read_text()
+        prefs = (main / 'MainLayoutPrefs.java').read_text()
+        style = (main / 'MaterialAppPane.java').read_text()
+        drag = (main / 'PillDragReorder.java').read_text()
+        activity = (main / 'MainActivity.java').read_text()
+        self.assertIn('AppPanePrefs.loadVisibleOrder(context)', binder)
+        self.assertIn('RowPills.actionPill(context, title', binder)
+        self.assertIn('style.action(key, title, AppPanePrefs.iconForKey(key), active)', binder)
+        self.assertIn('AppPanePolicy.mergeOrder(current, placed, reordered)', binder)
+        self.assertIn('flow.getParent() == content', binder)
+        self.assertIn('AppNotesManager.getNote(context, item.packageName)', binder)
+        self.assertIn('TextUtils.join(" · ", profiles)', binder)
+        self.assertIn('expectedKey.equals(keyOf(current))', adapter)
+        self.assertIn('AppPaneBinder.isActionAvailable(holder.itemView.getContext(), key, current)', adapter)
+        self.assertIn('MainRecyclerAdapter.this.onPaneAction(key, current)', adapter)
+        self.assertIn('mActivity.onPaneToggled(RecyclerView.NO_POSITION, false)', adapter)
+        self.assertIn('onCurrentListChanged', adapter)
+        self.assertIn('view.setMinHeight(dp(48))', style)
+        self.assertIn('view.setMinWidth(dp(48))', style)
+        self.assertIn('view.setSingleLine(false)', style)
+        self.assertIn('ViewCompat.setAccessibilityHeading(view, true)', style)
+        self.assertIn('container.post(event.getResult()', drag)
+        self.assertIn('putBoolean(KEY_MATERIAL_PANE, material)', prefs)
+        self.assertIn('MainLayoutPrefs.setMaterialPane(this, material)', activity)
+        android = '{http://schemas.android.com/apk/res/android}'
+        menu = ET.parse(ROOT / 'app/src/main/res/menu/activity_main_actions.xml').getroot()
+        entry = next(el for el in menu.iter('item') if el.get(android + 'id') == '@+id/action_material_pane')
+        self.assertEqual(entry.get(android + 'checkable'), 'true')
+        test_path = 'app/src/test/java/io/github/muntashirakon/AppManager/main/ExpandedAppPaneTest.java'
+        source = (ROOT / test_path).read_text()
+        self.assertTrue(ci.JAVA_TEST.search(source))
+        if ci.git(ROOT, 'ls-files', '--', test_path) or os.environ.get('GITHUB_ACTIONS') == 'true':
+            self.assertIn(('app', 'io.github.muntashirakon.AppManager.main.ExpandedAppPaneTest'), ci.roster(ROOT))
+
     def test_role_generator_runs_on_source_without_mutating_it(self):
         src = ROOT/'app/src/main/res'
         def files_hash(root):

@@ -1402,9 +1402,6 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
             strip.scrollTo(0, 0);
             holder.compactBoundKey = key;
         }
-        // M03 owns the expanded pane redesign; keep its original contrasting background.
-        holder.appPane.setBackgroundColor(io.github.muntashirakon.AppManager.utils.ForkPalette.get(context,
-                io.github.muntashirakon.AppManager.utils.ForkPalette.GROUND));
     }
 
     private static void styleCompactControl(@NonNull ViewHolder holder, @NonNull TextView view,
@@ -1593,6 +1590,7 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
         }
         mExpandedKey = null;
         notifyDataSetChanged();
+        mActivity.onPaneToggled(RecyclerView.NO_POSITION, false);
         return true;
     }
 
@@ -1633,6 +1631,20 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
         return mExpandedKey != null && mExpandedKey.equals(keyOf(item));
     }
 
+    @Override
+    public void onCurrentListChanged(@NonNull List<ApplicationItem> previousList,
+                                     @NonNull List<ApplicationItem> currentList) {
+        super.onCurrentListChanged(previousList, currentList);
+        if (mExpandedKey != null) {
+            for (ApplicationItem current : currentList) {
+                if (isExpanded(current)) return;
+            }
+            // An app removed by a filter or refresh cannot leave an invisible open pane.
+            mExpandedKey = null;
+            mActivity.onPaneToggled(RecyclerView.NO_POSITION, false);
+        }
+    }
+
     private void bindAppPane(@NonNull ViewHolder holder, @NonNull ApplicationItem item) {
         if (holder.appPane == null) {
             return;
@@ -1643,17 +1655,31 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
             return;
         }
         holder.appPane.setVisibility(View.VISIBLE);
+        String expectedKey = keyOf(item);
+        List<String> profiles = mPackageToProfileNames.get(item.packageName);
         AppPaneBinder.bind(holder.appPane, item, new AppPaneBinder.Host() {
             @Override
             public void onPaneAction(@NonNull String key, @NonNull ApplicationItem paneItem) {
-                MainRecyclerAdapter.this.onPaneAction(key, paneItem);
+                int position = holder.getBindingAdapterPosition();
+                if (position == RecyclerView.NO_POSITION || position >= getItemCount()) return;
+                ApplicationItem current = getItem(position);
+                if (!expectedKey.equals(keyOf(current)) || !isExpanded(current)) return;
+                if (isInSelectionMode()) {
+                    toggleSelection(position);
+                    AccessibilityUtils.requestAccessibilityFocus(holder.itemView);
+                    return;
+                }
+                if (AppPaneBinder.isActionAvailable(holder.itemView.getContext(), key, current)) {
+                    MainRecyclerAdapter.this.onPaneAction(key, current);
+                }
             }
 
             @Override
             public void onPaneReordered() {
                 notifyDataSetChanged();
             }
-        }, 0);
+        }, MainLayoutPrefs.useMaterialPane(holder.itemView.getContext()), holder.compact,
+                profiles == null ? Collections.emptyList() : new ArrayList<>(profiles));
     }
 
     /**
@@ -1727,8 +1753,15 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
                 reinstallExisting(item);
                 break;
             case "note":
-                AppNotesManager.showNoteDialog(mActivity, item.packageName, item.label,
-                        () -> notifyItemChanged(indexOf(item)));
+                AppNotesManager.showNoteDialog(mActivity, item.packageName, item.label, () -> {
+                    for (int position = 0; position < getItemCount(); ++position) {
+                        if (item.packageName.equals(getItem(position).packageName)) notifyItemChanged(position);
+                    }
+                    if (mActivity.viewModel != null
+                            && mActivity.viewModel.hasFilterFlag(MainListOptions.FILTER_APPS_WITH_NOTES)) {
+                        mActivity.viewModel.reapplyFilters();
+                    }
+                });
                 break;
             case "battery":
                 mActivity.startActivity(new Intent(mActivity,

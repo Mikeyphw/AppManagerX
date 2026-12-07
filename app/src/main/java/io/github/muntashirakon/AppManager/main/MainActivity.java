@@ -582,6 +582,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
         getMenuInflater().inflate(R.menu.activity_main_actions, menu);
         menu.findItem(R.id.action_compact_rows).setChecked(MainLayoutPrefs.useCompactRows(this));
         menu.findItem(R.id.action_compact_toolbar).setChecked(MainLayoutPrefs.useCompactToolbar(this));
+        menu.findItem(R.id.action_material_pane).setChecked(MainLayoutPrefs.useMaterialPane(this));
         boolean compact = mTopToolbarSkin != null && mTopToolbarSkin.isCompact();
         if (compact) {
             int width = mTopToolbarSkin.toolbar.getWidth();
@@ -750,6 +751,12 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
             boolean compact = !MainLayoutPrefs.useCompactRows(this);
             MainLayoutPrefs.setCompactRows(this, compact);
             item.setChecked(compact);
+            if (mAdapter != null) mAdapter.notifyDataSetChanged();
+            return true;
+        } else if (id == R.id.action_material_pane) {
+            boolean material = !MainLayoutPrefs.useMaterialPane(this);
+            MainLayoutPrefs.setMaterialPane(this, material);
+            item.setChecked(material);
             if (mAdapter != null) mAdapter.notifyDataSetChanged();
             return true;
         } else if (id == R.id.action_compact_toolbar) {
@@ -1476,7 +1483,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
 
     @Override
     public void onSelectionModeDisabled() {
-        mOnBackPressedCallback.setEnabled(false);
+        mOnBackPressedCallback.setEnabled(mAdapter != null && mAdapter.isPaneOpen());
         updateBatchPane();
         // Selection cleared/exited — drop the reminder and close its sheet.
         updateSelectionReminder();
