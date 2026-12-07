@@ -88,3 +88,33 @@ apksigner against the selected file, and emit its exact path only on success.
 Upload consumes this step output, retaining the missing-file error policy.
 The full hosted Tests/Lint and manual CI24 gates remain unchanged. Actual
 metadata and signature acceptance must be observed in the next hosted run.
+
+## M01 — compact main list and isolated preview identity
+
+M00 required Tests and Lint passed on `39ead824235f3a9be716ae041ed0e1bbefb123d0`
+(runs 47873160898 and 47873160890); PR #2 merged as
+`b0548b2db8e4248cbb8902a12bc946ee31b96510`. Manual CI24 and device acceptance
+remain independent gates.
+
+The default main-list skin uses a compact icon/title/package/state row and a
+separate disclosure button for existing metadata and quick actions. Disclosure
+is keyed by package and user, not recycled position; lenses remain visible.
+The existing row tap, icon action, multi-select, backup column gestures,
+profile/note actions, freeze, kill and exemption controls and expanded app pane
+remain available. The original row layout and custom styling remain selectable
+via the main overflow menu; grid settings are unchanged. Battery and other
+shared-card screens retain their existing skin. The compact row's light/dark
+palette follows the original ground luminance, rather than individual original
+skin colour and sizing overrides. Toolbar, pane and global theme redesign are
+separate later milestones.
+
+Debug preview application ID: `shiroikuma.oyokanri.appmanagerx.debug`, label
+`AppManagerX Preview`. The release application ID, Java namespace, privileged
+protocol, sister-app VT intent action, and version pinning remain unchanged.
+Provider authorities based on `${applicationId}` follow the new debug ID.
+This is not a release identity migration; do not install a release variant over
+Oyokanri. Side-by-side installed package identity does not prove coexistence of
+privileged processes, external callers, storage migrations or device operations.
+Full hosted compile, Robolectric tests (including layout and contrast), CI24,
+large-text/RTL visual checks, real-device interactions and preview coexistence
+are separate acceptance requirements.

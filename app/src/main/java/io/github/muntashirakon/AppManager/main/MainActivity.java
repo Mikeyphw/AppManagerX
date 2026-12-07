@@ -605,6 +605,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.activity_main_actions, menu);
+        menu.findItem(R.id.action_compact_rows).setChecked(MainLayoutPrefs.useCompactRows(this));
         mAppUsageMenu = menu.findItem(R.id.action_app_usage);
         MenuItem apkUpdaterMenu = menu.findItem(R.id.action_apk_updater);
         try {
@@ -763,6 +764,12 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
             BackupCleanupDialog.show(this);
         } else if (id == R.id.action_sort) {
             showSortMenu();
+        } else if (id == R.id.action_compact_rows) {
+            boolean compact = !MainLayoutPrefs.useCompactRows(this);
+            MainLayoutPrefs.setCompactRows(this, compact);
+            item.setChecked(compact);
+            if (mAdapter != null) mAdapter.notifyDataSetChanged();
+            return true;
         } else if (id == R.id.action_layout_columns) {
             showLayoutPicker();
         } else if (id == R.id.action_clear_filters) {

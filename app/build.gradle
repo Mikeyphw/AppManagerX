@@ -81,10 +81,10 @@ android {
             resValue "string", "app_name", "白い熊 応用管理"
         }
         debug {
-            applicationIdSuffix '.debug'
+            applicationIdSuffix '.appmanagerx.debug'
             versionNameSuffix '-DEBUG'
             signingConfig signingConfigs.debug
-            resValue "string", "app_name", "AM Debug"
+            resValue "string", "app_name", "AppManagerX Preview"
         }
     }
     lint {

@@ -161,8 +161,12 @@ public final class MainCardBinder {
      * setting said.
      */
     public static void applyIconSize(@NonNull Context context, @NonNull View card) {
+        applyIconSize(context, card, MainIconPrefs.getSizeDp(context));
+    }
+
+    /** Size a row-local preview without modifying the persisted original icon preference. */
+    public static void applyIconSize(@NonNull Context context, @NonNull View card, int sizeDp) {
         float density = context.getResources().getDisplayMetrics().density;
-        int sizeDp = MainIconPrefs.getSizeDp(context);
         int iconPx = Math.round(sizeDp * density);
         int glyphPx = Math.round(sizeDp * density * 0.43f);
         setViewWidth(card.findViewById(R.id.icon_column), iconPx);

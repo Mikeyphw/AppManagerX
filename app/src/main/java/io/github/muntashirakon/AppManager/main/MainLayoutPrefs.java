@@ -20,6 +20,15 @@ public final class MainLayoutPrefs {
 
     private static final String PREF_FILE = "shiroikuma_main_layout";
     private static final String KEY_COLUMNS = "columns";
+    private static final String KEY_COMPACT = "appmanagerx_compact_rows";
+
+    public static boolean useCompactRows(@NonNull Context context) {
+        return prefs(context).getBoolean(KEY_COMPACT, true);
+    }
+
+    public static void setCompactRows(@NonNull Context context, boolean compact) {
+        prefs(context).edit().putBoolean(KEY_COMPACT, compact).apply();
+    }
     /**
      * Fork (白い熊, +173): how wide the right-hand block is, as a percentage of the reference
      * string, stored <b>per geometry</b> like the column count beside it.

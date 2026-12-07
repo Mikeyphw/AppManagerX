@@ -118,6 +118,7 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
 
     private final MainActivity mActivity;
     private String mSearchQuery;
+    @Nullable private String mCompactControlsKey;
 
     private final int mColorGreen;
     private final int mColorOrange;
@@ -421,10 +422,16 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
         return true;
     }
 
+    @Override
+    public int getItemViewType(int position) {
+        return MainLayoutPrefs.useCompactRows(mActivity) ? 1 : 0;
+    }
+
     @NonNull
     @Override
     public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        final View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_main, parent, false);
+        int layout = viewType == 1 ? R.layout.item_main_compact : R.layout.item_main;
+        final View view = LayoutInflater.from(parent.getContext()).inflate(layout, parent, false);
         return new ViewHolder(view);
     }
 
@@ -486,7 +493,8 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
     private void bindNotePill(@NonNull ViewHolder holder, @NonNull ApplicationItem item) {
         final String pkg = item.packageName;
         final CharSequence label = item.label;
-        RowPills.bindNote(holder.notePill, pkg, ForkThemeUtils.getTextColor());
+        RowPills.bindNote(holder.notePill, pkg, holder.compact
+                ? compactPalette(holder.itemView.getContext()).accent : ForkThemeUtils.getTextColor());
         // The same two guards the app icon carries (+82), and for the same
         // reasons — only more so, since with a note this pill is half the label
         // line rather than a 20dp glyph. A tap during multi-select must extend
@@ -740,7 +748,19 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
         // The span count is the LIVE one (getListSpanCount), so it can never disagree with what is
         // actually on screen -- neither a fixed pick nor an adaptive grid is second-guessed.
         boolean wideRight = (lens != null && lens.wideRight()) || mActivity.getListSpanCount() > 1;
-        applyColumnProportions(context, holder, wideRight);
+        if (!holder.compact) applyColumnProportions(context, holder, wideRight);
+        else {
+            // The compact metadata block spans the row, not the legacy fixed-width column.
+            holder.size.setVisibility(lens == null ? View.VISIBLE : View.GONE);
+            holder.isSystemApp.setSingleLine(lens == null);
+            holder.isSystemApp.setMaxLines(lens == null ? 1 : 2);
+            holder.isSystemApp.setGravity(Gravity.START);
+            holder.isSystemApp.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
+            holder.version.setSingleLine(true);
+            holder.version.setTypeface(null, Typeface.NORMAL);
+            FontUtil.apply(holder.version, FontPrefs.VERSION);
+            holder.isSystemApp.setTypeface(null, Typeface.NORMAL);
+        }
         bindAppPane(holder, item);
         // Add click listeners
         cardView.setOnClickListener(v -> {
@@ -828,13 +848,17 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
         if (running) {
             holder.killBadge.setColorFilter(mColorYellow);
             holder.killBadge.setVisibility(View.VISIBLE);
-            holder.killBadge.setOnClickListener(v -> forceStopApp(item));
+            holder.killBadge.setOnClickListener(v -> {
+                if (holder.compact && consumeCompactSelection(holder)) return;
+                forceStopApp(item);
+            });
         } else {
             holder.killBadge.setVisibility(View.GONE);
             holder.killBadge.setOnClickListener(null);
         }
         // Display yellow star if the app is in debug mode
-        holder.debugIcon.setVisibility(item.debuggable ? View.VISIBLE : View.INVISIBLE);
+        holder.debugIcon.setVisibility(item.debuggable ? View.VISIBLE
+                : (holder.compact ? View.GONE : View.INVISIBLE));
         // Set date and (if available,) days between first installation and last update
         String lastUpdateDate = DateUtils.formatDate(context, item.lastUpdateTime);
         if (item.firstInstallTime == item.lastUpdateTime) {
@@ -934,12 +958,20 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
         // card's long-click handler, so selection-via-long-press on the
         // icon area continues to work in both branches. (ViewHolder
         // recycling demands both branches set both properties.)
+        View freezeTarget = holder.compact ? holder.compactFreezeAction : holder.iconColumn;
         if (!BuildConfig.APPLICATION_ID.equals(item.packageName)) {
-            holder.iconColumn.setClickable(true);
-            holder.iconColumn.setOnClickListener(v -> toggleFreeze(item));
+            freezeTarget.setClickable(true);
+            freezeTarget.setOnClickListener(v -> {
+                if (holder.compact && consumeCompactSelection(holder)) return;
+                toggleFreeze(item);
+            });
         } else {
-            holder.iconColumn.setOnClickListener(null);
-            holder.iconColumn.setClickable(false);
+            freezeTarget.setOnClickListener(null);
+            freezeTarget.setClickable(false);
+        }
+        if (holder.compact) {
+            freezeTarget.setFocusable(freezeTarget.isClickable());
+            freezeTarget.setOnLongClickListener(v -> holder.itemView.performLongClick());
         }
         // Fork, +82: the ICON itself opens the app's Snooping page. The rest of
         // the column — the snowflake row and the space around it — keeps the
@@ -1047,9 +1079,11 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
         List<String> profileNames = mPackageToProfileNames.get(item.packageName);
         if (profileNames != null) {
             for (String name : profileNames) {
-                TextView chip = RowPills.tagPill(context, name, mcChip);
+                TextView chip = RowPills.tagPill(context, name, holder.compact
+                        ? compactPalette(context).accent : mcChip);
                 final String profileName = name;
                 chip.setOnClickListener(v -> {
+                    if (holder.compact && consumeCompactSelection(holder)) return;
                     if (mActivity.viewModel == null) return;
                     // Fork: clicking a pill narrows *within* the current view rather
                     // than replacing the whole filter — add this profile to the
@@ -1067,6 +1101,7 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
                     mActivity.viewModel.setProfileFilters(include, exclude);
                 });
                 chip.setOnLongClickListener(v -> {
+                    if (holder.compact && isInSelectionMode()) return holder.itemView.performLongClick();
                     removePackageFromProfile(pkgForRow, profileName);
                     return true;
                 });
@@ -1077,13 +1112,16 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
         // as the empty note pill above it so the two add affordances line up as
         // one column. Style applied here because the pill is the same shape
         // across all rows.
-        RowPills.bindAddTag(holder.addPill, mcAddPill);
+        RowPills.bindAddTag(holder.addPill, holder.compact
+                ? compactPalette(context).accent : mcAddPill);
         holder.addPill.setOnClickListener(v -> {
+            if (holder.compact && consumeCompactSelection(holder)) return;
             AddToProfileDialogFragment dialog = AddToProfileDialogFragment.getInstance(
                     new String[]{pkgForRow});
             dialog.show(mActivity.getSupportFragmentManager(), AddToProfileDialogFragment.TAG);
         });
         holder.addPill.setOnLongClickListener(v -> {
+            if (holder.compact && isInSelectionMode()) return holder.itemView.performLongClick();
             if (mActivity.viewModel == null) return false;
             if (mActivity.viewModel.getFilterProfileName() != null) {
                 mActivity.viewModel.setFilterProfileName(null);
@@ -1096,11 +1134,13 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
         holder.profilePills.setClickable(true);
         holder.profilePills.setLongClickable(true);
         holder.profilePills.setOnClickListener(v -> {
+            if (holder.compact && consumeCompactSelection(holder)) return;
             AddToProfileDialogFragment dialog = AddToProfileDialogFragment.getInstance(
                     new String[]{pkgForRow});
             dialog.show(mActivity.getSupportFragmentManager(), AddToProfileDialogFragment.TAG);
         });
         holder.profilePills.setOnLongClickListener(v -> {
+            if (holder.compact && isInSelectionMode()) return holder.itemView.performLongClick();
             if (mActivity.viewModel == null) return false;
             if (mActivity.viewModel.getFilterProfileName() != null) {
                 mActivity.viewModel.setFilterProfileName(null);
@@ -1110,6 +1150,7 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
         });
         if (lens != null) {
             bindLensRightColumn(context, holder, item, lens);
+            if (holder.compact) bindCompactAppearance(holder, item, position, true);
             super.onBindViewHolder(holder, position);
             return;
         }
@@ -1240,8 +1281,149 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
         // first point at which BOTH texts are known. The backup version is passed only when it
         // really is a version -- the "Back up" hint that borrows the same view is a different
         // string and keeps its own size.
-        fitVersionPair(holder, item.backup != null ? item.backup.versionName : null);
+        if (holder.compact) bindCompactAppearance(holder, item, position, false);
+        else fitVersionPair(holder, item.backup != null ? item.backup.versionName : null);
         super.onBindViewHolder(holder, position);
+    }
+
+    private boolean consumeCompactSelection(@NonNull ViewHolder holder) {
+        int position = holder.getBindingAdapterPosition();
+        if (position == RecyclerView.NO_POSITION) return true;
+        if (!isInSelectionMode()) return false;
+        toggleSelection(position);
+        AccessibilityUtils.requestAccessibilityFocus(holder.itemView);
+        return true;
+    }
+
+    private static CompactRowPalette compactPalette(@NonNull Context context) {
+        return new CompactRowPalette(ColorUtils.calculateLuminance(
+                io.github.muntashirakon.AppManager.utils.ForkPalette.get(context,
+                        io.github.muntashirakon.AppManager.utils.ForkPalette.GROUND)) > 0.5);
+    }
+
+    private static int compactDp(@NonNull ViewHolder holder, int dp) {
+        return Math.round(holder.itemView.getResources().getDisplayMetrics().density * dp);
+    }
+
+    /** Material row-only styling; leave the shared pane and the original skin untouched. */
+    private void bindCompactAppearance(@NonNull ViewHolder holder, @NonNull ApplicationItem item,
+                                       int position, boolean lens) {
+        Context context = holder.itemView.getContext();
+        CompactRowPalette palette = compactPalette(context);
+        boolean checked = isSelected(position);
+        holder.itemView.setCardBackgroundColor(palette.background(item.isInstalled, item.isFrozen, checked));
+        holder.itemView.setRadius(compactDp(holder, 12));
+        holder.itemView.setStrokeWidth(checked ? compactDp(holder, 2) : 0);
+        holder.itemView.setStrokeColor(palette.accent);
+        holder.label.setTextColor(item.isInstalled ? palette.text : palette.secondary);
+        holder.label.setTypeface(holder.label.getTypeface(),
+                item.isFrozen || !item.isInstalled ? Typeface.BOLD_ITALIC : Typeface.BOLD);
+        holder.packageName.setTextColor(item.trackerCount > 0 ? palette.warning : palette.secondary);
+        holder.date.setTextColor(item.canReadLogs ? palette.warning : palette.secondary);
+        holder.userId.setTextColor(item.sharedUserId != null ? palette.warning : palette.secondary);
+        if (!lens) {
+            holder.version.setGravity(Gravity.START);
+            holder.version.setTextColor(item.isAppInactive ? palette.accent : palette.secondary);
+            holder.isSystemApp.setTextColor(item.isPersistent || item.isSystem ? palette.warning : palette.secondary);
+            holder.size.setTextColor(item.usesCleartextTraffic ? palette.warning : palette.secondary);
+        }
+        holder.backupVersion.setTextColor(palette.accent);
+        holder.backupDate.setTextColor(palette.accent);
+        holder.backupTime.setTextColor(palette.accent);
+        // Hints remain actual text, not low-contrast disabled controls.
+        holder.backupVersion.setAlpha(1f);
+        holder.backupDate.setAlpha(1f);
+        holder.killBadge.setColorFilter(palette.warning);
+        holder.killBadge.setOnLongClickListener(v -> holder.itemView.performLongClick());
+        holder.debugIcon.setImageTintList(ColorStateList.valueOf(palette.accent));
+        holder.debugIcon.setContentDescription(context.getString(R.string.amx_debuggable));
+        holder.freezeIndicator.setImageTintList(ColorStateList.valueOf(palette.accent));
+        if (item.freezeLevel > 0) {
+            holder.freezeLevelBadge.setTextColor(palette.accent);
+            android.graphics.drawable.GradientDrawable badge = new android.graphics.drawable.GradientDrawable();
+            badge.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+            badge.setStroke(compactDp(holder, 1), palette.accent);
+            badge.setColor(Color.TRANSPARENT);
+            holder.freezeLevelBadge.setBackground(badge);
+        }
+        String state = !item.isInstalled ? context.getString(R.string.amx_app_state_uninstalled)
+                : item.isSuspendedApp ? context.getString(R.string.amx_app_state_suspended, item.freezeLevel)
+                : item.isFrozen ? context.getString(R.string.amx_app_state_frozen, item.freezeLevel)
+                : context.getString(item.isStopped ? R.string.amx_app_state_stopped : R.string.amx_app_state_active);
+        androidx.core.view.ViewCompat.setStateDescription(holder.itemView, state);
+        holder.compactFreezeAction.setContentDescription(context.getString(R.string.amx_freeze_action, state));
+        holder.icon.setContentDescription(context.getString(R.string.amx_open_app_actions, item.label));
+        // Preserve the state summary even while metadata and quick actions are collapsed.
+        StringBuilder summary = new StringBuilder(context.getString(item.isSystem ? R.string.system : R.string.user))
+                .append(" · ").append(state);
+        if (item.backup != null) summary.append(" · ").append(context.getString(R.string.backup));
+        if (!TextUtils.isEmpty(holder.notePill.getText())) summary.append(" · ").append(context.getString(R.string.note));
+        int profiles = holder.profilePills.getChildCount();
+        if (profiles > 0) summary.append(" · ").append(context.getResources()
+                .getQuantityString(R.plurals.amx_profile_count, profiles, profiles));
+        holder.compactSummary.setText(summary);
+        holder.compactSummary.setTextColor(palette.secondary);
+        holder.addPill.setContentDescription(context.getString(R.string.amx_add_profile));
+        styleCompactControl(holder, holder.notePill, palette);
+        styleCompactControl(holder, holder.addPill, palette);
+        for (int i = 0; i < holder.profilePills.getChildCount(); ++i) {
+            View child = holder.profilePills.getChildAt(i);
+            if (child instanceof TextView) styleCompactControl(holder, (TextView) child, palette);
+        }
+        String key = keyOf(item);
+        boolean controlsOpen = key.equals(mCompactControlsKey);
+        holder.rightColumn.setVisibility(controlsOpen || lens ? View.VISIBLE : View.GONE);
+        holder.compactActionStrip.setVisibility(controlsOpen ? View.VISIBLE : View.GONE);
+        holder.compactDetailsAction.setRotation(controlsOpen ? 180f : 0f);
+        holder.compactDetailsAction.setImageTintList(ColorStateList.valueOf(palette.accent));
+        androidx.core.view.ViewCompat.setStateDescription(holder.compactDetailsAction,
+                context.getString(controlsOpen ? R.string.amx_hide_row_controls : R.string.amx_show_row_controls));
+        holder.compactDetailsAction.setContentDescription(context.getString(controlsOpen
+                ? R.string.amx_hide_row_controls : R.string.amx_show_row_controls));
+        holder.compactDetailsAction.setOnClickListener(v -> {
+            if (consumeCompactSelection(holder)) return;
+            int current = holder.getBindingAdapterPosition();
+            if (current == RecyclerView.NO_POSITION) return;
+            String previous = mCompactControlsKey;
+            mCompactControlsKey = key.equals(previous) ? null : key;
+            if (previous != null && !previous.equals(key)) {
+                for (int i = 0; i < getItemCount(); ++i) {
+                    if (previous.equals(keyOf(getItem(i)))) {
+                        notifyItemChanged(i);
+                        break;
+                    }
+                }
+            }
+            notifyItemChanged(current);
+        });
+        holder.compactDetailsAction.setOnLongClickListener(v -> holder.itemView.performLongClick());
+        if (!Objects.equals(holder.compactBoundKey, key)) {
+            android.widget.HorizontalScrollView strip = holder.itemView.findViewById(R.id.profile_pills_scroller);
+            strip.scrollTo(0, 0);
+            holder.compactBoundKey = key;
+        }
+        // M03 owns the expanded pane redesign; keep its original contrasting background.
+        holder.appPane.setBackgroundColor(io.github.muntashirakon.AppManager.utils.ForkPalette.get(context,
+                io.github.muntashirakon.AppManager.utils.ForkPalette.GROUND));
+    }
+
+    private static void styleCompactControl(@NonNull ViewHolder holder, @NonNull TextView view,
+                                            @NonNull CompactRowPalette palette) {
+        int target = compactDp(holder, 48);
+        view.setMinimumWidth(target);
+        view.setMinWidth(target);
+        view.setMinimumHeight(target);
+        view.setMinHeight(target);
+        if (view.getLayoutParams().width >= 0 && view.getLayoutParams().width < target) {
+            setViewWidth(view, target);
+        }
+        view.setTextColor(palette.accent);
+        TextViewCompat.setCompoundDrawableTintList(view, ColorStateList.valueOf(palette.accent));
+        android.graphics.drawable.GradientDrawable shape = new android.graphics.drawable.GradientDrawable();
+        shape.setColor(Color.TRANSPARENT);
+        shape.setCornerRadius(compactDp(holder, 8));
+        view.setBackground(new android.graphics.drawable.RippleDrawable(
+                ColorStateList.valueOf(ColorUtils.setAlphaComponent(palette.accent, 40)), shape, null));
     }
 
     @Override
@@ -1342,6 +1524,7 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
         }
         io.github.muntashirakon.AppManager.battery.MainCardBinder
                 .renderCustomRightLines(holder.itemView, lines, accent);
+        if (holder.compact) holder.sha.setVisibility(lines.size() > 2 ? View.VISIBLE : View.GONE);
     }
 
     private void bindBackupColumnGestures(@NonNull ViewHolder holder, @NonNull ApplicationItem item) {
@@ -1359,6 +1542,7 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
             handleClick(item, AppDetailsActivity.TAB_APP_INFO);
         };
         View.OnLongClickListener backupMenu = v -> {
+            if (holder.compact && isInSelectionMode()) return holder.itemView.performLongClick();
             showBackupDialog(item);
             return true;
         };
@@ -1886,7 +2070,13 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
         // Fork (白い熊, +124): one owner for this rule. The battery header and the sibling
         // screens draw the same card, and before this they showed the layout's default 60dp
         // whatever the setting said.
-        io.github.muntashirakon.AppManager.battery.MainCardBinder.applyIconSize(mActivity, holder.itemView);
+        if (holder.compact) {
+            io.github.muntashirakon.AppManager.battery.MainCardBinder.applyIconSize(mActivity, holder.itemView, 48);
+            setViewSize(holder.freezeIndicator, compactDp(holder, 24), compactDp(holder, 24));
+            setViewSize(holder.killBadge, compactDp(holder, 48), compactDp(holder, 48));
+        } else {
+            io.github.muntashirakon.AppManager.battery.MainCardBinder.applyIconSize(mActivity, holder.itemView);
+        }
     }
 
     /** Fork: rounds the app-icon corners to a fixed radius (px) for the roundness pref. */
@@ -1985,6 +2175,12 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
         float baseVersionPx;
         float baseBackupPx;
         MaterialCardView itemView;
+        final boolean compact;
+        final View compactFreezeAction;
+        final View compactActionStrip;
+        final TextView compactSummary;
+        final AppCompatImageView compactDetailsAction;
+        String compactBoundKey;
         View centerColumn;  // Fork: label/package. Widened on a wide row.
         View rightColumn;   // Fork: version/backup. Held to a constant width.
         View iconColumn;
@@ -2019,6 +2215,11 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             this.itemView = (MaterialCardView) itemView;
+            compactFreezeAction = itemView.findViewById(R.id.compact_freeze_action);
+            compact = compactFreezeAction != null;
+            compactActionStrip = itemView.findViewById(R.id.compact_action_strip);
+            compactSummary = itemView.findViewById(R.id.compact_summary);
+            compactDetailsAction = itemView.findViewById(R.id.compact_details_action);
             appPane = itemView.findViewById(R.id.app_pane);
             centerColumn = itemView.findViewById(R.id.main_center_column);
             rightColumn = itemView.findViewById(R.id.main_right_column);

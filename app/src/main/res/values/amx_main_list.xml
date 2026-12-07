@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="amx_compact_rows">Compact Material app list</string>
+    <string name="amx_app_state_frozen">Frozen, level %1$d</string>
+    <string name="amx_app_state_suspended">Suspended, level %1$d</string>
+    <string name="amx_app_state_stopped">Stopped</string>
+    <string name="amx_app_state_active">Active</string>
+    <string name="amx_app_state_uninstalled">Not installed</string>
+    <string name="amx_freeze_action">Toggle freeze: %1$s</string>
+    <string name="amx_open_app_actions">Open app actions: %1$s</string>
+    <string name="amx_add_profile">Add to profile</string>
+    <string name="amx_debuggable">Debuggable</string>
+    <string name="amx_show_row_controls">Show metadata and quick actions</string>
+    <string name="amx_hide_row_controls">Hide metadata and quick actions</string>
+    <plurals name="amx_profile_count">
+        <item quantity="one">%d profile</item>
+        <item quantity="other">%d profiles</item>
+    </plurals>
+</resources>
