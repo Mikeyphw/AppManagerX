@@ -54,10 +54,10 @@ jobs:
       - name: Full upstream JVM tests and preview APK
         run: ./gradlew --no-daemon --no-parallel :app:assembleDebug test
       - name: Verify APK and embedded privileged server payloads
+        id: preview
         shell: bash
         run: |
-          python3 -B tools/appmanagerx_ci.py apk app/build/outputs/apk/debug/app-arm64-v8a-debug.apk &&
-          "$ANDROID_HOME/build-tools/36.1.0/apksigner" verify --verbose app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
+          python3 -B tools/appmanagerx_ci.py preview app/build/outputs/apk/debug "$GITHUB_OUTPUT" "$ANDROID_HOME/build-tools/36.1.0/apksigner"
       - name: Upload unit test reports
         if: ${{ always() }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6 (Node 24)
@@ -68,5 +68,5 @@ jobs:
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6 (Node 24)
         with:
           name: AppManagerX-preview-arm64-v8a
-          path: app/build/outputs/apk/debug/app-arm64-v8a-debug.apk
+          path: ${{ steps.preview.outputs.apk_path }}
           if-no-files-found: error

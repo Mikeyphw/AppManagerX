@@ -75,3 +75,16 @@ its name, metadata identity and relative-directory round trip, then retain all
 existing APK, data, metadata and verification assertions. No production backup
 layout, legacy restore behavior, test method, or hosted gate changes. Full
 Android tests and preview APK qualification remain hosted-only.
+
+## M00-HF05 — metadata-bound preview APK verification
+
+PR #2 head `2cfeeb67e94f1ff468c13a0c3d649aecd80db644`: Tests run
+47835977317 completed full JVM tests and `:app:assembleDebug`; Lint run
+47835977275 passed. The subsequent verification referenced a nonexistent
+hardcoded APK filename. Resolve the debug APK from AGP output-metadata.json,
+validate its variant, application ID, output type and ABI, reject unsafe or
+ambiguous paths, run the existing ZIP/server payload verification and SDK
+apksigner against the selected file, and emit its exact path only on success.
+Upload consumes this step output, retaining the missing-file error policy.
+The full hosted Tests/Lint and manual CI24 gates remain unchanged. Actual
+metadata and signature acceptance must be observed in the next hosted run.

@@ -197,6 +197,62 @@ def verify_apk(path: Path) -> None:
                     raise ValueError(f"Missing or corrupt server DEX: {item}")
 
 
+def discover_preview_apk(directory: Path) -> Path:
+    """Resolve the single ARM64 debug APK from AGP's BuiltArtifacts metadata."""
+    if directory.is_symlink() or not directory.is_dir():
+        raise ValueError(f"Missing or invalid APK output directory: {directory}")
+    metadata = directory / "output-metadata.json"
+    if metadata.is_symlink() or not metadata.is_file():
+        raise ValueError("Missing or invalid AGP APK output metadata")
+    info = json.loads(metadata.read_text(encoding="utf-8"))
+    if (not isinstance(info, dict) or info.get("version") != 3
+            or info.get("artifactType") != {"type": "APK", "kind": "Directory"}
+            or info.get("variantName") != "debug"
+            or info.get("applicationId") != "shiroikuma.oyokanri.debug"):
+        raise ValueError("Unexpected AGP APK metadata identity")
+    elements = info.get("elements")
+    if not isinstance(elements, list) or len(elements) != 1:
+        raise ValueError("Expected exactly one debug APK output")
+    element = elements[0]
+    if not isinstance(element, dict):
+        raise TypeError("Invalid APK metadata element")
+    # AGP can emit a single-output APK with no filters, or an ABI split.
+    # In either case the archive check below requires the ARM64 native libraries.
+    filters = element.get("filters")
+    if not ((element.get("type") == "SINGLE" and filters == [])
+            or (element.get("type") == "ONE_OF_MANY"
+                and filters == [{"filterType": "ABI", "value": "arm64-v8a"}])):
+        raise ValueError("Unexpected debug APK output type or ABI filter")
+    filename = element.get("outputFile")
+    if not isinstance(filename, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]*\.apk", filename):
+        raise ValueError("Unsafe APK output filename")
+    apk = directory / filename
+    if apk.is_symlink() or not apk.is_file() or apk.stat().st_size == 0:
+        raise ValueError(f"Missing or invalid metadata-selected APK: {apk}")
+    if {p.name for p in directory.glob("*.apk")} != {filename}:
+        raise ValueError("Unexpected extra APK outputs")
+    return apk
+
+
+def verify_preview(directory: Path, output: Path, signer: Path) -> Path:
+    """Verify and publish exactly one safe, metadata-selected artifact path."""
+    apk = discover_preview_apk(directory)
+    # Check archive and signature on the same path before emitting an upload output.
+    verify_apk(apk)
+    if not signer.is_file() or not os.access(signer, os.X_OK):
+        raise ValueError("Missing or non-executable apksigner")
+    subprocess.run([str(signer), "verify", "--verbose", str(apk)], check=True, timeout=120)
+    # GITHUB_OUTPUT is opened only after every verification gate passes.
+    # A canonical relative path under the checkout avoids glob expansion/injection.
+    relative = apk.resolve(strict=True).relative_to(ROOT.resolve(strict=True)).as_posix()
+    if not re.fullmatch(r"app/build/outputs/apk/debug/[A-Za-z0-9][A-Za-z0-9._+-]*\.apk", relative):
+        raise ValueError("Unexpected APK output location")
+    with output.open("a", encoding="utf-8") as stream:
+        stream.write(f"apk_path={relative}\n")
+    print(f"Verified preview APK: {relative}")
+    return apk
+
+
 def verify_sdk() -> None:
     """Fail before Gradle if the provisioned SDK is absent, wrong or unusable."""
     home = os.environ.get("ANDROID_HOME")
@@ -238,6 +294,10 @@ def main() -> None:
     summary.add_argument("output", type=Path)
     apk = sub.add_parser("apk")
     apk.add_argument("path", type=Path)
+    preview = sub.add_parser("preview")
+    preview.add_argument("directory", type=Path)
+    preview.add_argument("output", type=Path)
+    preview.add_argument("signer", type=Path)
     sub.add_parser("roster")
     sub.add_parser("sdk")
     args = parser.parse_args()
@@ -248,6 +308,8 @@ def main() -> None:
     elif args.action == "apk":
         verify_apk(args.path)
         print("Preview APK archive, ARM64 libraries and server DEX verified")
+    elif args.action == "preview":
+        verify_preview(args.directory, args.output, args.signer)
     elif args.action == "sdk":
         verify_sdk()
     else:

@@ -53,7 +53,11 @@ class BootstrapTests(unittest.TestCase):
         body = (ROOT / '.github/workflows/tests.yml').read_text()
         self.assertIn(':app:assembleDebug test', body)
         self.assertIn('apksigner', body)
-        self.assertIn('tools/appmanagerx_ci.py apk', body)
+        self.assertIn('tools/appmanagerx_ci.py preview', body)
+        self.assertIn('id: preview', body)
+        self.assertIn('path: ${{ steps.preview.outputs.apk_path }}', body)
+        self.assertNotIn('app-arm64-v8a-debug.apk', body)
+        self.assertIn('if-no-files-found: error', body)
 
     def test_manual_ci24_matrix_and_exact_summary(self):
         body = (ROOT / '.github/workflows/appmanagerx-ci24.yml').read_text()
@@ -286,6 +290,96 @@ class BootstrapTests(unittest.TestCase):
                 write(bad)
                 with self.assertRaises((KeyError, ValueError, zipfile.BadZipFile)):
                     ci.verify_apk(apk)
+
+    def test_preview_metadata_selection_and_signature_gate(self):
+        with tempfile.TemporaryDirectory() as tmp, patch.object(ci, 'ROOT', Path(tmp)):
+            root = Path(tmp)
+            directory = root / 'app/build/outputs/apk/debug'
+            directory.mkdir(parents=True)
+            apk = directory / 'AppManager-arm64-v8a-debug.apk'
+            metadata = directory / 'output-metadata.json'
+            output = root / 'github-output'
+            log = root / 'signer.log'
+            signer = root / 'apksigner'
+            signer.write_text('#!/bin/sh\nprintf "%s\\n" "$@" > "$SIGNER_LOG"\nexit "${SIGNER_EXIT:-0}"\n')
+            signer.chmod(0o755)
+            inner = io.BytesIO()
+            with zipfile.ZipFile(inner, 'w') as jar:
+                jar.writestr('classes.dex', b'dex\n035\0fixture')
+            with zipfile.ZipFile(apk, 'w') as z:
+                for name in ('AndroidManifest.xml', 'classes.dex', 'lib/arm64-v8a/libam.so',
+                             'lib/arm64-v8a/librun_server.so'):
+                    z.writestr(name, b'fixture')
+                for name in ('assets/am.jar', 'assets/main.jar'):
+                    z.writestr(name, inner.getvalue())
+            valid = {'version': 3, 'artifactType': {'type': 'APK', 'kind': 'Directory'},
+                     'applicationId': 'shiroikuma.oyokanri.debug', 'variantName': 'debug',
+                     'elements': [{'type': 'ONE_OF_MANY', 'filters': [{'filterType': 'ABI', 'value': 'arm64-v8a'}],
+                                   'outputFile': apk.name}]}
+            metadata.write_text(json.dumps(valid))
+            with patch.dict(os.environ, {'SIGNER_LOG': str(log), 'SIGNER_EXIT': '0'}):
+                self.assertEqual(ci.verify_preview(directory, output, signer), apk)
+                self.assertEqual(output.read_text(), f'apk_path={apk.relative_to(root).as_posix()}\n')
+                self.assertEqual(log.read_text().splitlines(), ['verify', '--verbose', str(apk)])
+                output.unlink()
+                # AGP single output is also valid, but still must carry ARM64 code.
+                single = {**valid, 'elements': [{'type': 'SINGLE', 'filters': [], 'outputFile': apk.name}]}
+                metadata.write_text(json.dumps(single))
+                self.assertEqual(ci.verify_preview(directory, output, signer), apk)
+                output.unlink()
+                renamed = apk.with_name('app-debug.apk')
+                apk.rename(renamed)
+                single['elements'][0]['outputFile'] = renamed.name
+                metadata.write_text(json.dumps(single))
+                self.assertEqual(ci.verify_preview(directory, output, signer), renamed)
+                self.assertEqual(output.read_text(), f'apk_path={renamed.relative_to(root).as_posix()}\n')
+                output.unlink()
+                renamed.rename(apk)
+                metadata.write_text(json.dumps(valid))
+                with patch.dict(os.environ, {'SIGNER_EXIT': '17'}), self.assertRaises(subprocess.CalledProcessError):
+                    ci.verify_preview(directory, output, signer)
+                self.assertFalse(output.exists())
+                for changed in ({'version': 2}, {'variantName': 'release'}, {'applicationId': 'other'},
+                                {'artifactType': {'type': 'AAB', 'kind': 'Directory'}}, {'elements': []},
+                                {'elements': valid['elements'] * 2}):
+                    with self.subTest(changed=changed):
+                        metadata.write_text(json.dumps({**valid, **changed}))
+                        with self.assertRaises(ValueError):
+                            ci.verify_preview(directory, output, signer)
+                        self.assertFalse(output.exists())
+                for name in ('../escape.apk', '/tmp/outside.apk', 'missing.apk', 'glob*.apk', 'bad\n.apk'):
+                    with self.subTest(filename=name):
+                        metadata.write_text(json.dumps({**valid, 'elements': [{**valid['elements'][0], 'outputFile': name}]}))
+                        with self.assertRaises(ValueError):
+                            ci.verify_preview(directory, output, signer)
+                        self.assertFalse(output.exists())
+                metadata.write_text(json.dumps({**valid, 'elements': [{**valid['elements'][0],
+                    'filters': [{'filterType': 'ABI', 'value': 'x86_64'}]}]}))
+                with self.assertRaises(ValueError):
+                    ci.verify_preview(directory, output, signer)
+                metadata.write_text(json.dumps(valid))
+                extra = directory / 'stale.apk'
+                extra.write_bytes(apk.read_bytes())
+                with self.assertRaises(ValueError):
+                    ci.verify_preview(directory, output, signer)
+                extra.unlink()
+                original = apk.read_bytes()
+                apk.unlink()
+                target = root / 'outside.apk'
+                target.write_bytes(original)
+                apk.symlink_to(target)
+                with self.assertRaises(ValueError):
+                    ci.verify_preview(directory, output, signer)
+                apk.unlink()
+                apk.write_bytes(b'corrupt')
+                with self.assertRaises(zipfile.BadZipFile):
+                    ci.verify_preview(directory, output, signer)
+                self.assertFalse(output.exists())
+                apk.write_bytes(original)
+                metadata.unlink()
+                with self.assertRaises(ValueError):
+                    ci.verify_preview(directory, output, signer)
+                self.assertFalse(output.exists())
 
     def test_role_generator_runs_on_source_without_mutating_it(self):
         src = ROOT/'app/src/main/res'
