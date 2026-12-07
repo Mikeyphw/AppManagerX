@@ -434,6 +434,53 @@ class BootstrapTests(unittest.TestCase):
             self.assertIn(('app', 'io.github.muntashirakon.AppManager.main.CompactMainRowTest'),
                           ci.roster(ROOT))
 
+    def test_material_toolbar_preserves_actions_and_search_contract(self):
+        res = ROOT / 'app/src/main/res'
+        java = ROOT / 'app/src/main/java/io/github/muntashirakon/AppManager'
+        android = '{http://schemas.android.com/apk/res/android}'
+        app = '{http://schemas.android.com/apk/res-auto}'
+        menu = ET.parse(res / 'menu/activity_main_actions.xml').getroot()
+        items = {el.get(android + 'id').split('/')[-1]: el for el in menu.iter('item')}
+        self.assertEqual(len(items), len(list(menu.iter('item'))))
+        self.assertEqual(items['action_compact_toolbar'].get(android + 'checkable'), 'true')
+        self.assertEqual(items['action_process_monitor'].get(app + 'actionLayout'),
+                         '@layout/view_toolbar_monitor')
+        activity = (java / 'main/MainActivity.java').read_text()
+        self.assertIn('mTopToolbarSkin.configureMenu(menu, budget)', activity)
+        for name in items:
+            self.assertIn('R.id.' + name, activity, name)
+        host = ET.parse(res / 'layout/view_main_top_toolbar.xml').getroot()
+        self.assertEqual(host.tag, 'FrameLayout')
+        self.assertEqual(host.get(android + 'layout_width'), 'match_parent')
+        self.assertEqual(host.find('HorizontalScrollView').get(android + 'fillViewport'), 'true')
+        self.assertIn('view_main_top_toolbar', (res / 'layout/activity_main.xml').read_text())
+        skin = (java / 'main/MainToolbarSkin.java').read_text()
+        self.assertIn('host.addView(toolbar, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(56)))', skin)
+        self.assertIn('scroller.addView(toolbar, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(40)))', skin)
+        self.assertIn('size(mode, dp(48), dp(48))', skin)
+        self.assertIn('size(close, dp(48), dp(48))', skin)
+        self.assertIn('text.setMinWidth(0)', skin)
+        self.assertIn('action.setShowAsAction(direct ? MenuItem.SHOW_AS_ACTION_ALWAYS : MenuItem.SHOW_AS_ACTION_NEVER)', skin)
+        self.assertIn('menu.findItem(R.id.action_process_monitor).setActionView((View) null)', skin)
+        prefs = (java / 'main/MainLayoutPrefs.java').read_text()
+        self.assertIn('getBoolean(KEY_COMPACT_TOOLBAR, true)', prefs)
+        self.assertIn('putBoolean(KEY_COMPACT_TOOLBAR, compact)', prefs)
+        self.assertIn('viewModel.getSearchType()', activity)
+        sync = activity.split('private void syncSearchFromModel()', 1)[1].split('\n    }', 1)[0]
+        self.assertLess(sync.index('mSearchDebouncer.unbind()'), sync.index('setQueryAndTypeSilently'))
+        model = (java / 'main/MainViewModel.java').read_text()
+        self.assertEqual(model.count('AdvancedSearchView.normalizeSearchType(searchType)'), 2)
+        search = (java / 'misc/AdvancedSearchView.java').read_text()
+        self.assertIn('if (!mSuppressQueryCallbacks && mOnQueryTextListener != null)', search)
+        self.assertIn('menu.setGroupCheckable(0, true, true)', search)
+        self.assertIn('MenuPills.show(popupMenu, v)', search)
+        self.assertIn('finally {\n            mSuppressQueryCallbacks = false;', search)
+        test_path = 'app/src/test/java/io/github/muntashirakon/AppManager/main/MainToolbarSkinTest.java'
+        source = (ROOT / test_path).read_text()
+        self.assertTrue(ci.JAVA_TEST.search(source))
+        if ci.git(ROOT, 'ls-files', '--', test_path) or os.environ.get('GITHUB_ACTIONS') == 'true':
+            self.assertIn(('app', 'io.github.muntashirakon.AppManager.main.MainToolbarSkinTest'), ci.roster(ROOT))
+
     def test_role_generator_runs_on_source_without_mutating_it(self):
         src = ROOT/'app/src/main/res'
         def files_hash(root):

@@ -1,0 +1,27 @@
+<!-- SPDX-License-Identifier: Apache-2.0 AND GPL-3.0-or-later -->
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:id="@+id/main_top_toolbar_host"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <!-- Original scrollable toolbar is retained as an independent opt-in skin. The compact
+         controller reparents the SAME toolbar out of this scroller, so its menu, search field,
+         query listener and action routing are not replaced when the appearance changes. -->
+    <HorizontalScrollView
+        android:id="@+id/toolbar_scroller"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:fillViewport="true"
+        android:scrollbars="none">
+
+        <com.google.android.material.appbar.MaterialToolbar
+            android:id="@+id/toolbar"
+            android:layout_width="wrap_content"
+            android:layout_height="40dp"
+            app:navigationIcon="@null"
+            app:popupTheme="@style/ThemeOverlay.AppManager.PopupMenu"
+            tools:menu="@menu/activity_main_actions" />
+    </HorizontalScrollView>
+</FrameLayout>

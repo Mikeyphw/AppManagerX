@@ -134,7 +134,7 @@ public class MainViewModel extends AndroidViewModel implements ListOptions.ListO
     private int[] mSelectedUsers;
     private String mSearchQuery;
     @AdvancedSearchView.SearchType
-    private int mSearchType;
+    private int mSearchType = AdvancedSearchView.SEARCH_TYPE_CONTAINS;
     private Future<?> mFilterResult;
     private final Map<String, ApplicationItem> mSelectedPackageApplicationItemMap = Collections.synchronizedMap(new LinkedHashMap<>());
     final MultithreadedExecutor executor = MultithreadedExecutor.getNewInstance();
@@ -354,6 +354,11 @@ public class MainViewModel extends AndroidViewModel implements ListOptions.ListO
         return mSearchQuery;
     }
 
+    @AdvancedSearchView.SearchType
+    public int getSearchType() {
+        return mSearchType;
+    }
+
     @Nullable
     public String getLensId() {
         return mLensId;
@@ -410,6 +415,7 @@ public class MainViewModel extends AndroidViewModel implements ListOptions.ListO
     }
 
     public void setSearchQuery(String searchQuery, @AdvancedSearchView.SearchType int searchType) {
+        searchType = AdvancedSearchView.normalizeSearchType(searchType);
         this.mSearchQuery = searchType != AdvancedSearchView.SEARCH_TYPE_REGEX ? searchQuery.toLowerCase(Locale.ROOT) : searchQuery;
         this.mSearchType = searchType;
         cancelIfRunning();
@@ -587,6 +593,7 @@ public class MainViewModel extends AndroidViewModel implements ListOptions.ListO
                 .putStringSet(PREF_KEY_INCLUDE, new HashSet<>(mProfileFiltersInclude))
                 .putStringSet(PREF_KEY_EXCLUDE, new HashSet<>(mProfileFiltersExclude))
                 .apply();
+        searchType = AdvancedSearchView.normalizeSearchType(searchType);
         mSearchQuery = searchQuery == null ? null
                 : (searchType != AdvancedSearchView.SEARCH_TYPE_REGEX
                 ? searchQuery.toLowerCase(Locale.ROOT) : searchQuery);
