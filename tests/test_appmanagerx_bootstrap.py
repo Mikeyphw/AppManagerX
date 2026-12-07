@@ -159,6 +159,29 @@ class BootstrapTests(unittest.TestCase):
         self.assertIn('vt.fetchFileReport(', integration)
         self.assertTrue((ROOT / 'app/src/test/resources/oandbackups/dnsfilter.android/base.apk').is_file())
 
+    def test_backup_tests_use_per_package_v5_layout(self):
+        backup = ROOT / 'app/src/test/java/io/github/muntashirakon/AppManager/backup'
+        helper = (backup / 'BackupLayoutTestUtils.java').read_text()
+        self.assertIn('base.findFile(packageName)', helper)
+        self.assertIn('assertEquals("Expected exactly one committed backup", 1, paths.length)', helper)
+        self.assertIn('assertEquals(relativeDir, item.getRelativeDir())', helper)
+        self.assertIn('assertEquals(packageName, metadata.metadata.packageName)', helper)
+        self.assertIn('assertEquals(backupName, metadata.metadata.backupName)', helper)
+        self.assertIn('assertFalse("Unexpected legacy backup directory"', helper)
+        expected = {'BackupManagerTest.java': 2, 'convert/OABConverterTest.java': 4,
+                    'convert/SBConverterTest.java': 4, 'convert/TBConverterTest.java': 4}
+        for name, count in expected.items():
+            with self.subTest(file=name):
+                body = (backup / name).read_text()
+                active = '\n'.join(line for line in body.splitlines() if not line.lstrip().startswith('//'))
+                self.assertEqual(active.count('BackupLayoutTestUtils.findSingleV5Backup('), count)
+                self.assertNotIn('findFile(BackupItems.BACKUP_DIRECTORY)', active)
+                self.assertNotIn('BackupUtils.getV5RelativeDir(', active)
+                self.assertNotRegex(active, r'@(Ignore|Disabled)\b')
+        production = (ROOT / 'app/src/main/java/io/github/muntashirakon/AppManager/backup/BackupItems.java').read_text()
+        self.assertIn('getBaseDirectory().findOrCreateDirectory(packageName)', production)
+        self.assertIn('BackupUtils.timestampBackupName()', production)
+
     def test_actual_jvm_roster_partition(self):
         items = ci.roster(ROOT)
         self.assertGreaterEqual(len(items), 24)

@@ -11,6 +11,8 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 
+import android.os.UserHandleHidden;
+
 import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
@@ -19,7 +21,7 @@ import java.util.List;
 
 import io.github.muntashirakon.AppManager.backup.BackupException;
 import io.github.muntashirakon.AppManager.backup.BackupItems;
-import io.github.muntashirakon.AppManager.backup.BackupUtils;
+import io.github.muntashirakon.AppManager.backup.BackupLayoutTestUtils;
 import io.github.muntashirakon.AppManager.backup.MetadataManager;
 import io.github.muntashirakon.AppManager.backup.struct.BackupMetadataV5;
 import io.github.muntashirakon.AppManager.settings.Prefs;
@@ -67,10 +69,8 @@ public class SBConverterTest {
         Path xmlFile = Paths.get(new File(backupLocation, PACKAGE_NAME_FULL + ".xml"));
         SBConverter sbConvert = new SBConverter(xmlFile);
         sbConvert.convert();
-        Path newBackupLocation = Prefs.Storage.getAppManagerDirectory()
-                .findFile(BackupItems.BACKUP_DIRECTORY)
-                .listFiles()[0];
-        BackupItems.BackupItem backupItem = BackupItems.findBackupItem(BackupUtils.getV5RelativeDir(newBackupLocation.getName()));
+        BackupItems.BackupItem backupItem = BackupLayoutTestUtils.findSingleV5Backup(
+                PACKAGE_NAME_FULL, "SB", UserHandleHidden.myUserId());
         // Verify source
         BackupMetadataV5 metadataV5 = backupItem.getMetadata();
         assertEquals(MetadataManager.getCurrentBackupMetaVersion(), metadataV5.info.version);
@@ -94,10 +94,9 @@ public class SBConverterTest {
         Path xmlFile = Paths.get(new File(backupLocation, PACKAGE_NAME_APK_INT + ".xml"));
         SBConverter sbConvert = new SBConverter(xmlFile);
         sbConvert.convert();
-        Path newBackupLocation = Prefs.Storage.getAppManagerDirectory()
-                .findFile(BackupItems.BACKUP_DIRECTORY)
-                .listFiles()[0];
-        BackupItems.BackupItem backupItem = BackupItems.findBackupItem(BackupUtils.getV5RelativeDir(newBackupLocation.getName()));
+        BackupItems.BackupItem backupItem = BackupLayoutTestUtils.findSingleV5Backup(
+                PACKAGE_NAME_APK_INT, "SB", UserHandleHidden.myUserId());
+        Path newBackupLocation = backupItem.getBackupPath();
         // Verify source
         BackupMetadataV5 metadataV5 = backupItem.getMetadata();
         assertEquals(MetadataManager.getCurrentBackupMetaVersion(), metadataV5.info.version);
@@ -115,10 +114,9 @@ public class SBConverterTest {
         Path xmlFile = Paths.get(new File(backupLocation, PACKAGE_NAME_APK + ".xml"));
         SBConverter sbConvert = new SBConverter(xmlFile);
         sbConvert.convert();
-        Path newBackupLocation = Prefs.Storage.getAppManagerDirectory()
-                .findFile(BackupItems.BACKUP_DIRECTORY)
-                .listFiles()[0];
-        BackupItems.BackupItem backupItem = BackupItems.findBackupItem(BackupUtils.getV5RelativeDir(newBackupLocation.getName()));
+        BackupItems.BackupItem backupItem = BackupLayoutTestUtils.findSingleV5Backup(
+                PACKAGE_NAME_APK, "SB", UserHandleHidden.myUserId());
+        Path newBackupLocation = backupItem.getBackupPath();
         // Verify source
         BackupMetadataV5 metadataV5 = backupItem.getMetadata();
         assertEquals(MetadataManager.getCurrentBackupMetaVersion(), metadataV5.info.version);
@@ -138,10 +136,9 @@ public class SBConverterTest {
         Path xmlFile = Paths.get(new File(backupLocation, PACKAGE_NAME_APK_SPLITS + ".xml"));
         SBConverter sbConvert = new SBConverter(xmlFile);
         sbConvert.convert();
-        Path newBackupLocation = Prefs.Storage.getAppManagerDirectory()
-                .findFile(BackupItems.BACKUP_DIRECTORY)
-                .listFiles()[0];
-        BackupItems.BackupItem backupItem = BackupItems.findBackupItem(BackupUtils.getV5RelativeDir(newBackupLocation.getName()));
+        BackupItems.BackupItem backupItem = BackupLayoutTestUtils.findSingleV5Backup(
+                PACKAGE_NAME_APK_SPLITS, "SB", UserHandleHidden.myUserId());
+        Path newBackupLocation = backupItem.getBackupPath();
         // Verify source
         BackupMetadataV5 metadataV5 = backupItem.getMetadata();
         assertEquals(MetadataManager.getCurrentBackupMetaVersion(), metadataV5.info.version);
@@ -161,10 +158,9 @@ public class SBConverterTest {
 //        Path xmlFile = Paths.get(new File(backupLocation, PACKAGE_NAME_APK_OBB + ".xml"));
 //        SBConverter sbConvert = new SBConverter(xmlFile);
 //        sbConvert.convert();
-//        Path newBackupLocation = Prefs.Storage.getAppManagerDirectory()
-//                .findFile(BackupItems.BACKUP_DIRECTORY)
-//                .listFiles()[0];
-//        BackupItems.BackupItem backupItem = BackupItems.findBackupItem(BackupUtils.getV5RelativeDir(newBackupLocation.getName()));
+//        BackupItems.BackupItem backupItem = BackupLayoutTestUtils.findSingleV5Backup(
+//                PACKAGE_NAME_APK_OBB, "SB", UserHandleHidden.myUserId());
+//        Path newBackupLocation = backupItem.getBackupPath();
 //        // Verify source
 //        BackupMetadataV5 metadataV5 = backupItem.getMetadata();
 //        assertEquals(MetadataManager.getCurrentBackupMetaVersion(), metadataV5.info.version);

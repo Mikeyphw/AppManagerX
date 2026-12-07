@@ -11,6 +11,8 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 
+import android.os.UserHandleHidden;
+
 import java.io.IOException;
 import java.util.Arrays;
 import java.util.Collections;
@@ -18,7 +20,7 @@ import java.util.List;
 
 import io.github.muntashirakon.AppManager.backup.BackupException;
 import io.github.muntashirakon.AppManager.backup.BackupItems;
-import io.github.muntashirakon.AppManager.backup.BackupUtils;
+import io.github.muntashirakon.AppManager.backup.BackupLayoutTestUtils;
 import io.github.muntashirakon.AppManager.backup.MetadataManager;
 import io.github.muntashirakon.AppManager.backup.struct.BackupMetadataV5;
 import io.github.muntashirakon.AppManager.settings.Prefs;
@@ -80,10 +82,8 @@ public class OABConverterTest {
                 .findFile(PACKAGE_NAME_FULL);
         OABConverter oabConvert = new OABConverter(backupLocation);
         oabConvert.convert();
-        Path newBackupLocation = Prefs.Storage.getAppManagerDirectory()
-                .findFile(BackupItems.BACKUP_DIRECTORY)
-                .listFiles()[0];
-        BackupItems.BackupItem backupItem = BackupItems.findBackupItem(BackupUtils.getV5RelativeDir(newBackupLocation.getName()));
+        BackupItems.BackupItem backupItem = BackupLayoutTestUtils.findSingleV5Backup(
+                PACKAGE_NAME_FULL, "OAndBackup", UserHandleHidden.myUserId());
         // Verify source
         BackupMetadataV5 metadataV5 = backupItem.getMetadata();
         assertEquals(MetadataManager.getCurrentBackupMetaVersion(), metadataV5.info.version);
@@ -106,10 +106,9 @@ public class OABConverterTest {
                 .findFile(PACKAGE_NAME_APK_INT);
         OABConverter oabConvert = new OABConverter(backupLocation);
         oabConvert.convert();
-        Path newBackupLocation = Prefs.Storage.getAppManagerDirectory()
-                .findFile(BackupItems.BACKUP_DIRECTORY)
-                .listFiles()[0];
-        BackupItems.BackupItem backupItem = BackupItems.findBackupItem(BackupUtils.getV5RelativeDir(newBackupLocation.getName()));
+        BackupItems.BackupItem backupItem = BackupLayoutTestUtils.findSingleV5Backup(
+                PACKAGE_NAME_APK_INT, "OAndBackup", UserHandleHidden.myUserId());
+        Path newBackupLocation = backupItem.getBackupPath();
         // Verify source
         BackupMetadataV5 metadataV5 = backupItem.getMetadata();
         assertEquals(MetadataManager.getCurrentBackupMetaVersion(), metadataV5.info.version);
@@ -130,10 +129,9 @@ public class OABConverterTest {
                 .findFile(PACKAGE_NAME_INT);
         OABConverter oabConvert = new OABConverter(backupLocation);
         oabConvert.convert();
-        Path newBackupLocation = Prefs.Storage.getAppManagerDirectory()
-                .findFile(BackupItems.BACKUP_DIRECTORY)
-                .listFiles()[0];
-        BackupItems.BackupItem backupItem = BackupItems.findBackupItem(BackupUtils.getV5RelativeDir(newBackupLocation.getName()));
+        BackupItems.BackupItem backupItem = BackupLayoutTestUtils.findSingleV5Backup(
+                PACKAGE_NAME_INT, "OAndBackup", UserHandleHidden.myUserId());
+        Path newBackupLocation = backupItem.getBackupPath();
         // Verify source
         BackupMetadataV5 metadataV5 = backupItem.getMetadata();
         assertEquals(MetadataManager.getCurrentBackupMetaVersion(), metadataV5.info.version);
@@ -151,10 +149,9 @@ public class OABConverterTest {
                 .findFile(PACKAGE_NAME_APK);
         OABConverter oabConvert = new OABConverter(backupLocation);
         oabConvert.convert();
-        Path newBackupLocation = Prefs.Storage.getAppManagerDirectory()
-                .findFile(BackupItems.BACKUP_DIRECTORY)
-                .listFiles()[0];
-        BackupItems.BackupItem backupItem = BackupItems.findBackupItem(BackupUtils.getV5RelativeDir(newBackupLocation.getName()));
+        BackupItems.BackupItem backupItem = BackupLayoutTestUtils.findSingleV5Backup(
+                PACKAGE_NAME_APK, "OAndBackup", UserHandleHidden.myUserId());
+        Path newBackupLocation = backupItem.getBackupPath();
         // Verify source
         BackupMetadataV5 metadataV5 = backupItem.getMetadata();
         assertEquals(MetadataManager.getCurrentBackupMetaVersion(), metadataV5.info.version);

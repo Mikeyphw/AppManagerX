@@ -62,3 +62,16 @@ optional callback. Preserve both existing integration methods, their opt-in
 credential behavior, production upload implementation, and all hosted gates.
 A local regression binds the integration call to the production API and the
 tracked APK fixture. Full hosted unit-test and APK acceptance remain pending.
+
+
+## M00-HF04 — per-package v5 backup test recovery
+
+PR #2 head `3a583e7ee25ecb2de1fe73e3d0fd268a482a9054`: Tests run
+47824410430 completed both app variants (505 tests each, 14 failures each);
+Lint run 47824410405 passed. The four affected test classes still read
+`backups/{uuid}`, but Oyokanri creates `{packageName}/{timestamp-or-name}`.
+Assert exactly one committed backup under the explicit fixture package, check
+its name, metadata identity and relative-directory round trip, then retain all
+existing APK, data, metadata and verification assertions. No production backup
+layout, legacy restore behavior, test method, or hosted gate changes. Full
+Android tests and preview APK qualification remain hosted-only.
