@@ -313,7 +313,7 @@ class BootstrapTests(unittest.TestCase):
                 for name in ('assets/am.jar', 'assets/main.jar'):
                     z.writestr(name, inner.getvalue())
             valid = {'version': 3, 'artifactType': {'type': 'APK', 'kind': 'Directory'},
-                     'applicationId': 'shiroikuma.oyokanri.debug', 'variantName': 'debug',
+                     'applicationId': 'shiroikuma.oyokanri.appmanagerx.debug', 'variantName': 'debug',
                      'elements': [{'type': 'ONE_OF_MANY', 'filters': [{'filterType': 'ABI', 'value': 'arm64-v8a'}],
                                    'outputFile': apk.name}]}
             metadata.write_text(json.dumps(valid))
@@ -380,6 +380,59 @@ class BootstrapTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     ci.verify_preview(directory, output, signer)
                 self.assertFalse(output.exists())
+
+    def test_compact_row_preserves_binding_contract_and_identity(self):
+        res = ROOT / 'app/src/main/res'
+        android = '{http://schemas.android.com/apk/res/android}'
+        def by_id(path):
+            return {el.get(android + 'id').split('/')[-1]: el for el in ET.parse(path).iter()
+                    if el.get(android + 'id')}
+        old = by_id(res / 'layout/item_main.xml')
+        compact = by_id(res / 'layout/item_main_compact.xml')
+        self.assertLessEqual(old.keys(), compact.keys())
+        for name, element in old.items():
+            if name != 'main_center_column':
+                self.assertEqual(element.tag, compact[name].tag, name)
+        for name in ('main_right_column', 'compact_action_strip', 'app_pane'):
+            self.assertEqual(compact[name].get(android + 'visibility'), 'gone')
+        for name in ('compact_details_action', 'icon', 'kill_badge', 'exempt_icon'):
+            self.assertEqual(compact[name].get(android + 'layout_width'), '48dp')
+            self.assertEqual(compact[name].get(android + 'layout_height'), '48dp')
+        self.assertEqual(compact['compact_freeze_action'].get(android + 'minWidth'), '48dp')
+        self.assertEqual(compact['label'].get(android + 'layout_weight'), '1')
+        self.assertEqual(compact['profile_add_pill'].get(android + 'layout_width'), '48dp')
+        java = ROOT / 'app/src/main/java/io/github/muntashirakon/AppManager'
+        adapter = (java / 'main/MainRecyclerAdapter.java').read_text()
+        self.assertIn('R.layout.item_main_compact : R.layout.item_main', adapter)
+        self.assertIn('key.equals(mCompactControlsKey)', adapter)
+        self.assertIn('holder.rightColumn.setVisibility(controlsOpen || lens', adapter)
+        self.assertIn('holder.compactActionStrip.setVisibility(controlsOpen', adapter)
+        self.assertIn('if (!holder.compact) applyColumnProportions', adapter)
+        self.assertIn('super.onBindViewHolder(holder, position)', adapter)
+        prefs = (java / 'main/MainLayoutPrefs.java').read_text()
+        self.assertIn('getBoolean(KEY_COMPACT, true)', prefs)
+        self.assertIn('putBoolean(KEY_COMPACT, compact)', prefs)
+        self.assertIn('action_compact_rows', (res / 'menu/activity_main_actions.xml').read_text())
+        gradle = (ROOT / 'app/build.gradle').read_text()
+        self.assertIn("applicationId 'shiroikuma.oyokanri'", gradle)
+        self.assertIn("applicationIdSuffix '.appmanagerx.debug'", gradle)
+        manifest = (ROOT / 'app/src/main/AndroidManifest.xml').read_text()
+        for authority in ('file', 'shizuku', 'automation'):
+            self.assertIn('android:authorities="${applicationId}.' + authority + '"', manifest)
+        self.assertIn('shiroikuma.oyokanri.action.VT_SCAN', manifest)
+        self.assertIn('shiroikuma.oyokanri.action.VT_SCAN',
+                      (java / 'scanner/vt/VtContract.java').read_text())
+        self.assertIn('shiroikuma.oyokanri', (java / 'processreaper/ForkFix.java').read_text())
+        test_path = 'app/src/test/java/io/github/muntashirakon/AppManager/main/CompactMainRowTest.java'
+        source = (ROOT / test_path).read_text()
+        self.assertTrue(ci.JAVA_TEST.search(source))
+        self.assertEqual(ci.JAVA_PACKAGE.search(source).group(1),
+                         'io.github.muntashirakon.AppManager.main')
+        # Native overlay validation precedes the staging of new files. CI24,
+        # by design, only admits committed tests; check membership once tracked.
+        if ci.git(ROOT, 'ls-files', '--', test_path) or os.environ.get('GITHUB_ACTIONS') == 'true':
+            self.assertIn(('app', 'io.github.muntashirakon.AppManager.main.CompactMainRowTest'),
+                          ci.roster(ROOT))
 
     def test_role_generator_runs_on_source_without_mutating_it(self):
         src = ROOT/'app/src/main/res'

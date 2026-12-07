@@ -101,6 +101,12 @@
         app:showAsAction="always" />
 
     <item
+        android:id="@+id/action_compact_rows"
+        android:title="@string/amx_compact_rows"
+        android:checkable="true"
+        app:showAsAction="never" />
+
+    <item
         android:id="@+id/action_refresh"
         android:icon="@drawable/ic_refresh"
         android:title="@string/refresh"
