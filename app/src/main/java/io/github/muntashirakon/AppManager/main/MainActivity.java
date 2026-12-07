@@ -176,6 +176,8 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
     private MainRecyclerAdapter mAdapter;
     private AdvancedSearchView mSearchView;
     private SearchViewDebouncer mSearchDebouncer;
+    private MainToolbarSkin mTopToolbarSkin;
+    private int mTopActionBudget = -1;
     private LinearProgressIndicator mProgressIndicator;
     private SwipeRefreshLayout mSwipeRefresh;
     // Fork: kept so the layout picker can swap the layout manager at runtime.
@@ -378,46 +380,19 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
                     ViewGroup.LayoutParams.WRAP_CONTENT);
             layoutParams.gravity = Gravity.CENTER;
             actionBar.setCustomView(mSearchView, layoutParams);
-            // Fork: the toolbar lives in a HorizontalScrollView (see
-            // activity_main.xml), so when the bar is too wide for the screen it
-            // is measured UNSPECIFIED and MATCH_PARENT above means nothing —
-            // the search field would fall back to SearchView's 320dp preferred
-            // width and push the action icons off the visible part of the bar.
-            // Give it a narrower explicit width for that case only; when the
-            // bar does fit, fillViewport re-measures it EXACTLY and the field
-            // stretches as before.
-            mSearchView.setUnconstrainedWidth(
-                    getResources().getDimensionPixelSize(R.dimen.main_search_bar_scroll_width));
             mSearchView.setIconifiedByDefault(false);
-            // --- Custom theme: yellow-pill search bar with muted-yellow internals.
-            // See app/src/main/res/values/colors.xml for the palette.
-            final int themeYellow = ContextCompat.getColor(this, R.color.theme_bright_yellow);
-            final int themeMutedYellow = ContextCompat.getColor(this, R.color.theme_muted_yellow);
-            mSearchView.setBackground(ContextCompat.getDrawable(this, R.drawable.main_search_bar_bg));
-            // The parent Widget.AppTheme.SearchView style applies a
-            // ?attr/colorSurfaceVariant backgroundTint, which would otherwise
-            // tint our black-filled drawable to dark grey. Clear it so the
-            // search bar interior renders pure black, matching the cards.
-            mSearchView.setBackgroundTintList(null);
-            // Magnifier icon inside the search bar
-            ImageView magIcon = mSearchView.findViewById(androidx.appcompat.R.id.search_mag_icon);
-            if (magIcon != null) {
-                magIcon.setColorFilter(themeMutedYellow, PorterDuff.Mode.SRC_IN);
-            }
-            // Close (X) button
-            ImageView closeBtn = mSearchView.findViewById(androidx.appcompat.R.id.search_close_btn);
-            if (closeBtn != null) {
-                closeBtn.setColorFilter(themeYellow, PorterDuff.Mode.SRC_IN);
-            }
-            // Hint text + typed text
-            TextView searchText = mSearchView.findViewById(androidx.appcompat.R.id.search_src_text);
-            if (searchText != null) {
-                searchText.setHintTextColor(themeMutedYellow);
-                searchText.setTextColor(themeYellow);
-            }
-            // The search-type selection button (filter-style icon at the left)
-            mSearchView.setSearchTypeButtonTint(themeYellow);
-            // --- end custom theme
+            mTopToolbarSkin = new MainToolbarSkin(findViewById(R.id.main_top_toolbar_host), mSearchView);
+            mTopToolbarSkin.apply(MainLayoutPrefs.useCompactToolbar(this));
+            mTopToolbarSkin.toolbar.addOnLayoutChangeListener((v, left, top, right, bottom,
+                    oldLeft, oldTop, oldRight, oldBottom) -> {
+                if (mTopToolbarSkin.isCompact()) {
+                    int budget = mTopToolbarSkin.actionBudget(right - left);
+                    if (budget != mTopActionBudget) {
+                        mTopActionBudget = budget;
+                        invalidateOptionsMenu();
+                    }
+                }
+            });
             mSearchDebouncer = new SearchViewDebouncer(SearchViewDebouncer.DELAY_STANDARD);
             mSearchDebouncer.bindAdvanced(mSearchView, (query, type) -> {
                 if (viewModel != null) viewModel.setSearchQuery(query, type);
@@ -606,6 +581,15 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.activity_main_actions, menu);
         menu.findItem(R.id.action_compact_rows).setChecked(MainLayoutPrefs.useCompactRows(this));
+        menu.findItem(R.id.action_compact_toolbar).setChecked(MainLayoutPrefs.useCompactToolbar(this));
+        boolean compact = mTopToolbarSkin != null && mTopToolbarSkin.isCompact();
+        if (compact) {
+            int width = mTopToolbarSkin.toolbar.getWidth();
+            int budget = width > 0 ? mTopToolbarSkin.actionBudget(width)
+                    : MainToolbarPolicy.directActions(getResources().getConfiguration().screenWidthDp);
+            mTopActionBudget = budget;
+            mTopToolbarSkin.configureMenu(menu, budget);
+        }
         mAppUsageMenu = menu.findItem(R.id.action_app_usage);
         MenuItem apkUpdaterMenu = menu.findItem(R.id.action_apk_updater);
         try {
@@ -617,25 +601,20 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
         }
         MenuItem finderMenu = menu.findItem(R.id.action_finder);
         finderMenu.setVisible(true);
-        // --- Custom theme: tint every action icon (including the overflow menu)
-        // yellow, to match the main-screen palette. Also wrap each title in a
-        // SpannableString with a yellow ForegroundColorSpan because the
-        // app:popupTheme overlay's text-color attributes do not propagate to
-        // M3 overflow menu item TextViews — only the popup background and
-        // icon-tint attributes do.
-        final int themeYellow = ContextCompat.getColor(this, R.color.theme_bright_yellow);
+        final int iconColor = mTopToolbarSkin != null ? mTopToolbarSkin.iconColor()
+                : ContextCompat.getColor(this, R.color.theme_bright_yellow);
         for (int i = 0; i < menu.size(); i++) {
             MenuItem item = menu.getItem(i);
             Drawable icon = item.getIcon();
             if (icon != null) {
                 icon = icon.mutate();
-                icon.setColorFilter(themeYellow, PorterDuff.Mode.SRC_IN);
+                icon.setColorFilter(iconColor, PorterDuff.Mode.SRC_IN);
                 item.setIcon(icon);
             }
             CharSequence title = item.getTitle();
             if (title != null) {
                 SpannableString span = new SpannableString(title);
-                span.setSpan(new ForegroundColorSpan(themeYellow), 0, span.length(),
+                span.setSpan(new ForegroundColorSpan(iconColor), 0, span.length(),
                         Spanned.SPAN_INCLUSIVE_INCLUSIVE);
                 item.setTitle(span);
             }
@@ -643,10 +622,9 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
         androidx.appcompat.widget.Toolbar toolbar = findViewById(R.id.toolbar);
         if (toolbar != null && toolbar.getOverflowIcon() != null) {
             Drawable overflow = toolbar.getOverflowIcon().mutate();
-            overflow.setColorFilter(themeYellow, PorterDuff.Mode.SRC_IN);
+            overflow.setColorFilter(iconColor, PorterDuff.Mode.SRC_IN);
             toolbar.setOverflowIcon(overflow);
         }
-        // --- end custom theme
         // Fork: wire the standalone process-monitor entry (custom action view,
         // left of the filter icon). Its actionLayout intercepts the tap, so the
         // click is set on the view rather than routed through onOptionsItemSelected.
@@ -714,23 +692,27 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
      */
     private void updateFilterIcon(@NonNull Menu menu) {
         boolean active = viewModel != null && viewModel.isFilterActive();
-        int yellow = ContextCompat.getColor(this, R.color.theme_bright_yellow);
-        // The fork's alarm red, the same one the Snooping page and the operation log use.
-        int red = 0xFFFF0028;
+        int normal = mTopToolbarSkin != null ? mTopToolbarSkin.iconColor()
+                : ContextCompat.getColor(this, R.color.theme_bright_yellow);
+        int activeColor = mTopToolbarSkin != null ? mTopToolbarSkin.activeColor() : normal;
+        int clearColor = mTopToolbarSkin != null ? mTopToolbarSkin.clearColor() : 0xFFFF0028;
         MenuItem filter = menu.findItem(R.id.action_list_options);
         if (filter != null) {
             // Traced when the list is showing everything, solid when something is being held
             // back — and no badge: a dot on a solid icon was a second thing saying what the
             // fill already says (白い熊, +119).
             filter.setIcon(tintedIcon(active ? R.drawable.ic_filter : R.drawable.ic_filter_traced,
-                    yellow));
+                    active ? activeColor : normal));
+            if (mTopToolbarSkin != null && mTopToolbarSkin.isCompact()) {
+                filter.setTitle(active ? R.string.amx_filters_active : R.string.list_options);
+            }
         }
         MenuItem clear = menu.findItem(R.id.action_clear_filters);
         if (clear != null) {
             // Red only when there is something to clear. Traced yellow otherwise, so the icon
             // says whether pressing it would do anything at all.
             clear.setIcon(tintedIcon(active ? R.drawable.ic_filter_clear
-                    : R.drawable.ic_filter_clear_traced, active ? red : yellow));
+                    : R.drawable.ic_filter_clear_traced, active ? clearColor : normal));
         }
     }
 
@@ -770,15 +752,23 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
             item.setChecked(compact);
             if (mAdapter != null) mAdapter.notifyDataSetChanged();
             return true;
+        } else if (id == R.id.action_compact_toolbar) {
+            boolean compact = !MainLayoutPrefs.useCompactToolbar(this);
+            MainLayoutPrefs.setCompactToolbar(this, compact);
+            item.setChecked(compact);
+            if (mTopToolbarSkin != null) {
+                mTopToolbarSkin.apply(compact);
+                mTopActionBudget = -1;
+                invalidateOptionsMenu();
+            }
+            return true;
         } else if (id == R.id.action_layout_columns) {
             showLayoutPicker();
         } else if (id == R.id.action_clear_filters) {
             if (viewModel != null) {
                 viewModel.clearAllFilters();
                 // Sync the search box UI to the now-cleared query.
-                if (mSearchView != null && !mSearchView.isIconified()) {
-                    mSearchView.setQuery("", false);
-                }
+                syncSearchFromModel();
                 // Fork (白い熊, +174): and the shelf, or a cleared lens keeps its pill filled while
                 // the list beneath it shows everything. The shelf is view state and the lens is
                 // view-model state; relightLensPill is the one place that reconciles them, and this
@@ -861,6 +851,12 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
         applyListLayoutIfGeometryChanged();
         boolean fontsChanged = FontPrefs.consumeChanged();
         boolean colorsChanged = ColorPrefs.consumeChanged();
+        if (mTopToolbarSkin != null && (colorsChanged
+                || mTopToolbarSkin.isCompact() != MainLayoutPrefs.useCompactToolbar(this))) {
+            mTopToolbarSkin.apply(MainLayoutPrefs.useCompactToolbar(this));
+            mTopActionBudget = -1;
+            invalidateOptionsMenu();
+        }
         boolean separatorsChanged = SeparatorPrefs.consumeChanged();
         boolean framesChanged = SelectionFramePrefs.consumeChanged();
         // Fork: the running-app box width is read at bind time, so a change
@@ -1310,9 +1306,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
             viewModel.applyView(0, viewModel.getSortBy(), viewModel.isReverseSort(),
                     Collections.emptySet(), Collections.emptySet(), null,
                     AdvancedSearchView.SEARCH_TYPE_CONTAINS);
-            if (mSearchView != null) {
-                mSearchView.setQuery("", false);
-            }
+            syncSearchFromModel();
             if (mShelf != null) mShelf.setActiveId(null);
             return;
         }
@@ -1324,10 +1318,15 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
         boolean reverse = state.savesSort ? state.reverseSort : viewModel.isReverseSort();
         viewModel.applyView(state.filterFlags, sortBy, reverse,
                 state.profilesInclude, state.profilesExclude, state.query, state.queryType);
-        if (mSearchView != null) {
-            mSearchView.setQuery(state.query == null ? "" : state.query, false);
-        }
+        syncSearchFromModel();
         if (mShelf != null) mShelf.setActiveId(pill.id);
+    }
+
+    /** A programmatic view change must win over any queued keyboard debounce. */
+    private void syncSearchFromModel() {
+        if (viewModel == null || mSearchView == null) return;
+        if (mSearchDebouncer != null) mSearchDebouncer.unbind();
+        mSearchView.setQueryAndTypeSilently(viewModel.getSearchQuery(), viewModel.getSearchType());
     }
 
     /** What the list is showing right now, captured whole. */
@@ -1340,7 +1339,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
                 new java.util.LinkedHashSet<>(viewModel.getProfileFiltersInclude()),
                 new java.util.LinkedHashSet<>(viewModel.getProfileFiltersExclude()),
                 viewModel.getSearchQuery(),
-                AdvancedSearchView.SEARCH_TYPE_CONTAINS);
+                viewModel.getSearchType());
     }
 
     /**
@@ -1703,7 +1702,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
             if (mSearchView.isIconified()) {
                 mSearchView.setIconified(false);
             }
-            mSearchView.setQuery(viewModel.getSearchQuery(), false);
+            syncSearchFromModel();
         }
         // Show/hide app usage menu
         if (mAppUsageMenu != null) {

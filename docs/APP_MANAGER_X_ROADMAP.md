@@ -118,3 +118,28 @@ privileged processes, external callers, storage migrations or device operations.
 Full hosted compile, Robolectric tests (including layout and contrast), CI24,
 large-text/RTL visual checks, real-device interactions and preview coexistence
 are separate acceptance requirements.
+
+
+## M02 — bounded Material toolbar and search
+
+M01 required Tests/Lint passed on `a78fcfb1ae24b5485cb65f615a5cd89dd9b4082b`
+(runs 47885776245 and 47885776082); PR #3 merged as
+`f92835d50ede320537af3bbe7a9816670561aa67`.
+The main toolbar now defaults to a bounded 56dp Material bar, with the same
+AdvancedSearchView, a dedicated mode selector and clear control. Under 360dp,
+search and overflow are the only top-level controls; from 360dp the filter
+becomes direct, and from 600dp sort becomes direct. All existing menu IDs,
+conditional visibility, normal actions and overflow long-press are retained.
+The legacy scrollable 40dp toolbar is an independent persisted appearance
+option; switching reparents the same toolbar rather than recreating the
+activity, resetting selection or replacing its query listener. Compact palette
+follows the M01 ground-luminance rule. The search popup uses a scoped neutral
+Material overlay, checks the selected mode, and describes it for accessibility.
+Global dialog, bottom selection toolbar and shelf styles are unchanged.
+Saved shelf views now capture the actual model search type; applying or
+clearing a view cancels stale keyboard debounce and silently synchronizes the
+query and type. Old unknown search type values normalize to contains. The
+search engine, existing market search entry point and filter/sort operations
+remain in place. Required hosted Android compilation, Robolectric tests, Lint,
+manual CI24, narrow/wide/RTL and real-device visual/interaction acceptance are
+separate gates.

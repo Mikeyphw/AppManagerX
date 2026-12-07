@@ -76,6 +76,43 @@ public class AdvancedSearchView extends SearchView {
     @SearchType
     private int mEnabledTypes = SEARCH_TYPE_CONTAINS | SEARCH_TYPE_PREFIX | SEARCH_TYPE_SUFFIX | SEARCH_TYPE_REGEX;
     private CharSequence mQueryHint;
+    private int mCompactPopupTheme;
+    private boolean mSuppressQueryCallbacks;
+
+    @SearchType
+    public static int normalizeSearchType(int type) {
+        return type == SEARCH_TYPE_PREFIX || type == SEARCH_TYPE_SUFFIX || type == SEARCH_TYPE_REGEX
+                ? type : SEARCH_TYPE_CONTAINS;
+    }
+
+    /** Return the caller's base hint, without the generated mode suffix. */
+    @Nullable
+    public CharSequence getBaseQueryHint() {
+        return mQueryHint;
+    }
+
+    /** Opt-in, scoped popup appearance for the main toolbar. Zero restores the original menu. */
+    public void setCompactPopupTheme(@androidx.annotation.StyleRes int theme) {
+        mCompactPopupTheme = theme;
+        updateQueryHint();
+    }
+
+    /** Reflect already-applied model state without scheduling another filter or changing its mode. */
+    public void setQueryAndTypeSilently(@Nullable CharSequence query, @SearchType int type) {
+        mType = normalizeSearchType(type);
+        mSuppressQueryCallbacks = true;
+        try {
+            setQuery(query == null ? "" : query, false);
+            updateQueryHint();
+        } finally {
+            mSuppressQueryCallbacks = false;
+        }
+    }
+
+    @SearchType
+    public int getSearchType() {
+        return mType;
+    }
     private final ImageView mSearchTypeSelectionButton;
     private final SearchAutoComplete mSearchSrcTextView;
     private final Drawable mSearchHintIcon;
@@ -90,7 +127,7 @@ public class AdvancedSearchView extends SearchView {
     private final SearchView.OnQueryTextListener mOnQueryTextListenerSuper = new SearchView.OnQueryTextListener() {
         @Override
         public boolean onQueryTextSubmit(String query) {
-            if (mOnQueryTextListener != null) {
+            if (!mSuppressQueryCallbacks && mOnQueryTextListener != null) {
                 return mOnQueryTextListener.onQueryTextSubmit(query, mType);
             }
             return false;
@@ -98,14 +135,16 @@ public class AdvancedSearchView extends SearchView {
 
         @Override
         public boolean onQueryTextChange(String newText) {
-            if (mOnQueryTextListener != null) {
+            if (!mSuppressQueryCallbacks && mOnQueryTextListener != null) {
                 return mOnQueryTextListener.onQueryTextChange(newText, mType);
             }
             return false;
         }
     };
     private final View.OnClickListener onClickSearchIcon = v -> {
-        PopupMenu popupMenu = new PopupMenu(getContext(), v);
+        Context popupContext = mCompactPopupTheme == 0 ? getContext()
+                : new androidx.appcompat.view.ContextThemeWrapper(getContext(), mCompactPopupTheme);
+        PopupMenu popupMenu = new PopupMenu(popupContext, v);
         popupMenu.inflate(R.menu.view_advanced_search_type_selections);
         popupMenu.setOnMenuItemClickListener(item -> {
             int id = item.getItemId();
@@ -137,7 +176,16 @@ public class AdvancedSearchView extends SearchView {
         if ((mEnabledTypes & SEARCH_TYPE_REGEX) == 0) {
             menu.findItem(R.id.action_search_type_regex).setVisible(false);
         }
-        io.github.muntashirakon.AppManager.utils.MenuPills.show(popupMenu, v);
+        if (mCompactPopupTheme == 0) {
+            io.github.muntashirakon.AppManager.utils.MenuPills.show(popupMenu, v);
+        } else {
+            menu.setGroupCheckable(0, true, true);
+            int selected = mType == SEARCH_TYPE_PREFIX ? R.id.action_search_type_prefix
+                    : mType == SEARCH_TYPE_SUFFIX ? R.id.action_search_type_suffix
+                    : mType == SEARCH_TYPE_REGEX ? R.id.action_search_type_regex : R.id.action_search_type_contains;
+            menu.findItem(selected).setChecked(true);
+            popupMenu.show();
+        }
     };
 
     public AdvancedSearchView(@NonNull Context context) {
@@ -469,7 +517,17 @@ public class AdvancedSearchView extends SearchView {
     }
 
     private void updateQueryHint() {
-        CharSequence hintText = mQueryHint + " (" + getQueryHint(mType) + ")";
+        CharSequence modeHint = getQueryHint(mType);
+        if (mSearchTypeSelectionButton != null && mCompactPopupTheme != 0) {
+            mSearchTypeSelectionButton.setContentDescription(getContext().getString(R.string.amx_search_mode, modeHint));
+        }
+        if (mCompactPopupTheme != 0) {
+            // Keep the narrow text field readable; the mode button carries the current mode
+            // in its accessibility description and the popup checks the active mode.
+            super.setQueryHint(mQueryHint);
+            return;
+        }
+        CharSequence hintText = mQueryHint + " (" + modeHint + ")";
         if (!isIconfiedByDefault() && mSearchHintIcon != null) {
             // Search icon isn't displayed when it is iconified by default.
             final int textSize = (int) (mSearchSrcTextView.getTextSize() * 1.25);

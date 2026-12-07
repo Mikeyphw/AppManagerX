@@ -22,6 +22,16 @@ public final class MainLayoutPrefs {
     private static final String KEY_COLUMNS = "columns";
     private static final String KEY_COMPACT = "appmanagerx_compact_rows";
 
+    private static final String KEY_COMPACT_TOOLBAR = "appmanagerx_compact_toolbar";
+
+    public static boolean useCompactToolbar(@NonNull Context context) {
+        return prefs(context).getBoolean(KEY_COMPACT_TOOLBAR, true);
+    }
+
+    public static void setCompactToolbar(@NonNull Context context, boolean compact) {
+        prefs(context).edit().putBoolean(KEY_COMPACT_TOOLBAR, compact).apply();
+    }
+
     public static boolean useCompactRows(@NonNull Context context) {
         return prefs(context).getBoolean(KEY_COMPACT, true);
     }

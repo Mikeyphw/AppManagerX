@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="amx_compact_toolbar">Compact Material toolbar</string>
+    <string name="amx_search_apps">Search apps</string>
+    <string name="amx_search_mode">Search mode: %1$s</string>
+    <string name="amx_filters_active">List options (filters active)</string>
+    <style name="ThemeOverlay.AppManager.CompactToolbar.Light" parent="ThemeOverlay.Material3">
+        <item name="popupMenuBackground">@drawable/amx_toolbar_popup_light</item>
+        <item name="colorSurface">#F8FAFC</item>
+        <item name="colorSurfaceContainer">#F8FAFC</item>
+        <item name="colorOnSurface">#202428</item>
+        <item name="colorOnSurfaceVariant">#48545C</item>
+        <item name="colorControlNormal">#48545C</item>
+        <item name="colorControlActivated">#005C62</item>
+        <item name="colorAccent">#005C62</item>
+        <item name="android:textColorPrimary">#202428</item>
+        <item name="android:textColorSecondary">#48545C</item>
+        <item name="actionMenuTextColor">#202428</item>
+    </style>
+    <style name="ThemeOverlay.AppManager.CompactToolbar.Dark" parent="ThemeOverlay.Material3">
+        <item name="popupMenuBackground">@drawable/amx_toolbar_popup_dark</item>
+        <item name="colorSurface">#202428</item>
+        <item name="colorSurfaceContainer">#202428</item>
+        <item name="colorOnSurface">#E8EEF2</item>
+        <item name="colorOnSurfaceVariant">#BDC9D0</item>
+        <item name="colorControlNormal">#BDC9D0</item>
+        <item name="colorControlActivated">#A1D6DA</item>
+        <item name="colorAccent">#A1D6DA</item>
+        <item name="android:textColorPrimary">#E8EEF2</item>
+        <item name="android:textColorSecondary">#BDC9D0</item>
+        <item name="actionMenuTextColor">#E8EEF2</item>
+    </style>
+</resources>
