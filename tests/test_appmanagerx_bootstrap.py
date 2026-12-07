@@ -149,6 +149,16 @@ class BootstrapTests(unittest.TestCase):
         self.assertNotIn('io.github.muntashirakon.AppManager.debug.R$raw',
                          (app / 'proguard-rules.pro').read_text())
 
+    def test_virus_total_upload_test_uses_current_stream_contract(self):
+        package = 'io/github/muntashirakon/AppManager/scanner/vt'
+        production = (ROOT / 'app/src/main/java' / package / 'VirusTotal.java').read_text()
+        integration = (ROOT / 'app/src/test/java' / package / 'VirusTotalTest.java').read_text()
+        self.assertRegex(production, r'uploadFile\(@NonNull String filename, @NonNull InputStream is,\s*long fileLength, @Nullable UploadProgressListener progress\)')
+        self.assertIn('vt.uploadFile("dnsfilter.android", fis, fis.getChannel().size(), null)', integration)
+        self.assertNotIn('vt.uploadFile("dnsfilter.android", fis)', integration)
+        self.assertIn('vt.fetchFileReport(', integration)
+        self.assertTrue((ROOT / 'app/src/test/resources/oandbackups/dnsfilter.android/base.apk').is_file())
+
     def test_actual_jvm_roster_partition(self):
         items = ci.roster(ROOT)
         self.assertGreaterEqual(len(items), 24)

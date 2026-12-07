@@ -50,3 +50,15 @@ module itself, HelpActivity's external-help fallback, all runtime functionality,
 and the existing build/lint/test/CI24 policy unchanged. A bootstrap regression
 rejects reintroduced references to the unbundled resource class. Hosted Android
 acceptance remains pending.
+
+## M00-HF03 — stale VirusTotal test signature
+
+PR #2 head `75665d943c4eec3647ae3e59c5b616d419a90794`: Lint run
+47745552424 passed; Tests run 47745552455 compiled the application but failed
+`:app:compileDebugUnitTestJavaWithJavac` at `VirusTotalTest.java:31`. The
+upstream fixed-length streaming API requires the file byte length and optional
+progress callback. Pass the opened file channel's size and `null` for the
+optional callback. Preserve both existing integration methods, their opt-in
+credential behavior, production upload implementation, and all hosted gates.
+A local regression binds the integration call to the production API and the
+tracked APK fixture. Full hosted unit-test and APK acceptance remain pending.
