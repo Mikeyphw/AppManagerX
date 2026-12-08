@@ -6,8 +6,6 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-import org.junit.After;
-import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
@@ -22,18 +20,6 @@ import io.github.muntashirakon.io.Paths;
 @RunWith(RobolectricTestRunner.class)
 public class AndroidBinXmlDecoderTest {
     private final ClassLoader classLoader = Objects.requireNonNull(getClass().getClassLoader());
-    private Path testPath;
-
-    @Before
-    public void setUp() {
-        testPath = Paths.get("/tmp/test");
-        testPath.mkdirs();
-    }
-
-    @After
-    public void tearDown() {
-        testPath.delete();
-    }
 
     @Test
     public void testBinary() {

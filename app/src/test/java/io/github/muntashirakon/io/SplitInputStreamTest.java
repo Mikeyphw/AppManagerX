@@ -6,7 +6,9 @@ import static org.junit.Assert.assertEquals;
 
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 
@@ -21,6 +23,9 @@ import io.github.muntashirakon.AppManager.utils.DigestUtils;
 
 @RunWith(RobolectricTestRunner.class)
 public class SplitInputStreamTest {
+    @Rule
+    public final TemporaryFolder workspace = TemporaryFolder.builder().assureDeletion().build();
+
     private final List<Path> fileList = new ArrayList<>();
     private final List<File> junkFiles = new ArrayList<>();
     private final ClassLoader classLoader = getClass().getClassLoader();
@@ -47,7 +52,7 @@ public class SplitInputStreamTest {
 
     @Test
     public void read() throws IOException {
-        File file = new File("/tmp/AppManager_v2.5.22.apks");
+        File file = new File(workspace.getRoot(), "AppManager_v2.5.22.apks");
         junkFiles.add(file);
         try (SplitInputStream splitInputStream = new SplitInputStream(fileList);
              OutputStream outputStream = new FileOutputStream(file)) {

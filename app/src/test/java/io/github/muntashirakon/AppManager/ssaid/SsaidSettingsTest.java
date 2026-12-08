@@ -5,10 +5,13 @@ package io.github.muntashirakon.AppManager.ssaid;
 import static org.junit.Assert.*;
 
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 
+import java.io.File;
 import java.io.IOException;
 
 import io.github.muntashirakon.io.IoUtils;
@@ -17,6 +20,9 @@ import io.github.muntashirakon.io.Paths;
 
 @RunWith(RobolectricTestRunner.class)
 public class SsaidSettingsTest {
+    @Rule
+    public final TemporaryFolder workspace = TemporaryFolder.builder().assureDeletion().build();
+
     private final ClassLoader classLoader = getClass().getClassLoader();
     private Path ssaidLocation;
 
@@ -37,7 +43,7 @@ public class SsaidSettingsTest {
 
     @Test
     public void testSetSsaid() throws IOException {
-        Path tmpSsaidLocation = Paths.get("/tmp/settings_ssaid.xml");
+        Path tmpSsaidLocation = Paths.get(new File(workspace.getRoot(), "settings_ssaid.xml"));
         try {
             IoUtils.copy(ssaidLocation, tmpSsaidLocation);
             SsaidSettings settings = new SsaidSettings(tmpSsaidLocation, 0);

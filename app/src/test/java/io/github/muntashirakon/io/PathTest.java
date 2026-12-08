@@ -2,9 +2,12 @@
 
 package io.github.muntashirakon.io;
 
-import org.junit.After;
+import android.net.Uri;
+
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 
@@ -14,7 +17,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.Locale;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
@@ -26,18 +28,20 @@ import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
 public class PathTest {
+    @Rule
+    public final TemporaryFolder workspace = TemporaryFolder.builder().assureDeletion().build();
+
+    private File expectedDirectory;
+    private File expectedFile;
     private Path tmpPath;
     private Path tmpFile;
 
     @Before
     public void setUp() throws Exception {
-        tmpPath = Paths.get("/tmp");
+        expectedDirectory = workspace.newFolder("tmp");
+        expectedFile = new File(expectedDirectory, "am_tmp");
+        tmpPath = Paths.get(expectedDirectory);
         tmpFile = tmpPath.createNewFile("am_tmp", null);
-    }
-
-    @After
-    public void tearDown() {
-        tmpFile.delete();
     }
 
     @Test
@@ -48,32 +52,26 @@ public class PathTest {
 
     @Test
     public void getUri() {
-        assertEquals("file:///tmp", tmpPath.getUri().toString());
-        assertEquals("file:///tmp/am_tmp", tmpFile.getUri().toString());
+        assertEquals(Uri.fromFile(expectedDirectory).toString(), tmpPath.getUri().toString());
+        assertEquals(Uri.fromFile(expectedFile).toString(), tmpFile.getUri().toString());
     }
 
     @Test
     public void getFile() {
-        assertEquals(new File("/tmp"), tmpPath.getFile());
-        assertEquals(new File("/tmp/am_tmp"), tmpFile.getFile());
+        assertEquals(expectedDirectory, tmpPath.getFile());
+        assertEquals(expectedFile, tmpFile.getFile());
     }
 
     @Test
     public void getFilePath() {
-        assertEquals("/tmp", tmpPath.getFilePath());
-        assertEquals("/tmp/am_tmp", tmpFile.getFilePath());
+        assertEquals(expectedDirectory.getAbsolutePath(), tmpPath.getFilePath());
+        assertEquals(expectedFile.getAbsolutePath(), tmpFile.getFilePath());
     }
 
     @Test
     public void getRealFilePath() throws IOException {
-        String os = System.getProperty("os.name");
-        if (os != null && (os.toLowerCase(Locale.ROOT).contains("darwin") || os.toLowerCase(Locale.ROOT).contains("mac"))) {
-            assertEquals("/private/tmp", tmpPath.getRealFilePath());
-            assertEquals("/private/tmp/am_tmp", tmpFile.getRealFilePath());
-        } else {
-            assertEquals("/tmp", tmpPath.getRealFilePath());
-            assertEquals("/tmp/am_tmp", tmpFile.getRealFilePath());
-        }
+        assertEquals(expectedDirectory.getCanonicalPath(), tmpPath.getRealFilePath());
+        assertEquals(expectedFile.getCanonicalPath(), tmpFile.getRealFilePath());
     }
 
     @Test
@@ -331,7 +329,7 @@ public class PathTest {
 
     @Test
     public void findFileExistingDirectory() throws FileNotFoundException {
-        Path path = Paths.get(File.separator).findFile("tmp");
+        Path path = Paths.get(workspace.getRoot()).findFile("tmp");
         assertEquals(tmpPath, path);
         assertTrue(path.isDirectory());
     }

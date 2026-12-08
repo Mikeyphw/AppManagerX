@@ -7,7 +7,9 @@ import static org.junit.Assert.assertEquals;
 import org.apache.commons.compress.archivers.ArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
 import org.junit.After;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 
@@ -29,6 +31,9 @@ import io.github.muntashirakon.io.SplitInputStream;
 
 @RunWith(RobolectricTestRunner.class)
 public class BZip2CompressorInputStreamTest {
+    @Rule
+    public final TemporaryFolder workspace = TemporaryFolder.builder().assureDeletion().build();
+
     private final ClassLoader classLoader = Objects.requireNonNull(getClass().getClassLoader());
     private final List<File> junkFiles = new ArrayList<>();
 
@@ -48,7 +53,7 @@ public class BZip2CompressorInputStreamTest {
             ArchiveEntry entry;
             while ((entry = tis.getNextEntry()) != null) {
                 // create a new path, remember check zip slip attack
-                File file = new File("/tmp", entry.getName());
+                File file = new File(workspace.getRoot(), entry.getName());
                 // copy TarArchiveInputStream to newPath
                 try (OutputStream os = Paths.get(file).openOutputStream()) {
                     IoUtils.copy(tis, os);
@@ -66,8 +71,8 @@ public class BZip2CompressorInputStreamTest {
         }
         List<String> actualHashes = new ArrayList<>();
         fileList.clear();
-        fileList.add(new File("/tmp/AppManager_v2.5.22.apks.0"));
-        fileList.add(new File("/tmp/AppManager_v2.5.22.apks.1"));
+        fileList.add(new File(workspace.getRoot(), "AppManager_v2.5.22.apks.0"));
+        fileList.add(new File(workspace.getRoot(), "AppManager_v2.5.22.apks.1"));
         for (File file : fileList) {
             if (!file.exists()) {
                 throw new FileNotFoundException(file + " does not exist.");
@@ -91,7 +96,7 @@ public class BZip2CompressorInputStreamTest {
             ArchiveEntry entry;
             while ((entry = tis.getNextEntry()) != null) {
                 // create a new path, remember check zip slip attack
-                File file = new File("/tmp", entry.getName());
+                File file = new File(workspace.getRoot(), entry.getName());
                 // copy TarArchiveInputStream to newPath
                 try (OutputStream os = Paths.get(file).openOutputStream()) {
                     IoUtils.copy(tis, os);
@@ -109,8 +114,8 @@ public class BZip2CompressorInputStreamTest {
         }
         List<String> actualHashes = new ArrayList<>();
         fileList.clear();
-        fileList.add(new File("/tmp/AppManager_v2.5.22.apks.0"));
-        fileList.add(new File("/tmp/AppManager_v2.5.22.apks.1"));
+        fileList.add(new File(workspace.getRoot(), "AppManager_v2.5.22.apks.0"));
+        fileList.add(new File(workspace.getRoot(), "AppManager_v2.5.22.apks.1"));
         for (File file : fileList) {
             if (!file.exists()) {
                 throw new FileNotFoundException(file + " does not exist.");

@@ -24,6 +24,16 @@ public final class MainLayoutPrefs {
 
     private static final String KEY_COMPACT_TOOLBAR = "appmanagerx_compact_toolbar";
 
+    private static final String KEY_MATERIAL_PANE = "appmanagerx_material_pane";
+
+    public static boolean useMaterialPane(@NonNull Context context) {
+        return prefs(context).getBoolean(KEY_MATERIAL_PANE, true);
+    }
+
+    public static void setMaterialPane(@NonNull Context context, boolean material) {
+        prefs(context).edit().putBoolean(KEY_MATERIAL_PANE, material).apply();
+    }
+
     public static boolean useCompactToolbar(@NonNull Context context) {
         return prefs(context).getBoolean(KEY_COMPACT_TOOLBAR, true);
     }

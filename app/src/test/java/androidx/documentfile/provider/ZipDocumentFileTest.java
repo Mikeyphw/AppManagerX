@@ -7,7 +7,9 @@ import android.net.Uri;
 import com.j256.simplemagic.ContentType;
 
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 
@@ -30,6 +32,9 @@ import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
 public class ZipDocumentFileTest {
+    @Rule
+    public final TemporaryFolder workspace = TemporaryFolder.builder().assureDeletion().build();
+
     private final ClassLoader classLoader = getClass().getClassLoader();
     private File apkFile;
 
@@ -42,7 +47,7 @@ public class ZipDocumentFileTest {
     @Test
     public void testZipDocument() throws Throwable {
         List<String> level1 = Arrays.asList("AndroidManifest.xml", "META-INF", "classes.dex", "res", "resources.arsc");
-        int fsId = VirtualFileSystem.mount(Uri.fromFile(new File("/tmp/zip1")), Paths.get(apkFile), ContentType.ZIP.getMimeType());
+        int fsId = VirtualFileSystem.mount(Uri.fromFile(new File(workspace.getRoot(), "zip1")), Paths.get(apkFile), ContentType.ZIP.getMimeType());
         VirtualDocumentFile doc = new VirtualDocumentFile(null, Objects.requireNonNull(VirtualFileSystem.getFileSystem(fsId)));
         assertTrue(doc.isDirectory());
         assertFalse(doc.isFile());

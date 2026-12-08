@@ -3,7 +3,6 @@
 package io.github.muntashirakon.AppManager.main;
 
 import android.content.Context;
-import android.content.Intent;
 import android.text.TextUtils;
 import android.text.format.Formatter;
 import android.view.View;
@@ -24,7 +23,8 @@ import java.util.List;
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.fonts.ColorPrefs;
 import io.github.muntashirakon.AppManager.utils.ForkThemeUtils;
-import io.github.muntashirakon.AppManager.utils.ThreadUtils;
+import io.github.muntashirakon.AppManager.utils.AppNotesManager;
+import io.github.muntashirakon.AppManager.utils.ForkPalette;
 
 /**
  * Fork (白い熊, +118): fills the pane that a tap unrolls under a row.
@@ -49,62 +49,81 @@ public final class AppPaneBinder {
     private AppPaneBinder() {
     }
 
-    /**
-     * Rebuild {@code pane} for {@code item}.
-     *
-     * @param collapsedHeightPx the pane's ceiling, so an app with many backups cannot push the
-     *                          rest of the list off the screen.
-     */
+    /** Rebuild the pane using the existing registry, eligibility rules and host dispatcher. */
     public static void bind(@NonNull LinearLayoutCompat pane, @NonNull ApplicationItem item,
-                            @NonNull Host host, int collapsedHeightPx) {
+                            @NonNull Host host, boolean material, boolean compactRow,
+                            @NonNull List<String> profiles) {
         Context context = pane.getContext();
         pane.removeAllViews();
-        int ink = ForkThemeUtils.getTextColor();
-        int dim = ColorPrefs.getColor(context, ColorPrefs.DATE_NORMAL);
-
-        pane.addView(rule(context, ink));
-        pane.addView(facts(context, item, ink, dim));
-        // Fork (白い熊): 起動マネージャー is now an ordinary, drag-reorderable pane pill (last by
-        // default), and the battery-exemption control moved up to the row's strip — so there is no
-        // special App-launch block here any more; both ride the action pills / the row.
-
-        // The actions, in the order they were configured. Wrapping is what makes the labels
-        // readable — the bar this replaced had to cut them off because it was one row that could
-        // not grow. libcore's FlowLayout already does exactly this and is what the backup dialog
-        // uses, so there is no second one here.
+        // Reset the background on every bind; switching skins must not retain a recycled panel.
+        if (compactRow) pane.setBackgroundColor(ForkPalette.get(context, ForkPalette.GROUND));
+        else pane.setBackground(null);
+        MaterialAppPane style = material ? new MaterialAppPane(context) : null;
+        LinearLayoutCompat content = style != null ? style.content() : pane;
+        if (style != null) pane.addView(content);
+        int ink = style != null ? style.palette.text : ForkThemeUtils.getTextColor();
+        int dim = style != null ? style.palette.secondary : ColorPrefs.getColor(context, ColorPrefs.DATE_NORMAL);
+        if (style == null) content.addView(rule(context, ink));
+        io.github.muntashirakon.widget.FlowLayout details = facts(context, item, ink, dim, style);
+        if (style == null || details.getChildCount() > 0) {
+            if (style != null) content.addView(style.heading(R.string.amx_pane_details));
+            content.addView(details);
+        }
+        if (style != null) {
+            String note = AppNotesManager.getNote(context, item.packageName);
+            if (!TextUtils.isEmpty(note) || !profiles.isEmpty()) {
+                content.addView(style.heading(R.string.amx_pane_annotations));
+                if (!TextUtils.isEmpty(note)) content.addView(style.fact(R.string.note, note));
+                if (!profiles.isEmpty()) content.addView(style.fact(R.string.profiles, TextUtils.join(" · ", profiles)));
+            }
+            content.addView(style.heading(R.string.amx_pane_actions));
+        }
         io.github.muntashirakon.widget.FlowLayout flow = flowLayout(context);
         List<String> placed = new ArrayList<>();
-        for (String key : AppPanePrefs.loadVisibleOrder(context)) {
+        List<String> configured = AppPanePrefs.loadVisibleOrder(context);
+        for (String key : configured) {
             CharSequence title = labelFor(context, key, item);
-            if (title == null) {
-                continue;
+            if (title == null) continue;
+            boolean active = isLit(key, item);
+            TextView pill = style != null
+                    ? style.action(key, title, AppPanePrefs.iconForKey(key), active)
+                    : RowPills.actionPill(context, title, AppPanePrefs.iconForKey(key), ink, active);
+            if (style != null && active) {
+                androidx.core.view.ViewCompat.setStateDescription(pill, context.getString(R.string.amx_pane_current_level));
             }
-            TextView pill = RowPills.actionPill(context, title, AppPanePrefs.iconForKey(key), ink,
-                    isLit(key, item));
-            pill.setOnClickListener(v -> host.onPaneAction(key, item));
+            pill.setOnClickListener(v -> {
+                if (flow.getParent() == content && (content == pane || content.getParent() == pane)) {
+                    host.onPaneAction(key, item);
+                }
+            });
             flow.addView(pill);
             placed.add(key);
         }
-        pane.addView(flow);
-        // Fork (白い熊, +125): long-press a pill and drop it on another to reorder them here,
-        // exactly as the batch pane does. Only the pills ACTUALLY PLACED are handed over — a
-        // pill skipped because the action makes no sense for this app (an app with no launcher
-        // has no Open) would otherwise put the keys and the views one out of step, and the drag
-        // would move the wrong one.
+        if (style != null && placed.isEmpty()) content.addView(style.emptyActions(R.string.amx_pane_no_actions));
+        content.addView(flow);
+        // The registry and visible/hidden editor are unchanged. Reordering a subset only changes
+        // slots that were actually available for this app; stale editors cannot overwrite new state.
         PillDragReorder.attach(flow, placed, reordered -> {
-            List<String> hidden = AppPanePrefs.loadHiddenOrder(context);
-            List<String> visible = new ArrayList<>(reordered);
-            // A key that this app hid stays visible for every other app: it was never reordered,
-            // so it keeps its place relative to the ones that were.
-            for (String key : AppPanePrefs.loadVisibleOrder(context)) {
-                if (!visible.contains(key)) {
-                    visible.add(key);
-                }
+            if (flow.getParent() != content || content != pane && content.getParent() != pane) return;
+            List<String> current = AppPanePrefs.loadVisibleOrder(context);
+            if (!current.equals(configured)) {
+                host.onPaneReordered();
+                return;
             }
-            AppPanePrefs.save(context, visible, hidden);
+            List<String> visible = AppPanePolicy.mergeOrder(current, placed, reordered);
+            if (!current.equals(visible)) AppPanePrefs.save(context, visible, AppPanePrefs.loadHiddenOrder(context));
             host.onPaneReordered();
+        }, () -> {
+            if (flow.getParent() == content && (content == pane || content.getParent() == pane)) {
+                host.onPaneReordered();
+            }
         });
         pane.setMinimumHeight(0);
+    }
+
+    static boolean isActionAvailable(@NonNull Context context, @NonNull String key,
+                                     @NonNull ApplicationItem item) {
+        return AppPanePrefs.loadVisibleOrder(context).contains(key) && labelFor(context, key, item) != null;
     }
 
     /**
@@ -182,30 +201,41 @@ public final class AppPaneBinder {
 
     /** The facts a row has no room for, two to a line. */
     @NonNull
-    private static View facts(@NonNull Context context, @NonNull ApplicationItem item, int ink, int dim) {
+    private static io.github.muntashirakon.widget.FlowLayout facts(@NonNull Context context,
+            @NonNull ApplicationItem item, int ink, int dim, @Nullable MaterialAppPane style) {
         io.github.muntashirakon.widget.FlowLayout flow = flowLayout(context);
         DateFormat dateFormat = DateFormat.getDateInstance(DateFormat.SHORT);
+        if (style != null) {
+            addFact(flow, context, R.string.version, item.versionName, ink, dim, style);
+            if (item.backup != null) {
+                addFact(flow, context, R.string.backup, item.backup.versionName, ink, dim, style);
+            }
+        }
         addFact(flow, context, R.string.size, item.totalSize != null && item.totalSize > 0
-                ? Formatter.formatFileSize(context, item.totalSize) : null, ink, dim);
+                ? Formatter.formatFileSize(context, item.totalSize) : null, ink, dim, style);
         addFact(flow, context, R.string.data_usage_msg, item.dataUsage != null && item.dataUsage > 0
-                ? Formatter.formatFileSize(context, item.dataUsage) : null, ink, dim);
+                ? Formatter.formatFileSize(context, item.dataUsage) : null, ink, dim, style);
         addFact(flow, context, R.string.pane_last_used, item.lastUsageTime != null && item.lastUsageTime > 0
-                ? dateFormat.format(new Date(item.lastUsageTime)) : null, ink, dim);
+                ? dateFormat.format(new Date(item.lastUsageTime)) : null, ink, dim, style);
         addFact(flow, context, R.string.pane_installed, item.firstInstallTime > 0
-                ? dateFormat.format(new Date(item.firstInstallTime)) : null, ink, dim);
+                ? dateFormat.format(new Date(item.firstInstallTime)) : null, ink, dim, style);
         addFact(flow, context, R.string.pane_target_sdk, item.targetSdk != null
-                ? String.valueOf(item.targetSdk) : null, ink, dim);
+                ? String.valueOf(item.targetSdk) : null, ink, dim, style);
         addFact(flow, context, R.string.trackers, item.trackerCount != null && item.trackerCount > 0
-                ? String.valueOf(item.trackerCount) : null, ink, dim);
+                ? String.valueOf(item.trackerCount) : null, ink, dim, style);
         addFact(flow, context, R.string.pane_blocked, item.blockedCount != null && item.blockedCount > 0
-                ? String.valueOf(item.blockedCount) : null, ink, dim);
+                ? String.valueOf(item.blockedCount) : null, ink, dim, style);
         return flow;
     }
 
     /** A fact is only shown when it has a value; an empty one is noise, not information. */
     private static void addFact(@NonNull ViewGroup parent, @NonNull Context context, int labelRes,
-                                @Nullable CharSequence value, int ink, int dim) {
+                                @Nullable CharSequence value, int ink, int dim, @Nullable MaterialAppPane style) {
         if (TextUtils.isEmpty(value)) {
+            return;
+        }
+        if (style != null) {
+            parent.addView(style.fact(labelRes, value));
             return;
         }
         AppCompatTextView view = new AppCompatTextView(context);

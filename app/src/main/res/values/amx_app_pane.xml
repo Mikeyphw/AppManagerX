@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="amx_material_pane">Material expanded app pane</string>
+    <string name="amx_pane_details">App details</string>
+    <string name="amx_pane_annotations">Notes and profiles</string>
+    <string name="amx_pane_actions">App actions</string>
+    <string name="amx_pane_current_level">Current freeze level</string>
+    <string name="amx_pane_no_actions">No available actions. Customize Row actions in settings.</string>
+</resources>

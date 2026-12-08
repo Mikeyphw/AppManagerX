@@ -12,7 +12,9 @@ import static org.junit.Assert.assertTrue;
 
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 
@@ -29,12 +31,15 @@ import io.github.muntashirakon.io.Paths;
 // Note: We don't have to test weird paths such as ./, ../, etc. because they're taken care of by the Path API.
 @RunWith(RobolectricTestRunner.class)
 public class ZipFileSystemTest {
+    @Rule
+    public final TemporaryFolder workspace = TemporaryFolder.builder().assureDeletion().build();
+
     private final ClassLoader classLoader = Objects.requireNonNull(getClass().getClassLoader());
     private Path tmpPath;
 
     @Before
     public void setUp() throws Exception {
-        tmpPath = Paths.get("/tmp");
+        tmpPath = Paths.get(workspace.getRoot());
     }
 
     @After
@@ -45,7 +50,7 @@ public class ZipFileSystemTest {
     public void isFileOrDirectory() throws IOException {
         Path base = Paths.get(classLoader.getResource("oandbackups/dnsfilter.android").getFile());
         Path apkFile = base.findFile("base.apk");
-        Path mountPoint = Paths.get("/tmp/am_mount_point_1");
+        Path mountPoint = Paths.get(new File(workspace.getRoot(), "am_mount_point_1"));
         int fsId = VirtualFileSystem.mount(mountPoint.getUri(), apkFile, "application/zip");
         assertTrue(mountPoint.findFile("AndroidManifest.xml").isFile());
         assertTrue(mountPoint.findFile("assets").isDirectory());
@@ -75,7 +80,7 @@ public class ZipFileSystemTest {
     public void createNewFileReadOnly() throws IOException {
         Path base = Paths.get(classLoader.getResource("oandbackups/dnsfilter.android").getFile());
         Path apkFile = base.findFile("base.apk");
-        Path mountPoint = Paths.get("/tmp/am_mount_point_2");
+        Path mountPoint = Paths.get(new File(workspace.getRoot(), "am_mount_point_2"));
         int fsId = VirtualFileSystem.mount(mountPoint.getUri(), apkFile, "application/zip");
         assertThrows(IOException.class, () -> mountPoint.createNewFile("test.txt", null));
         assertTrue(mountPoint.findFile("AndroidManifest.xml").isFile());
@@ -91,7 +96,7 @@ public class ZipFileSystemTest {
     public void createNewFileRWNoChange() throws IOException {
         Path base = Paths.get(classLoader.getResource("oandbackups/dnsfilter.android").getFile());
         Path apkFile = base.findFile("base.apk");
-        Path mountPoint = Paths.get("/tmp/am_mount_point_3");
+        Path mountPoint = Paths.get(new File(workspace.getRoot(), "am_mount_point_3"));
         AtomicReference<File> modifiedApk = new AtomicReference<>();
         VirtualFileSystem.MountOptions options = getRWOptions((fs, cachedFile) -> {
             modifiedApk.set(cachedFile);
@@ -112,7 +117,7 @@ public class ZipFileSystemTest {
     public void createNewFileRW() throws IOException {
         Path base = Paths.get(classLoader.getResource("oandbackups/dnsfilter.android").getFile());
         Path apkFile = base.findFile("base.apk");
-        Path mountPoint = Paths.get("/tmp/am_mount_point_4");
+        Path mountPoint = Paths.get(new File(workspace.getRoot(), "am_mount_point_4"));
         AtomicReference<File> modifiedApk = new AtomicReference<>();
         VirtualFileSystem.MountOptions options = getRWOptions((fs, cachedFile) -> {
             modifiedApk.set(cachedFile);
@@ -151,7 +156,7 @@ public class ZipFileSystemTest {
         Path apkFile = base.findFile("base.apk");
         Path tmpApkFile = apkFile.copyTo(tmpPath);
         assertNotNull(tmpApkFile);
-        Path mountPoint = Paths.get("/tmp/am_mount_point_5");
+        Path mountPoint = Paths.get(new File(workspace.getRoot(), "am_mount_point_5"));
         VirtualFileSystem.MountOptions options = getRWOptions((fs, cachedFile) -> false);
         int fsId = VirtualFileSystem.mount(mountPoint.getUri(), tmpApkFile, "application/zip", options);
         Path testText = mountPoint.createNewFile("test.txt", null);
@@ -183,7 +188,7 @@ public class ZipFileSystemTest {
     public void deleteReadOnly() throws IOException {
         Path base = Paths.get(classLoader.getResource("oandbackups/dnsfilter.android").getFile());
         Path apkFile = base.findFile("base.apk");
-        Path mountPoint = Paths.get("/tmp/am_mount_point_6");
+        Path mountPoint = Paths.get(new File(workspace.getRoot(), "am_mount_point_6"));
         int fsId = VirtualFileSystem.mount(mountPoint.getUri(), apkFile, "application/zip");
         assertFalse(mountPoint.findFile("resources.arsc").delete());
         assertTrue(mountPoint.findFile("AndroidManifest.xml").isFile());
@@ -198,7 +203,7 @@ public class ZipFileSystemTest {
     public void deleteRW() throws IOException {
         Path base = Paths.get(classLoader.getResource("oandbackups/dnsfilter.android").getFile());
         Path apkFile = base.findFile("base.apk");
-        Path mountPoint = Paths.get("/tmp/am_mount_point_7");
+        Path mountPoint = Paths.get(new File(workspace.getRoot(), "am_mount_point_7"));
         AtomicReference<File> modifiedApk = new AtomicReference<>();
         VirtualFileSystem.MountOptions options = getRWOptions((fs, cachedFile) -> {
             modifiedApk.set(cachedFile);
@@ -229,7 +234,7 @@ public class ZipFileSystemTest {
     public void deleteCreateFromExistingFileRW() throws IOException {
         Path base = Paths.get(classLoader.getResource("oandbackups/dnsfilter.android").getFile());
         Path apkFile = base.findFile("base.apk");
-        Path mountPoint = Paths.get("/tmp/am_mount_point_8");
+        Path mountPoint = Paths.get(new File(workspace.getRoot(), "am_mount_point_8"));
         AtomicReference<File> modifiedApk = new AtomicReference<>();
         VirtualFileSystem.MountOptions options = getRWOptions((fs, cachedFile) -> {
             modifiedApk.set(cachedFile);
@@ -264,7 +269,7 @@ public class ZipFileSystemTest {
     public void deleteCreateDirFromExistingFileRW() throws IOException {
         Path base = Paths.get(classLoader.getResource("oandbackups/dnsfilter.android").getFile());
         Path apkFile = base.findFile("base.apk");
-        Path mountPoint = Paths.get("/tmp/am_mount_point_9");
+        Path mountPoint = Paths.get(new File(workspace.getRoot(), "am_mount_point_9"));
         AtomicReference<File> modifiedApk = new AtomicReference<>();
         VirtualFileSystem.MountOptions options = getRWOptions((fs, cachedFile) -> {
             modifiedApk.set(cachedFile);
@@ -299,7 +304,7 @@ public class ZipFileSystemTest {
     public void deleteCreateDeleteFromExistingFileRW() throws IOException {
         Path base = Paths.get(classLoader.getResource("oandbackups/dnsfilter.android").getFile());
         Path apkFile = base.findFile("base.apk");
-        Path mountPoint = Paths.get("/tmp/am_mount_point_10");
+        Path mountPoint = Paths.get(new File(workspace.getRoot(), "am_mount_point_10"));
         AtomicReference<File> modifiedApk = new AtomicReference<>();
         VirtualFileSystem.MountOptions options = getRWOptions((fs, cachedFile) -> {
             modifiedApk.set(cachedFile);
@@ -334,7 +339,7 @@ public class ZipFileSystemTest {
     public void createDeleteFileRW() throws IOException {
         Path base = Paths.get(classLoader.getResource("oandbackups/dnsfilter.android").getFile());
         Path apkFile = base.findFile("base.apk");
-        Path mountPoint = Paths.get("/tmp/am_mount_point_11");
+        Path mountPoint = Paths.get(new File(workspace.getRoot(), "am_mount_point_11"));
         AtomicReference<File> modifiedApk = new AtomicReference<>();
         VirtualFileSystem.MountOptions options = getRWOptions((fs, cachedFile) -> {
             modifiedApk.set(cachedFile);
@@ -368,7 +373,7 @@ public class ZipFileSystemTest {
     public void createDeleteDirRW() throws IOException {
         Path base = Paths.get(classLoader.getResource("oandbackups/dnsfilter.android").getFile());
         Path apkFile = base.findFile("base.apk");
-        Path mountPoint = Paths.get("/tmp/am_mount_point_12");
+        Path mountPoint = Paths.get(new File(workspace.getRoot(), "am_mount_point_12"));
         AtomicReference<File> modifiedApk = new AtomicReference<>();
         VirtualFileSystem.MountOptions options = getRWOptions((fs, cachedFile) -> {
             modifiedApk.set(cachedFile);
@@ -407,7 +412,7 @@ public class ZipFileSystemTest {
     public void mkdir() throws IOException {
         Path base = Paths.get(classLoader.getResource("oandbackups/dnsfilter.android").getFile());
         Path apkFile = base.findFile("base.apk");
-        Path mountPoint = Paths.get("/tmp/am_mount_point_13");
+        Path mountPoint = Paths.get(new File(workspace.getRoot(), "am_mount_point_13"));
         AtomicReference<File> modifiedApk = new AtomicReference<>();
         VirtualFileSystem.MountOptions options = getRWOptions((fs, cachedFile) -> {
             modifiedApk.set(cachedFile);
@@ -442,7 +447,7 @@ public class ZipFileSystemTest {
     public void mkdirMultipleDirs() throws IOException {
         Path base = Paths.get(classLoader.getResource("oandbackups/dnsfilter.android").getFile());
         Path apkFile = base.findFile("base.apk");
-        Path mountPoint = Paths.get("/tmp/am_mount_point_14");
+        Path mountPoint = Paths.get(new File(workspace.getRoot(), "am_mount_point_14"));
         AtomicReference<File> modifiedApk = new AtomicReference<>();
         VirtualFileSystem.MountOptions options = getRWOptions((fs, cachedFile) -> {
             modifiedApk.set(cachedFile);
@@ -466,7 +471,7 @@ public class ZipFileSystemTest {
     public void mkdirExistingFileOrDir() throws IOException {
         Path base = Paths.get(classLoader.getResource("oandbackups/dnsfilter.android").getFile());
         Path apkFile = base.findFile("base.apk");
-        Path mountPoint = Paths.get("/tmp/am_mount_point_15");
+        Path mountPoint = Paths.get(new File(workspace.getRoot(), "am_mount_point_15"));
         AtomicReference<File> modifiedApk = new AtomicReference<>();
         VirtualFileSystem.MountOptions options = getRWOptions((fs, cachedFile) -> {
             modifiedApk.set(cachedFile);
@@ -491,7 +496,7 @@ public class ZipFileSystemTest {
     public void mkdirs() throws IOException {
         Path base = Paths.get(classLoader.getResource("oandbackups/dnsfilter.android").getFile());
         Path apkFile = base.findFile("base.apk");
-        Path mountPoint = Paths.get("/tmp/am_mount_point_16");
+        Path mountPoint = Paths.get(new File(workspace.getRoot(), "am_mount_point_16"));
         AtomicReference<File> modifiedApk = new AtomicReference<>();
         VirtualFileSystem.MountOptions options = getRWOptions((fs, cachedFile) -> {
             modifiedApk.set(cachedFile);
@@ -528,7 +533,7 @@ public class ZipFileSystemTest {
     public void mkdirsInsideExistingDir() throws IOException {
         Path base = Paths.get(classLoader.getResource("oandbackups/dnsfilter.android").getFile());
         Path apkFile = base.findFile("base.apk");
-        Path mountPoint = Paths.get("/tmp/am_mount_point_17");
+        Path mountPoint = Paths.get(new File(workspace.getRoot(), "am_mount_point_17"));
         AtomicReference<File> modifiedApk = new AtomicReference<>();
         VirtualFileSystem.MountOptions options = getRWOptions((fs, cachedFile) -> {
             modifiedApk.set(cachedFile);
@@ -563,7 +568,7 @@ public class ZipFileSystemTest {
     public void mkdirsAllExistingDirsOrFiles() throws IOException {
         Path base = Paths.get(classLoader.getResource("oandbackups/dnsfilter.android").getFile());
         Path apkFile = base.findFile("base.apk");
-        Path mountPoint = Paths.get("/tmp/am_mount_point_18");
+        Path mountPoint = Paths.get(new File(workspace.getRoot(), "am_mount_point_18"));
         AtomicReference<File> modifiedApk = new AtomicReference<>();
         VirtualFileSystem.MountOptions options = getRWOptions((fs, cachedFile) -> {
             modifiedApk.set(cachedFile);
@@ -587,7 +592,7 @@ public class ZipFileSystemTest {
     public void renameToExistingFileSameDirectory() throws IOException {
         Path base = Paths.get(classLoader.getResource("oandbackups/dnsfilter.android").getFile());
         Path apkFile = base.findFile("base.apk");
-        Path mountPoint = Paths.get("/tmp/am_mount_point_19");
+        Path mountPoint = Paths.get(new File(workspace.getRoot(), "am_mount_point_19"));
         AtomicReference<File> modifiedApk = new AtomicReference<>();
         VirtualFileSystem.MountOptions options = getRWOptions((fs, cachedFile) -> {
             modifiedApk.set(cachedFile);
@@ -622,7 +627,7 @@ public class ZipFileSystemTest {
     public void renameToExistingFileDifferentExistingDirectory() throws IOException {
         Path base = Paths.get(classLoader.getResource("oandbackups/dnsfilter.android").getFile());
         Path apkFile = base.findFile("base.apk");
-        Path mountPoint = Paths.get("/tmp/am_mount_point_20");
+        Path mountPoint = Paths.get(new File(workspace.getRoot(), "am_mount_point_20"));
         AtomicReference<File> modifiedApk = new AtomicReference<>();
         VirtualFileSystem.MountOptions options = getRWOptions((fs, cachedFile) -> {
             modifiedApk.set(cachedFile);
@@ -661,7 +666,7 @@ public class ZipFileSystemTest {
     public void renameToExistingFileDifferentNonExistingDirectory() throws IOException {
         Path base = Paths.get(classLoader.getResource("oandbackups/dnsfilter.android").getFile());
         Path apkFile = base.findFile("base.apk");
-        Path mountPoint = Paths.get("/tmp/am_mount_point_21");
+        Path mountPoint = Paths.get(new File(workspace.getRoot(), "am_mount_point_21"));
         AtomicReference<File> modifiedApk = new AtomicReference<>();
         VirtualFileSystem.MountOptions options = getRWOptions((fs, cachedFile) -> {
             modifiedApk.set(cachedFile);
@@ -698,7 +703,7 @@ public class ZipFileSystemTest {
     public void renameToExistingFileExistingFile() throws IOException {
         Path base = Paths.get(classLoader.getResource("oandbackups/dnsfilter.android").getFile());
         Path apkFile = base.findFile("base.apk");
-        Path mountPoint = Paths.get("/tmp/am_mount_point_22");
+        Path mountPoint = Paths.get(new File(workspace.getRoot(), "am_mount_point_22"));
         AtomicReference<File> modifiedApk = new AtomicReference<>();
         VirtualFileSystem.MountOptions options = getRWOptions((fs, cachedFile) -> {
             modifiedApk.set(cachedFile);
@@ -733,7 +738,7 @@ public class ZipFileSystemTest {
     public void renameToNewFileExistingDirectory() throws IOException {
         Path base = Paths.get(classLoader.getResource("oandbackups/dnsfilter.android").getFile());
         Path apkFile = base.findFile("base.apk");
-        Path mountPoint = Paths.get("/tmp/am_mount_point_23");
+        Path mountPoint = Paths.get(new File(workspace.getRoot(), "am_mount_point_23"));
         AtomicReference<File> modifiedApk = new AtomicReference<>();
         VirtualFileSystem.MountOptions options = getRWOptions((fs, cachedFile) -> {
             modifiedApk.set(cachedFile);
@@ -779,7 +784,7 @@ public class ZipFileSystemTest {
     public void renameToExistingDirectoryWithContentsSameDirectory() throws IOException {
         Path base = Paths.get(classLoader.getResource("oandbackups/dnsfilter.android").getFile());
         Path apkFile = base.findFile("base.apk");
-        Path mountPoint = Paths.get("/tmp/am_mount_point_24");
+        Path mountPoint = Paths.get(new File(workspace.getRoot(), "am_mount_point_24"));
         AtomicReference<File> modifiedApk = new AtomicReference<>();
         VirtualFileSystem.MountOptions options = getRWOptions((fs, cachedFile) -> {
             modifiedApk.set(cachedFile);
@@ -818,7 +823,7 @@ public class ZipFileSystemTest {
     public void renameToExistingDirectoryWithContentsDifferentExistingDirectory() throws IOException {
         Path base = Paths.get(classLoader.getResource("oandbackups/dnsfilter.android").getFile());
         Path apkFile = base.findFile("base.apk");
-        Path mountPoint = Paths.get("/tmp/am_mount_point_25");
+        Path mountPoint = Paths.get(new File(workspace.getRoot(), "am_mount_point_25"));
         AtomicReference<File> modifiedApk = new AtomicReference<>();
         VirtualFileSystem.MountOptions options = getRWOptions((fs, cachedFile) -> {
             modifiedApk.set(cachedFile);
@@ -843,7 +848,7 @@ public class ZipFileSystemTest {
     public void renameToExistingDirectoryWithContentsDifferentNonExistingDirectory() throws IOException {
         Path base = Paths.get(classLoader.getResource("oandbackups/dnsfilter.android").getFile());
         Path apkFile = base.findFile("base.apk");
-        Path mountPoint = Paths.get("/tmp/am_mount_point_26");
+        Path mountPoint = Paths.get(new File(workspace.getRoot(), "am_mount_point_26"));
         AtomicReference<File> modifiedApk = new AtomicReference<>();
         VirtualFileSystem.MountOptions options = getRWOptions((fs, cachedFile) -> {
             modifiedApk.set(cachedFile);
