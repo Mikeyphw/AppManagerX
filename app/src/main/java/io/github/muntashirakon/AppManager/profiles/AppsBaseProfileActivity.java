@@ -64,7 +64,7 @@ public abstract class AppsBaseProfileActivity extends BaseActivity implements Na
         @Override
         public void handleOnBackPressed() {
             if (model != null && model.isModified()) {
-                ForkDialog.present(ForkDialog.builder(AppsBaseProfileActivity.this)
+                ForkDialog.present(ForkDialog.standardBuilder(AppsBaseProfileActivity.this)
                         .setTitle(R.string.exit_confirmation)
                         .setMessage(R.string.profile_modified_are_you_sure)
                         .setPositiveButton(R.string.no, null)
@@ -172,7 +172,7 @@ public abstract class AppsBaseProfileActivity extends BaseActivity implements Na
         } else if (id == R.id.action_discard) {
             model.discard();
         } else if (id == R.id.action_delete) {
-            ForkDialog.present(ForkDialog.builder(this)
+            ForkDialog.present(ForkDialog.standardBuilder(this)
                     .setTitle(getString(R.string.delete_filename, model.getProfileName()))
                     .setMessage(R.string.are_you_sure)
                     .setPositiveButton(R.string.cancel, null)

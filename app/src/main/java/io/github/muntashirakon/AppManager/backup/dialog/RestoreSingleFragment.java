@@ -74,7 +74,7 @@ public class RestoreSingleFragment extends Fragment {
             int total = adapter.selectionCount();
             int frozenCount = adapter.getFrozenBackupSelectionCount();
 
-            PopupMenu popupMenu = new PopupMenu(mContext, v);
+            PopupMenu popupMenu = io.github.muntashirakon.AppManager.utils.MenuPills.popup(mContext, v);
             Menu menu = popupMenu.getMenu();
             MenuItem freezeMenuItem = menu.add(R.string.freeze);
             MenuItem unfreezeMenuItem = menu.add(R.string.unfreeze);
@@ -138,7 +138,7 @@ public class RestoreSingleFragment extends Fragment {
 
     private void handleDelete(List<BackupMetadataV5> selectedBackups) {
         // Fork: yellow-on-black + bordered like every other fork dialog.
-        ForkDialog.present(ForkDialog.builder(mContext)
+        ForkDialog.present(ForkDialog.standardBuilder(mContext)
                 .setTitle(R.string.delete_backup)
                 .setMessage(R.string.are_you_sure)
                 .setNegativeButton(R.string.no, null)

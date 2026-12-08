@@ -287,7 +287,7 @@ public class ProfilesActivity extends BaseActivity implements NewProfileDialogFr
                 mActivity.startActivity(intent);
             });
             holder.itemView.setOnLongClickListener(v -> {
-                PopupMenu popupMenu = new PopupMenu(mActivity, v);
+                PopupMenu popupMenu = io.github.muntashirakon.AppManager.utils.MenuPills.popup(mActivity, v);
                 popupMenu.setForceShowIcon(true);
                 popupMenu.inflate(R.menu.activity_profiles_popup_actions);
                 popupMenu.setOnMenuItemClickListener(item -> {
@@ -296,7 +296,7 @@ public class ProfilesActivity extends BaseActivity implements NewProfileDialogFr
                         Intent intent = ProfileApplierActivity.getApplierIntent(mActivity, profile.profileId);
                         mActivity.startActivity(intent);
                     } else if (id == R.id.action_delete) {
-                        ForkDialog.present(ForkDialog.builder(mActivity)
+                        ForkDialog.present(ForkDialog.standardBuilder(mActivity)
                                 .setTitle(mActivity.getString(R.string.delete_filename, profile.name))
                                 .setMessage(R.string.are_you_sure)
                                 .setPositiveButton(R.string.cancel, null)

@@ -99,7 +99,7 @@ public final class VtApiKeyDialog {
 
     private static void validateAndSave(@NonNull Activity activity, @NonNull String key,
                                         @Nullable OnSaved onSaved) {
-        AlertDialog checking = ForkDialog.present(ForkDialog.builder(activity)
+        AlertDialog checking = ForkDialog.present(ForkDialog.standardBuilder(activity)
                 .setTitle(R.string.vt_apikey_checking)
                 .setMessage(R.string.loading)
                 .setCancelable(false));

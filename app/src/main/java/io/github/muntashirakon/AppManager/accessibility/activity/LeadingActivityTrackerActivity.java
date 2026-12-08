@@ -12,7 +12,6 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import io.github.muntashirakon.AppManager.BaseActivity;
 import io.github.muntashirakon.AppManager.R;
@@ -46,7 +45,7 @@ public class LeadingActivityTrackerActivity extends BaseActivity {
 
     private void init() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(this)) {
-            new MaterialAlertDialogBuilder(this)
+            io.github.muntashirakon.dialog.DialogAppearance.builder(this)
                     .setTitle(R.string.grant_required_permission)
                     .setMessage(R.string.grant_overlay_permission_message)
                     .setCancelable(false)
@@ -60,7 +59,7 @@ public class LeadingActivityTrackerActivity extends BaseActivity {
             return;
         }
         if (!SelfPermissions.checkUsageStatsPermission()) {
-            ThreadUtils.postOnMainThread(() -> new MaterialAlertDialogBuilder(this)
+            ThreadUtils.postOnMainThread(() -> io.github.muntashirakon.dialog.DialogAppearance.builder(this)
                     .setTitle(R.string.grant_usage_access)
                     .setMessage(R.string.grant_usage_acess_message)
                     .setCancelable(false)
@@ -72,7 +71,7 @@ public class LeadingActivityTrackerActivity extends BaseActivity {
             return;
         }
         if (!NoRootAccessibilityService.isAccessibilityEnabled(this)) {
-            new MaterialAlertDialogBuilder(this)
+            io.github.muntashirakon.dialog.DialogAppearance.builder(this)
                     .setTitle(R.string.grant_required_permission)
                     .setMessage(R.string.grant_accessibility_permission_for_tracking_window_contents)
                     .setCancelable(false)

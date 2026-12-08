@@ -131,7 +131,7 @@ public class InstallerPreferences extends PreferenceFragment {
         mInstallerAppPref.setSummary(PackageUtils.getPackageLabel(mPm,
                 canSetInstallerApp ? mInstallerApp : BuildConfig.APPLICATION_ID));
         mInstallerAppPref.setOnPreferenceClickListener(preference -> {
-            ForkDialog.present(ForkDialog.builder(requireActivity())
+            ForkDialog.present(ForkDialog.standardBuilder(requireActivity())
                     .setTitle(R.string.installer_app)
                     .setMessage(R.string.installer_app_message)
                     .setPositiveButton(R.string.choose, (dialog1, which1) -> {

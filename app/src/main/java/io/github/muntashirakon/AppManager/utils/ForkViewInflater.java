@@ -67,7 +67,8 @@ public class ForkViewInflater extends MaterialComponentsViewInflater {
     @Override
     protected AppCompatButton createButton(@NonNull Context context, @NonNull AttributeSet attrs) {
         AppCompatButton button = super.createButton(context, attrs);
-        if (button instanceof MaterialButton && !isGlyphStyle(context, attrs)) {
+        if (!io.github.muntashirakon.dialog.DialogAppearance.isMaterialSurface(context)
+                && button instanceof MaterialButton && !isGlyphStyle(context, attrs)) {
             Pills.onInflated((MaterialButton) button, isMain(context, attrs));
         }
         return button;
@@ -76,6 +77,9 @@ public class ForkViewInflater extends MaterialComponentsViewInflater {
     @Nullable
     @Override
     protected View createView(@NonNull Context context, @NonNull String name, @NonNull AttributeSet attrs) {
+        if (io.github.muntashirakon.dialog.DialogAppearance.isMaterialSurface(context)) {
+            return super.createView(context, name, attrs);
+        }
         try {
             switch (name) {
                 case "com.google.android.material.materialswitch.MaterialSwitch": {

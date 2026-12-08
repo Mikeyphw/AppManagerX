@@ -298,7 +298,7 @@ public abstract class AbsLogViewerFragment extends Fragment implements MenuProvi
                 .setPositiveButton(R.string.delete, (dialog, which, selectedFiles) -> {
                     final int deleteCount = selectedFiles.size();
                     if (deleteCount == 0) return;
-                    new MaterialAlertDialogBuilder(mActivity)
+                    io.github.muntashirakon.dialog.DialogAppearance.builder(mActivity)
                             .setTitle(R.string.delete_saved_log)
                             .setCancelable(true)
                             .setMessage(getResources().getQuantityString(R.plurals.file_deletion_confirmation,

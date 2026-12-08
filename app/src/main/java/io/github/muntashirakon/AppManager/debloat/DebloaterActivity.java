@@ -19,7 +19,6 @@ import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.checkbox.MaterialCheckBox;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import io.github.muntashirakon.AppManager.BaseActivity;
@@ -179,7 +178,7 @@ public class DebloaterActivity extends BaseActivity implements MultiSelectionVie
                 if (granted) handleBatchOp(BatchOpsManager.OP_BACKUP_APK);
             });
         } else if (id == R.id.action_block_unblock_trackers) {
-            new MaterialAlertDialogBuilder(this)
+            io.github.muntashirakon.dialog.DialogAppearance.builder(this)
                     .setTitle(R.string.block_unblock_trackers)
                     .setMessage(R.string.choose_what_to_do)
                     .setPositiveButton(R.string.block, (dialog, which) ->
@@ -218,7 +217,7 @@ public class DebloaterActivity extends BaseActivity implements MultiSelectionVie
     }
 
     private void handleBatchOpWithWarning(@BatchOpsManager.OpType int op) {
-        new MaterialAlertDialogBuilder(this)
+        io.github.muntashirakon.dialog.DialogAppearance.builder(this)
                 .setTitle(R.string.are_you_sure)
                 .setMessage(R.string.this_action_cannot_be_undone)
                 .setPositiveButton(R.string.yes, (dialog, which) -> handleBatchOp(op))

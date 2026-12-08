@@ -75,7 +75,7 @@ public class RestoreMultipleFragment extends Fragment {
             return;
         }
         // Fork: yellow-on-black + bordered like every other fork dialog.
-        ForkDialog.present(ForkDialog.builder(mContext)
+        ForkDialog.present(ForkDialog.standardBuilder(mContext)
                 .setTitle(R.string.restore)
                 .setMessage(R.string.are_you_sure)
                 .setPositiveButton(R.string.yes, (dialog, which) -> {

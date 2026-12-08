@@ -691,7 +691,7 @@ public class FontsPreferences extends Fragment {
         content.addView(actionRow(R.string.ui_reset_all_colours,
                 pillSummary(getString(R.string.ui_reset_all_colours_desc)), false, false, v ->
                         io.github.muntashirakon.AppManager.utils.ForkDialog.present(
-                                io.github.muntashirakon.AppManager.utils.ForkDialog.builder(requireContext())
+                                io.github.muntashirakon.AppManager.utils.ForkDialog.standardBuilder(requireContext())
                                         .setTitle(R.string.ui_reset_all_colours)
                                         .setMessage(R.string.ui_reset_all_colours_confirm)
                                         .setPositiveButton(R.string.ui_reset_all_colours, (d, w) -> {
@@ -881,7 +881,7 @@ public class FontsPreferences extends Fragment {
                             if (what.length() > 0) what.append("\n\n");
                             what.append(e.getKey()).append(":\n").append(TextUtils.join("\n", e.getValue()));
                         }
-                        ForkDialog.present(ForkDialog.builder(requireContext())
+                        ForkDialog.present(ForkDialog.standardBuilder(requireContext())
                                 .setTitle(R.string.diag_purge)
                                 .setMessage(getString(R.string.diag_purge_warning, inv.files,
                                         android.text.format.Formatter.formatShortFileSize(app, inv.bytes), what))
@@ -1285,7 +1285,7 @@ public class FontsPreferences extends Fragment {
         regenerate.setBackgroundResource(ripple.resourceId);
         regenerate.setClickable(true);
         regenerate.setFocusable(true);
-        regenerate.setOnClickListener(v -> ForkDialog.present(ForkDialog.builder(requireContext())
+        regenerate.setOnClickListener(v -> ForkDialog.present(ForkDialog.standardBuilder(requireContext())
                 .setTitle(R.string.settings_automation_regenerate_title)
                 .setMessage(R.string.settings_automation_regenerate_msg)
                 .setPositiveButton(R.string.settings_automation_regenerate, (d, w) -> {
@@ -2014,7 +2014,7 @@ public class FontsPreferences extends Fragment {
                     .setNegativeButton(R.string.cancel, null));
         });
 
-        rowWeight.setOnClickListener(v -> ForkDialog.present(ForkDialog.builder(requireContext())
+        rowWeight.setOnClickListener(v -> ForkDialog.present(ForkDialog.standardBuilder(requireContext())
                 .setTitle(R.string.pref_font_weight)
                 .setItems(FontUtil.WEIGHT_LABELS, (d, which) -> {
                     FontPrefs.setWeight(requireContext(), cat.key, FontUtil.WEIGHT_VALUES[which]);

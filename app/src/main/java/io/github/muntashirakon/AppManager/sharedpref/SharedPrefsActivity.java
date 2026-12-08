@@ -23,7 +23,6 @@ import androidx.fragment.app.DialogFragment;
 import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DiffUtil;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
@@ -59,7 +58,7 @@ public class SharedPrefsActivity extends BaseActivity implements EditPrefItemFra
         @Override
         public void handleOnBackPressed() {
             if (mViewModel.isModified()) {
-                new MaterialAlertDialogBuilder(SharedPrefsActivity.this)
+                io.github.muntashirakon.dialog.DialogAppearance.builder(SharedPrefsActivity.this)
                         .setTitle(R.string.exit_confirmation)
                         .setMessage(R.string.file_modified_are_you_sure)
                         .setCancelable(false)

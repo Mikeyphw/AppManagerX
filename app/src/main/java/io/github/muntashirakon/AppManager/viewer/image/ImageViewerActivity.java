@@ -28,7 +28,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.ActionBar;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.List;
 import java.io.IOException;
@@ -298,7 +297,7 @@ public class ImageViewerActivity extends PerProcessActivity implements ImageDeco
         Uri uri = mImagePath.getUri();
         ThreadUtils.postOnBackgroundThread(() -> {
             CharSequence metadata = getMetadata(uri);
-            runOnUiThread(() -> new MaterialAlertDialogBuilder(this)
+            runOnUiThread(() -> io.github.muntashirakon.dialog.DialogAppearance.builder(this)
                     .setTitle(R.string.image_metadata)
                     .setMessage(metadata)
                     .setPositiveButton(android.R.string.ok, null)

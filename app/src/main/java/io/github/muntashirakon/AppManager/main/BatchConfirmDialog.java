@@ -74,7 +74,38 @@ public class BatchConfirmDialog {
         mOnConfirm = onConfirm;
     }
 
+    @NonNull
+    androidx.appcompat.app.AlertDialog createMaterialDialog() {
+        android.text.SpannableStringBuilder message = new android.text.SpannableStringBuilder();
+        if (!TextUtils.isEmpty(mSubtitle)) message.append(mSubtitle).append("\n\n");
+        for (String[] app : mApps) {
+            if (message.length() > 0 && message.charAt(message.length() - 1) != '\n') message.append("\n\n");
+            int start = message.length();
+            message.append(TextUtils.isEmpty(app[0]) ? app[1] : app[0]);
+            if (message.length() > start) {
+                message.setSpan(new android.text.style.StyleSpan(Typeface.BOLD), start, message.length(),
+                        android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            }
+            message.append("\n").append(app[1]);
+        }
+        boolean[] confirmed = {false};
+        return io.github.muntashirakon.dialog.DialogAppearance.builder(mActivity)
+                .setTitle(mTitle).setMessage(message).setCancelable(true)
+                .setNegativeButton(R.string.cancel, null)
+                .setPositiveButton(mOkLabelRes, (dialog, which) -> {
+                    if (!confirmed[0]) {
+                        confirmed[0] = true;
+                        dialog.dismiss();
+                        mOnConfirm.onConfirm();
+                    }
+                }).create();
+    }
+
     public void show() {
+        if (io.github.muntashirakon.dialog.DialogAppearance.isEnabled(mActivity)) {
+            createMaterialDialog().show();
+            return;
+        }
         View view = mActivity.getLayoutInflater().inflate(R.layout.dialog_batch_confirm_shiroikuma, null);
         View container = view.findViewById(R.id.batch_confirm_container);
         TextView titleView = view.findViewById(R.id.batch_confirm_title);

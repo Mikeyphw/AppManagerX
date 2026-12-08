@@ -15,7 +15,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.Objects;
 import java.util.concurrent.CountDownLatch;
@@ -101,7 +100,7 @@ public class ActivityLauncherShortcutActivity extends BaseActivity {
         ApplicationInfo info = ExUtils.exceptionAsNull(() -> PackageManagerCompat.getApplicationInfo(mPackageName, 0, mUserId));
         if (info != null && FreezeUtils.isFrozen(info)) {
             // Ask to unfreeze
-            new MaterialAlertDialogBuilder(this)
+            io.github.muntashirakon.dialog.DialogAppearance.builder(this)
                     .setTitle(R.string.title_shortcut_for_frozen_app)
                     .setMessage(R.string.message_shortcut_for_frozen_app)
                     .setCancelable(false)
@@ -150,7 +149,7 @@ public class ActivityLauncherShortcutActivity extends BaseActivity {
     private void launchActivityViaAssist() {
         boolean launched = ActivityManagerCompat.startActivityViaAssist(ContextUtils.getContext(), mIntent, () -> {
             CountDownLatch waitForInteraction = new CountDownLatch(1);
-            ThreadUtils.postOnMainThread(() -> new MaterialAlertDialogBuilder(this)
+            ThreadUtils.postOnMainThread(() -> io.github.muntashirakon.dialog.DialogAppearance.builder(this)
                     .setTitle(R.string.launch_activity_dialog_title)
                     .setMessage(R.string.launch_activity_dialog_message)
                     .setCancelable(false)

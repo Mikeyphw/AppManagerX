@@ -169,7 +169,7 @@ public class AppsFragment extends Fragment implements SwipeRefreshLayout.OnRefre
                 holder.itemView.setOnClickListener(v -> {
                 });
                 holder.itemView.setOnLongClickListener(v -> {
-                    PopupMenu popupMenu = new PopupMenu(holder.itemView.getContext(), holder.itemView);
+                    PopupMenu popupMenu = io.github.muntashirakon.AppManager.utils.MenuPills.popup(holder.itemView.getContext(), holder.itemView);
                     popupMenu.setForceShowIcon(true);
                     popupMenu.getMenu().add(R.string.delete).setIcon(R.drawable.ic_trash_can)
                             .setOnMenuItemClickListener(item -> {

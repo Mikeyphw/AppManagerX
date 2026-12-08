@@ -23,6 +23,15 @@ public class PerProcessActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
     }
 
+    @Override
+    public void setSupportActionBar(@Nullable androidx.appcompat.widget.Toolbar toolbar) {
+        if (toolbar != null) {
+            toolbar.setPopupTheme(io.github.muntashirakon.AppManager.utils.MenuPills.popupTheme(
+                    toolbar.getContext(), toolbar.getPopupTheme()));
+        }
+        super.setSupportActionBar(toolbar);
+    }
+
     public boolean getTransparentBackground() {
         return false;
     }

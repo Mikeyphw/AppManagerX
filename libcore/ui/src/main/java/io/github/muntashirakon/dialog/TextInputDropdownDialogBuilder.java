@@ -32,6 +32,8 @@ public class TextInputDropdownDialogBuilder {
     @NonNull
     private final FragmentActivity mActivity;
     @NonNull
+    private final android.content.Context mContentContext;
+    @NonNull
     private final TextInputLayout mMainInputLayout;
     @NonNull
     private final AutoCompleteTextView mMainInput;
@@ -51,7 +53,9 @@ public class TextInputDropdownDialogBuilder {
     @SuppressLint("InflateParams")
     public TextInputDropdownDialogBuilder(@NonNull FragmentActivity activity, @NonNull CharSequence inputTextLabel) {
         mActivity = activity;
-        View view = activity.getLayoutInflater().inflate(R.layout.dialog_text_input_dropdown, null);
+        mBuilder = DialogAppearance.builder(activity);
+        mContentContext = DialogAppearance.isEnabled(activity) ? mBuilder.getContext() : activity;
+        View view = android.view.LayoutInflater.from(mContentContext).inflate(R.layout.dialog_text_input_dropdown, null);
         // Main input layout: always visible
         mMainInputLayout = view.findViewById(android.R.id.text1);
         mMainInputLayout.setHint(inputTextLabel);
@@ -64,7 +68,7 @@ public class TextInputDropdownDialogBuilder {
         // Checkbox: visible on demand
         mCheckBox = view.findViewById(android.R.id.checkbox);
         mCheckBox.setVisibility(View.GONE);
-        mBuilder = new MaterialAlertDialogBuilder(activity).setView(view);
+        mBuilder.setView(view);
     }
 
     @SuppressLint("InflateParams")
@@ -90,9 +94,9 @@ public class TextInputDropdownDialogBuilder {
     public <T> TextInputDropdownDialogBuilder setDropdownItems(List<T> items, int choice, boolean filterable) {
         ArrayAdapter<T> adapter;
         if (filterable) {
-            adapter = new AnyFilterArrayAdapter<>(mActivity, R.layout.auto_complete_dropdown_item, items);
+            adapter = new AnyFilterArrayAdapter<>(mContentContext, R.layout.auto_complete_dropdown_item, items);
         } else {
-            adapter = new NoFilterArrayAdapter<>(mActivity, R.layout.auto_complete_dropdown_item, items);
+            adapter = new NoFilterArrayAdapter<>(mContentContext, R.layout.auto_complete_dropdown_item, items);
         }
         mMainInput.setAdapter(adapter);
         if (choice >= 0) {
@@ -113,7 +117,7 @@ public class TextInputDropdownDialogBuilder {
         mAuxiliaryInputLayout.setHelperText(helperText);
         mAuxiliaryInput.setText(inputText);
         if (dropdownItems != null) {
-            ArrayAdapter<T> adapter = new NoFilterArrayAdapter<>(mActivity, R.layout.auto_complete_dropdown_item, dropdownItems);
+            ArrayAdapter<T> adapter = new NoFilterArrayAdapter<>(mContentContext, R.layout.auto_complete_dropdown_item, dropdownItems);
             mAuxiliaryInput.setAdapter(adapter);
             mAuxiliaryInputLayout.setEndIconMode(TextInputLayout.END_ICON_DROPDOWN_MENU);
         } else {

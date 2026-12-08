@@ -38,7 +38,6 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.LinearLayoutManager;
 
 import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
@@ -319,7 +318,7 @@ public class VtHistoryActivity extends BaseActivity {
     }
 
     void requestUploadConsent(@NonNull VtScanAttempt attempt, @NonNull String fileName) {
-        new MaterialAlertDialogBuilder(this)
+        io.github.muntashirakon.dialog.DialogAppearance.builder(this)
                 .setTitle(R.string.scan_in_vt)
                 .setMessage(getString(R.string.vt_confirm_uploading_file) + "\n\n" + fileName)
                 .setNegativeButton(R.string.no, (dialog, which) -> mViewModel.rejectUpload(attempt.id))
@@ -341,7 +340,7 @@ public class VtHistoryActivity extends BaseActivity {
     }
 
     private void clearHistory() {
-        new MaterialAlertDialogBuilder(this)
+        io.github.muntashirakon.dialog.DialogAppearance.builder(this)
                 .setTitle(R.string.clear_history)
                 .setMessage(R.string.are_you_sure)
                 .setNegativeButton(R.string.no, null)
@@ -704,7 +703,7 @@ public class VtHistoryActivity extends BaseActivity {
 
         private void showMenu(@NonNull View anchor, @NonNull VtHistoryItem item, boolean hasReport,
                               boolean active, boolean unread) {
-            PopupMenu popupMenu = new PopupMenu(mActivity, anchor);
+            PopupMenu popupMenu = io.github.muntashirakon.AppManager.utils.MenuPills.popup(mActivity, anchor);
             popupMenu.setForceShowIcon(true);
             Menu menu = popupMenu.getMenu();
             if (hasReport) {

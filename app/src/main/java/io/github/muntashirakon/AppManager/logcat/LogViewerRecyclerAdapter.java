@@ -500,7 +500,7 @@ public class LogViewerRecyclerAdapter extends MultiSelectionView.Adapter<LogLine
                 }
                 return true;
             }
-            PopupMenu popupMenu = new PopupMenu(v.getContext(), v);
+            PopupMenu popupMenu = io.github.muntashirakon.AppManager.utils.MenuPills.popup(v.getContext(), v);
             popupMenu.setForceShowIcon(true);
             Menu menu = popupMenu.getMenu();
             menu.add(R.string.filter_choice)

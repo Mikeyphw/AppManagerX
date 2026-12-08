@@ -537,7 +537,7 @@ public class BatchOpsProgressActivity extends BaseActivity {
         if (!TextUtils.isEmpty(entry.detail)) {
             sb.append('\n').append(entry.detail);
         }
-        ForkDialog.present(ForkDialog.builder(this)
+        ForkDialog.present(ForkDialog.standardBuilder(this)
                 .setMessage(sb.toString())
                 .setNegativeButton(R.string.close, null)
                 .setPositiveButton(R.string.copy, (dialog, which) -> {

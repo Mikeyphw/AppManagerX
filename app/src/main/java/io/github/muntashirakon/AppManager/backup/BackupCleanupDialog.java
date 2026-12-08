@@ -49,7 +49,7 @@ public final class BackupCleanupDialog {
     private static void render(@NonNull Context context,
                                @NonNull List<BackupCleaner.Finding> findings) {
         if (findings.isEmpty()) {
-            ForkDialog.present(ForkDialog.builder(context)
+            ForkDialog.present(ForkDialog.standardBuilder(context)
                     .setTitle(R.string.backup_clean_title)
                     .setMessage(R.string.backup_clean_none)
                     .setPositiveButton(R.string.ok, null));

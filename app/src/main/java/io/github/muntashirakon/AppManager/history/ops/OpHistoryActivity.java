@@ -22,7 +22,6 @@ import androidx.lifecycle.ViewModelProvider;
 import androidx.recyclerview.widget.DiffUtil;
 
 import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
@@ -66,7 +65,7 @@ public class OpHistoryActivity extends BaseActivity {
         listView.setAdapter(mAdapter);
         FloatingActionButton fab = findViewById(R.id.floatingActionButton);
         UiUtils.applyWindowInsetsAsMargin(fab);
-        fab.setOnClickListener(v -> new MaterialAlertDialogBuilder(this)
+        fab.setOnClickListener(v -> io.github.muntashirakon.dialog.DialogAppearance.builder(this)
                 .setTitle(R.string.clear_history)
                 .setMessage(R.string.are_you_sure)
                 .setNegativeButton(R.string.no, null)
@@ -158,7 +157,7 @@ public class OpHistoryActivity extends BaseActivity {
                 //  5. Create shortcut
                 return true;
             });
-            holder.execBtn.setOnClickListener(v -> new MaterialAlertDialogBuilder(mActivity)
+            holder.execBtn.setOnClickListener(v -> io.github.muntashirakon.dialog.DialogAppearance.builder(mActivity)
                     .setTitle(R.string.title_confirm_execution)
                     .setMessage(R.string.are_you_sure)
                     .setNegativeButton(R.string.no, null)
