@@ -11,6 +11,9 @@ import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
 
 import io.github.muntashirakon.AppManager.R;
+import io.github.muntashirakon.AppManager.utils.ForkPalette;
+import io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance;
+import io.github.muntashirakon.AppManager.utils.appearance.MaterialPalette;
 
 /**
  * Per-element colour overrides for the fork's custom-theme list (and, later,
@@ -210,17 +213,29 @@ public final class ColorPrefs {
         return sp(ctx).contains("color_" + key);
     }
 
-    /** Stored colour for {@code key}, or {@code def} if unset. */
-    public static int getColor(@NonNull Context ctx, @NonNull String key, int def) {
+    /** Stored original-skin colour for {@code key}, or {@code def} if unset. */
+    public static int getStoredColor(@NonNull Context ctx, @NonNull String key, int def) {
         if (isBase(key)) return baseGet(key);
         SharedPreferences s = sp(ctx);
         String k = "color_" + key;
         return s.contains(k) ? s.getInt(k, def) : def;
     }
 
-    /** Stored colour for {@code key}, or its palette default if unset. */
+    public static int getStoredColor(@NonNull Context ctx, @NonNull String key) {
+        return getStoredColor(ctx, key, defaultColor(ctx, key));
+    }
+
+    /** Effective display colour. Original overrides remain stored and are used only in that skin. */
+    public static int getColor(@NonNull Context ctx, @NonNull String key, int def) {
+        MaterialPalette palette = MaterialAppearance.palette(ctx);
+        if (palette == null) return getStoredColor(ctx, key, def);
+        return ForkPalette.isRole(key) ? ForkPalette.get(ctx, key) : palette.role(key);
+    }
+
     public static int getColor(@NonNull Context ctx, @NonNull String key) {
-        return getColor(ctx, key, defaultColor(ctx, key));
+        MaterialPalette palette = MaterialAppearance.palette(ctx);
+        if (palette == null) return getStoredColor(ctx, key);
+        return ForkPalette.isRole(key) ? ForkPalette.get(ctx, key) : palette.role(key);
     }
 
     public static void setColor(@NonNull Context ctx, @NonNull String key, int color) {
@@ -267,7 +282,7 @@ public final class ColorPrefs {
                 // resource, so reading it back here would return the setting as its own default.
                 return 0xFFC8C800;
             case LABEL_FROZEN:
-                return ContextCompat.getColor(ctx, R.color.theme_ice_blue);
+                return 0xFFA8D8E8;
             case LABEL_SYSTEM:
             case PACKAGE_TRACKERS:
             case DATE_READABLE:
@@ -275,7 +290,7 @@ public final class ColorPrefs {
             case SDK_CLEARTEXT:
             case STROKE_SYSTEM:
             case MONITOR_LEAK:
-                return ContextCompat.getColor(ctx, R.color.theme_bright_orange);
+                return 0xFFFF7A1A;
             case LABEL_USER:
             case PACKAGE_NORMAL:
             case BACKUP:
@@ -292,7 +307,7 @@ public final class ColorPrefs {
             case MONITOR_DETAIL_ROW_VALUE:
             case OPLOG_BATCH:
             case OPLOG_APP:
-                return ContextCompat.getColor(ctx, R.color.theme_bright_yellow);
+                return baseGet(ForkPalette.TEXT);
             case MONITOR_DETAIL_ID:
             case MONITOR_DETAIL_ROW_LABEL:
             case OPLOG_STAGE:
@@ -321,39 +336,39 @@ public final class ColorPrefs {
             case OPLOG_FAIL_MARK:
                 return 0xFFFF0028;  // the fork's alarm red, kept for the ✗ glyph alone
             case OPLOG_WARN:
-                return ContextCompat.getColor(ctx, R.color.theme_bright_orange);
+                return 0xFFFF7A1A;
             case VERSION_INACTIVE:
                 return ContextCompat.getColor(ctx, io.github.muntashirakon.ui.R.color.stopped);
             case APPTYPE_PERSISTENT:
                 return Color.MAGENTA;
             case FREEZE_FROZEN:
             case MONITOR_USER_PROTECTED:
-                return ContextCompat.getColor(ctx, R.color.theme_ice_blue);
+                return 0xFFA8D8E8;
             case MONITOR_SEPARATOR_H:
             case MONITOR_SEPARATOR_V:
                 return 0xFF2A2A2A;  // subtle dark grey (matches the old hairline)
             case FREEZE_SUSPENDED:
-                return ContextCompat.getColor(ctx, R.color.theme_violet);
+                return 0xFFC77DFF;
             case FILM_FROZEN:
-                return ContextCompat.getColor(ctx, R.color.theme_film_frozen);
+                return 0xFF15242E;
             case FILM_UNINSTALLED:
-                return ContextCompat.getColor(ctx, R.color.theme_film_uninstalled);
+                return 0xFF241826;
             case FILM_SUSPENDED:
-                return ContextCompat.getColor(ctx, R.color.theme_film_suspended);
+                return 0xFF2A1440;
             case FREEZE_LEVEL_1:
-                return ContextCompat.getColor(ctx, R.color.theme_freeze_1);
+                return 0xFFFFFF00;
             case FREEZE_LEVEL_2:
-                return ContextCompat.getColor(ctx, R.color.theme_freeze_2);
+                return 0xFF7FB3FF;
             case FREEZE_LEVEL_3:
-                return ContextCompat.getColor(ctx, R.color.theme_freeze_3);
+                return 0xFFB07DFF;
             case FREEZE_LEVEL_4:
-                return ContextCompat.getColor(ctx, R.color.theme_freeze_4);
+                return 0xFFE45BFF;
             case FILM_LEVEL_2:
-                return ContextCompat.getColor(ctx, R.color.theme_film_freeze_2);
+                return 0xFF122038;
             case FILM_LEVEL_3:
-                return ContextCompat.getColor(ctx, R.color.theme_film_freeze_3);
+                return 0xFF1F1440;
             case FILM_LEVEL_4:
-                return ContextCompat.getColor(ctx, R.color.theme_film_freeze_4);
+                return 0xFF33103A;
             case VERSION_NORMAL:
             case APPTYPE_NORMAL:
             case DATE_NORMAL:
@@ -365,7 +380,7 @@ public final class ColorPrefs {
             case DETAIL_VERSION:
             case OPLOG_ITEM:
             default:
-                return ContextCompat.getColor(ctx, io.github.muntashirakon.ui.R.color.textColorSecondary);
+                return 0xFFBEBEBE;
         }
     }
 }

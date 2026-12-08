@@ -1,0 +1,224 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Independent from the original fork theme and its generated role table. -->
+    <string name="amx_original_skin">Use original customizable skin</string>
+    <string name="amx_original_skin_description">Keep the original dark skin and its stored color customization. The Material skin uses its own light and dark tonal palette.</string>
+    <string name="amx_material_unavailable">The application-wide Material palette requires Android 11 or newer and a working resource loader. Your original skin and individual Material layout options remain available.</string>
+    <string name="amx_original_colors_notice">Original skin colors (applied when the original skin is enabled)</string>
+    <style name="AppTheme.AmxMaterial.Base" parent="AppTheme">
+        <item name="amxDialogLightTheme">@style/ThemeOverlay.AppManager.Dialog.Light</item>
+        <item name="amxDialogDarkTheme">@style/ThemeOverlay.AppManager.Dialog.Dark</item>
+        <item name="viewInflaterClass">com.google.android.material.theme.MaterialComponentsViewInflater</item>
+        <item name="forkBottomSheetBorderDrawable">@null</item>
+        <item name="forkDialogBorderDrawable">@null</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.AppTheme.MaterialAlertDialog.YellowOnBlack</item>
+    </style>
+    <style name="AppTheme.AmxMaterial.Light" parent="AppTheme.AmxMaterial.Base">
+        <item name="materialFullScreenAlertDialogTheme">@style/AppTheme.AmxMaterial.Light</item>
+        <item name="colorPrimary">#005C62</item>
+        <item name="colorSecondary">#005C62</item>
+        <item name="colorTertiary">#005C62</item>
+        <item name="colorPrimaryFixed">#005C62</item>
+        <item name="colorPrimaryFixedDim">#005C62</item>
+        <item name="colorSecondaryFixed">#005C62</item>
+        <item name="colorSecondaryFixedDim">#005C62</item>
+        <item name="colorTertiaryFixed">#005C62</item>
+        <item name="colorTertiaryFixedDim">#005C62</item>
+        <item name="colorAccent">#005C62</item>
+        <item name="colorControlActivated">#005C62</item>
+        <item name="android:colorControlActivated">#005C62</item>
+        <item name="android:textColorLink">#005C62</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+        <item name="colorOnTertiary">#FFFFFF</item>
+        <item name="colorOnPrimaryFixed">#FFFFFF</item>
+        <item name="colorOnPrimaryFixedVariant">#FFFFFF</item>
+        <item name="colorOnSecondaryFixed">#FFFFFF</item>
+        <item name="colorOnSecondaryFixedVariant">#FFFFFF</item>
+        <item name="colorOnTertiaryFixed">#FFFFFF</item>
+        <item name="colorOnTertiaryFixedVariant">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#D6EDEF</item>
+        <item name="colorSecondaryContainer">#D6EDEF</item>
+        <item name="colorTertiaryContainer">#D6EDEF</item>
+        <item name="colorSurfaceVariant">#D6EDEF</item>
+        <item name="android:textColorHighlight">#D6EDEF</item>
+        <item name="colorOnPrimaryContainer">#202428</item>
+        <item name="colorOnSecondaryContainer">#202428</item>
+        <item name="colorOnTertiaryContainer">#202428</item>
+        <item name="colorOnSurface">#202428</item>
+        <item name="colorOnBackground">#202428</item>
+        <item name="android:textColorPrimary">#202428</item>
+        <item name="colorOnSurfaceVariant">#48545C</item>
+        <item name="colorControlNormal">#48545C</item>
+        <item name="android:textColorSecondary">#48545C</item>
+        <item name="android:textColorTertiary">#48545C</item>
+        <item name="android:textColorHint">#48545C</item>
+        <item name="colorSurfaceContainer">#EFF3F6</item>
+        <item name="colorSurfaceContainerLow">#EFF3F6</item>
+        <item name="colorSurfaceContainerHigh">#EFF3F6</item>
+        <item name="colorSurfaceContainerHighest">#EFF3F6</item>
+        <item name="colorSurface">#F8FAFC</item>
+        <item name="colorSurfaceBright">#F8FAFC</item>
+        <item name="colorSurfaceDim">#F8FAFC</item>
+        <item name="colorSurfaceContainerLowest">#F8FAFC</item>
+        <item name="android:colorBackground">#F8FAFC</item>
+        <item name="android:windowBackground">#F8FAFC</item>
+        <item name="elevationOverlayColor">#F8FAFC</item>
+        <item name="colorOutline">#65747D</item>
+        <item name="colorOutlineVariant">#65747D</item>
+        <item name="colorError">#8B4010</item>
+        <item name="colorOnError">#FFFFFF</item>
+        <item name="colorErrorContainer">#FFDCC4</item>
+        <item name="colorOnErrorContainer">#582900</item>
+        <item name="colorSurfaceInverse">#30373C</item>
+        <item name="colorOnSurfaceInverse">#F8FAFC</item>
+        <item name="colorPrimaryInverse">#A1D6DA</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o">true</item>
+    </style>
+    <style name="AppTheme.AmxMaterial.Dark" parent="AppTheme.AmxMaterial.Base">
+        <item name="materialFullScreenAlertDialogTheme">@style/AppTheme.AmxMaterial.Dark</item>
+        <item name="colorPrimary">#A1D6DA</item>
+        <item name="colorSecondary">#A1D6DA</item>
+        <item name="colorTertiary">#A1D6DA</item>
+        <item name="colorPrimaryFixed">#A1D6DA</item>
+        <item name="colorPrimaryFixedDim">#A1D6DA</item>
+        <item name="colorSecondaryFixed">#A1D6DA</item>
+        <item name="colorSecondaryFixedDim">#A1D6DA</item>
+        <item name="colorTertiaryFixed">#A1D6DA</item>
+        <item name="colorTertiaryFixedDim">#A1D6DA</item>
+        <item name="colorAccent">#A1D6DA</item>
+        <item name="colorControlActivated">#A1D6DA</item>
+        <item name="android:colorControlActivated">#A1D6DA</item>
+        <item name="android:textColorLink">#A1D6DA</item>
+        <item name="colorOnPrimary">#00363A</item>
+        <item name="colorOnSecondary">#00363A</item>
+        <item name="colorOnTertiary">#00363A</item>
+        <item name="colorOnPrimaryFixed">#00363A</item>
+        <item name="colorOnPrimaryFixedVariant">#00363A</item>
+        <item name="colorOnSecondaryFixed">#00363A</item>
+        <item name="colorOnSecondaryFixedVariant">#00363A</item>
+        <item name="colorOnTertiaryFixed">#00363A</item>
+        <item name="colorOnTertiaryFixedVariant">#00363A</item>
+        <item name="colorPrimaryContainer">#31454A</item>
+        <item name="colorSecondaryContainer">#31454A</item>
+        <item name="colorTertiaryContainer">#31454A</item>
+        <item name="colorSurfaceVariant">#31454A</item>
+        <item name="android:textColorHighlight">#31454A</item>
+        <item name="colorOnPrimaryContainer">#E8EEF2</item>
+        <item name="colorOnSecondaryContainer">#E8EEF2</item>
+        <item name="colorOnTertiaryContainer">#E8EEF2</item>
+        <item name="colorOnSurface">#E8EEF2</item>
+        <item name="colorOnBackground">#E8EEF2</item>
+        <item name="android:textColorPrimary">#E8EEF2</item>
+        <item name="colorOnSurfaceVariant">#BDC9D0</item>
+        <item name="colorControlNormal">#BDC9D0</item>
+        <item name="android:textColorSecondary">#BDC9D0</item>
+        <item name="android:textColorTertiary">#BDC9D0</item>
+        <item name="android:textColorHint">#BDC9D0</item>
+        <item name="colorSurfaceContainer">#2C3237</item>
+        <item name="colorSurfaceContainerLow">#2C3237</item>
+        <item name="colorSurfaceContainerHigh">#2C3237</item>
+        <item name="colorSurfaceContainerHighest">#2C3237</item>
+        <item name="colorSurface">#202428</item>
+        <item name="colorSurfaceBright">#202428</item>
+        <item name="colorSurfaceDim">#202428</item>
+        <item name="colorSurfaceContainerLowest">#202428</item>
+        <item name="android:colorBackground">#202428</item>
+        <item name="android:windowBackground">#202428</item>
+        <item name="elevationOverlayColor">#202428</item>
+        <item name="colorOutline">#89969E</item>
+        <item name="colorOutlineVariant">#89969E</item>
+        <item name="colorError">#FFC08C</item>
+        <item name="colorOnError">#502500</item>
+        <item name="colorErrorContainer">#633514</item>
+        <item name="colorOnErrorContainer">#FFDCC4</item>
+        <item name="colorSurfaceInverse">#E8EEF2</item>
+        <item name="colorOnSurfaceInverse">#202428</item>
+        <item name="colorPrimaryInverse">#005C62</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
+        <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+        <item name="android:windowLightNavigationBar" tools:targetApi="o">false</item>
+    </style>
+    <style name="AppTheme.AmxMaterial.Black" parent="AppTheme.AmxMaterial.Dark">
+        <item name="materialFullScreenAlertDialogTheme">@style/AppTheme.AmxMaterial.Black</item>
+        <item name="android:colorBackground">#000000</item>
+        <item name="android:windowBackground">#000000</item>
+        <item name="colorSurface">#000000</item>
+        <item name="colorSurfaceBright">#000000</item>
+        <item name="colorSurfaceDim">#000000</item>
+        <item name="colorSurfaceContainerLowest">#000000</item>
+        <item name="elevationOverlayColor">#000000</item>
+    </style>
+    <style name="AppTheme.AmxMaterial.Light.Transparent" parent="AppTheme.AmxMaterial.Light">
+        <item name="android:background">@null</item>
+        <item name="background">@null</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+    <style name="AppTheme.AmxMaterial.Light.Floating" parent="AppTheme.AmxMaterial.Light">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.72</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
+    </style>
+    <style name="AppTheme.AmxSplash.Light" parent="AppTheme.Splash">
+        <item name="windowSplashScreenBackground">#F8FAFC</item>
+        <item name="android:windowBackground">#F8FAFC</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.AmxMaterial.Light</item>
+    </style>
+    <style name="AppTheme.AmxMaterial.Dark.Transparent" parent="AppTheme.AmxMaterial.Dark">
+        <item name="android:background">@null</item>
+        <item name="background">@null</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+    <style name="AppTheme.AmxMaterial.Dark.Floating" parent="AppTheme.AmxMaterial.Dark">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.72</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
+    </style>
+    <style name="AppTheme.AmxSplash.Dark" parent="AppTheme.Splash">
+        <item name="windowSplashScreenBackground">#202428</item>
+        <item name="android:windowBackground">#202428</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.AmxMaterial.Dark</item>
+    </style>
+    <style name="AppTheme.AmxMaterial.Black.Transparent" parent="AppTheme.AmxMaterial.Black">
+        <item name="android:background">@null</item>
+        <item name="background">@null</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:colorBackgroundCacheHint">@null</item>
+        <item name="android:windowContentOverlay">@null</item>
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowAnimationStyle">@null</item>
+        <item name="android:windowNoTitle">true</item>
+    </style>
+    <style name="AppTheme.AmxMaterial.Black.Floating" parent="AppTheme.AmxMaterial.Black">
+        <item name="android:windowIsTranslucent">true</item>
+        <item name="android:windowBackground">@android:color/transparent</item>
+        <item name="android:backgroundDimEnabled">true</item>
+        <item name="android:backgroundDimAmount">0.72</item>
+        <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
+    </style>
+    <style name="AppTheme.AmxSplash.Black" parent="AppTheme.Splash">
+        <item name="windowSplashScreenBackground">#000000</item>
+        <item name="android:windowBackground">#000000</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.AmxMaterial.Black</item>
+    </style>
+</resources>

@@ -4,6 +4,7 @@ package io.github.muntashirakon.AppManager;
 
 import android.annotation.SuppressLint;
 import android.os.Bundle;
+import android.os.Build;
 import android.view.Menu;
 
 import androidx.activity.EdgeToEdge;
@@ -19,6 +20,11 @@ public class PerProcessActivity extends AppCompatActivity {
     @CallSuper
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
+            io.github.muntashirakon.AppManager.utils.appearance.AppearanceUtils.applyActivityAppearance(this,
+                    getTransparentBackground() || this instanceof io.github.muntashirakon.AppManager.apk.installer.PackageInstallerActivity,
+                    this instanceof io.github.muntashirakon.AppManager.scanner.vt.VtReportActivity);
+        }
         EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
     }

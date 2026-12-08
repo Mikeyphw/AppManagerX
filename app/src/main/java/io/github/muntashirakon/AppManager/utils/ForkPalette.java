@@ -23,6 +23,9 @@ import java.util.WeakHashMap;
 
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.fonts.ColorPrefs;
+import io.github.muntashirakon.AppManager.settings.Prefs;
+import io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance;
+import io.github.muntashirakon.AppManager.utils.appearance.MaterialPalette;
 
 /**
  * Fork (白い熊, +123): the theme's colour roles, every one of them settable on the 白い熊 応用管理 UI
@@ -234,15 +237,15 @@ public final class ForkPalette {
             Item item = ITEM_BY_KEY.get(key);
             if (item == null) return null;
             Context context = ContextUtils.getContext();
-            return isRole(item.base) ? get(context, item.base) : ColorPrefs.getColor(context, item.base);
+            return isRole(item.base) ? getOriginal(context, item.base) : ColorPrefs.getStoredColor(context, item.base);
         }
         switch (r.source) {
             case FROM_TEXT:
-                return ForkThemeUtils.getTextColor();
+                return Prefs.Appearance.getThemeTextColor();
             case FROM_GROUND:
-                return ForkThemeUtils.getBackgroundColor();
+                return Prefs.Appearance.getThemeBackgroundColor();
             case BLEND:
-                return ColorUtils.blendARGB(ForkThemeUtils.getBackgroundColor(), ForkThemeUtils.getTextColor(),
+                return ColorUtils.blendARGB(Prefs.Appearance.getThemeBackgroundColor(), Prefs.Appearance.getThemeTextColor(),
                         r.value / 100f);
             default:
                 return r.value;
@@ -256,10 +259,25 @@ public final class ForkPalette {
 
     @ColorInt
     public static int get(@NonNull Context context, @NonNull String key) {
-        if (TEXT.equals(key)) return ForkThemeUtils.getTextColor();
-        if (GROUND.equals(key)) return ForkThemeUtils.getBackgroundColor();
+        MaterialPalette palette = MaterialAppearance.palette(context);
+        return palette == null ? getOriginal(context, key) : materialColor(palette, key);
+    }
+
+    @ColorInt
+    private static int getOriginal(@NonNull Context context, @NonNull String key) {
+        if (TEXT.equals(key)) return Prefs.Appearance.getThemeTextColor();
+        if (GROUND.equals(key)) return Prefs.Appearance.getThemeBackgroundColor();
         Integer def = defaultOf(key);
-        return ColorPrefs.getColor(context, key, def != null ? def : ForkThemeUtils.getTextColor());
+        return ColorPrefs.getStoredColor(context, key, def != null ? def : Prefs.Appearance.getThemeTextColor());
+    }
+
+    /** Follow the generated item graph, retaining semantic theme-attribute pairs. */
+    @ColorInt
+    private static int materialColor(@NonNull MaterialPalette palette, @NonNull String key) {
+        Item item = ITEM_BY_KEY.get(key);
+        if (item == null) return palette.role(key);
+        Integer semantic = palette.attribute(item.attribute);
+        return semantic != null ? semantic : materialColor(palette, item.base);
     }
 
     /** {@code color} at 38 % — a disabled frame or label. */
@@ -270,67 +288,119 @@ public final class ForkPalette {
 
     // ---- laying the roles over the resources ----
 
-    private static volatile int sEpoch = 1;
-    private static int sLoaderEpoch = 0;
-    @Nullable
-    private static Object sLoader;   // a ResourcesLoader; typed Object so the class loads below API 30
+    private static int sEpoch = 1;
+    private static final Map<Integer, Object> sLoaders = new HashMap<>();
     private static final WeakHashMap<Resources, Object> sApplied = new WeakHashMap<>();
-    private static final WeakHashMap<Activity, Integer> sActivityEpoch = new WeakHashMap<>();
+    private static final WeakHashMap<Activity, Long> sActivityEpoch = new WeakHashMap<>();
 
-    /** A role changed: every screen is rebuilt with the new colours when it next comes forward. */
-    public static void invalidate() {
-        sEpoch++;
+    private static int profile(@Nullable MaterialPalette palette) {
+        return palette == null ? 0 : palette == MaterialPalette.LIGHT ? 1
+                : palette == MaterialPalette.BLACK ? 3 : 2;
+    }
+
+    private static long generation(@Nullable MaterialPalette palette) {
+        return ((long) sEpoch << 2) | profile(palette);
+    }
+
+    /** A role changed: every screen is rebuilt with the new colors when it next comes forward. */
+    public static synchronized void invalidate() {
+        ++sEpoch;
+        sLoaders.clear();
         try {
             apply(ContextUtils.getContext());
         } catch (Throwable ignore) {
         }
     }
 
-    /**
-     * Lay the stored colours over the role resources of this context. Call it before anything is
-     * inflated from the context: for an activity that is {@code onActivityPreCreated}.
-     */
+    /** Lay the selected profile over the existing generated resources before inflation. */
     public static synchronized void apply(@NonNull Context context) {
-        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return;
-        try {
-            Api30.apply(context);
-        } catch (Throwable ignore) {
-            // A platform that refuses the loader shows the defaults; code-drawn surfaces still follow.
+        MaterialPalette palette = MaterialAppearance.palette(context);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            try {
+                Api30.apply(context, palette);
+            } catch (RuntimeException | LinkageError failure) {
+                if (palette != null) {
+                    // Fail back to the intact original skin, not a light theme with stale dark ink.
+                    // This is process-local; the user's selection remains available on restart.
+                    MaterialAppearance.markLoaderUnavailable();
+                    palette = null;
+                    try {
+                        Api30.apply(context, null);
+                    } catch (RuntimeException | LinkageError legacyFailure) {
+                        android.util.Log.w("ForkPalette", "Original resource palette unavailable", legacyFailure);
+                    }
+                    android.util.Log.w("ForkPalette", "Material resource palette unavailable; original skin retained", failure);
+                } else {
+                    android.util.Log.w("ForkPalette", "Original resource palette unavailable", failure);
+                }
+            }
         }
-        if (context instanceof Activity) sActivityEpoch.put((Activity) context, sEpoch);
+        if (context instanceof Activity) sActivityEpoch.put((Activity) context, generation(palette));
     }
 
-    /** Whether this activity was built with colours that have changed since. */
     public static synchronized boolean isStale(@NonNull Activity activity) {
-        Integer epoch = sActivityEpoch.get(activity);
-        return epoch != null && epoch != sEpoch;
+        Long epoch = sActivityEpoch.get(activity);
+        return epoch != null && epoch != generation(MaterialAppearance.palette(activity));
     }
 
     @NonNull
     static Map<Integer, Integer> colors(@NonNull Context context) {
+        return colors(context, MaterialAppearance.palette(context));
+    }
+
+    @NonNull
+    private static Map<Integer, Integer> colors(@NonNull Context context, @Nullable MaterialPalette palette) {
         Map<Integer, Integer> map = new HashMap<>();
-        for (Role r : ROLES) map.put(r.colorRes, get(context, r.key));
-        // The dim gold of descriptions and left rules is a role of ColorPrefs' own.
-        map.put(R.color.settings_description, ColorPrefs.getColor(context, ColorPrefs.SETTINGS_DESCRIPTION,
-                0xFFC8C800));
-        for (Item i : ITEMS) map.put(i.colorRes, get(context, i.key));
+        for (Role r : ROLES) map.put(r.colorRes, palette == null ? getOriginal(context, r.key) : materialColor(palette, r.key));
+        map.put(R.color.settings_description, palette == null
+                ? ColorPrefs.getStoredColor(context, ColorPrefs.SETTINGS_DESCRIPTION, 0xFFC8C800) : palette.secondary);
+        for (Item i : ITEMS) map.put(i.colorRes, palette == null ? getOriginal(context, i.key) : materialColor(palette, i.key));
+        if (palette != null) {
+            // Existing screen resources outside the generated role graph also carry semantic colors.
+            map.put(R.color.theme_bright_orange, palette.error);
+            map.put(R.color.theme_muted_yellow, palette.secondary);
+            map.put(R.color.theme_ice_blue, palette.blue);
+            map.put(R.color.theme_label_frozen_user, palette.secondary);
+            map.put(R.color.theme_label_frozen_system, palette.error);
+            map.put(R.color.theme_screen_bg, palette.container);
+            map.put(R.color.theme_film_frozen, palette.frozen);
+            map.put(R.color.theme_film_uninstalled, palette.absent);
+            map.put(R.color.theme_violet, palette.purple);
+            map.put(R.color.theme_film_suspended, palette.suspended);
+            map.put(R.color.theme_freeze_1, palette.primary);
+            map.put(R.color.theme_freeze_2, palette.blue);
+            map.put(R.color.theme_freeze_3, palette.purple);
+            map.put(R.color.theme_freeze_4, palette.rose);
+            map.put(R.color.theme_film_freeze_2, palette.freeze2);
+            map.put(R.color.theme_film_freeze_3, palette.freeze3);
+            map.put(R.color.theme_film_freeze_4, palette.freeze4);
+        }
         return map;
     }
 
     private static final class Api30 {
-        static void apply(@NonNull Context context) {
-            if (sLoader == null || sLoaderEpoch != sEpoch) {
+        static void apply(@NonNull Context context, @Nullable MaterialPalette palette) {
+            int key = profile(palette);
+            Object loader = sLoaders.get(key);
+            if (loader == null) {
                 Context app = context.getApplicationContext() != null ? context.getApplicationContext() : context;
-                sLoader = ForkColorLoader.create(app, colors(app));
-                sLoaderEpoch = sEpoch;
+                loader = ForkColorLoader.create(app, colors(context, palette));
+                if (loader == null) throw new IllegalStateException("Could not create palette resource loader");
+                sLoaders.put(key, loader);
             }
-            if (sLoader == null) return;
             Resources res = context.getResources();
             Object old = sApplied.get(res);
-            if (old == sLoader) return;
+            if (old == loader) return;
+            // A failed addition must not discard the previous valid loader. Do not clear other
+            // libraries' loaders: only this engine's exact previous instance is removed.
             if (old != null) res.removeLoaders((ResourcesLoader) old);
-            res.addLoaders((ResourcesLoader) sLoader);
-            sApplied.put(res, sLoader);
+            try {
+                res.addLoaders((ResourcesLoader) loader);
+            } catch (RuntimeException | LinkageError failure) {
+                if (old != null) res.addLoaders((ResourcesLoader) old);
+                throw failure;
+            }
+            sApplied.put(res, loader);
         }
     }
 }

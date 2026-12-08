@@ -49,6 +49,7 @@ import io.github.muntashirakon.AppManager.self.SelfPermissions;
 import io.github.muntashirakon.AppManager.utils.AppPref;
 import io.github.muntashirakon.AppManager.utils.ArrayUtils;
 import io.github.muntashirakon.AppManager.utils.ContextUtils;
+import io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance;
 import io.github.muntashirakon.AppManager.utils.FileUtils;
 import io.github.muntashirakon.AppManager.utils.FreezeUtils;
 import io.github.muntashirakon.AppManager.utils.TarUtils;
@@ -233,41 +234,31 @@ public final class Prefs {
 
         @StyleRes
         public static int getAppTheme() {
-            switch (AppPref.getInt(AppPref.PrefKey.PREF_APP_THEME_CUSTOM_INT)) {
-                case 1: // Full black theme
-                    return io.github.muntashirakon.ui.R.style.AppTheme_Black;
-                default: // Normal theme
-                    return io.github.muntashirakon.ui.R.style.AppTheme;
-            }
+            return isPureBlackTheme() ? io.github.muntashirakon.ui.R.style.AppTheme_Black
+                    : io.github.muntashirakon.ui.R.style.AppTheme;
         }
 
         @StyleRes
         public static int getTransparentAppTheme() {
-            switch (AppPref.getInt(AppPref.PrefKey.PREF_APP_THEME_CUSTOM_INT)) {
-                case 1: // Full black theme
-                    return io.github.muntashirakon.ui.R.style.AppTheme_TransparentBackground_Black;
-                default: // Normal theme
-                    return io.github.muntashirakon.ui.R.style.AppTheme_TransparentBackground;
-            }
+            return isPureBlackTheme() ? io.github.muntashirakon.ui.R.style.AppTheme_TransparentBackground_Black
+                    : io.github.muntashirakon.ui.R.style.AppTheme_TransparentBackground;
         }
 
         public static boolean isPureBlackTheme() {
-            return AppPref.getInt(AppPref.PrefKey.PREF_APP_THEME_CUSTOM_INT) == 1;
+            return MaterialAppearance.prefersBlack(ContextUtils.getContext());
         }
 
         public static void setPureBlackTheme(boolean enabled) {
-            AppPref.set(AppPref.PrefKey.PREF_APP_THEME_CUSTOM_INT, enabled ? 1 : 0);
+            MaterialAppearance.setBlack(ContextUtils.getContext(), enabled);
         }
 
+        /** Effective mode: original skin remains dark; the Material mode honors the saved choice. */
         public static int getNightMode() {
-            // Fork (白い熊, +124): every screen is black-yellow, so the base is always Material's
-            // dark one. With "light" or "follow system" the attributes the theme does not name
-            // (and libcore's own -night colours) came up as dark ink on our black ground.
-            return androidx.appcompat.app.AppCompatDelegate.MODE_NIGHT_YES;
+            return MaterialAppearance.effectiveNightMode(ContextUtils.getContext());
         }
 
         public static void setNightMode(int nightMode) {
-            AppPref.set(AppPref.PrefKey.PREF_APP_THEME_INT, nightMode);
+            MaterialAppearance.setNightMode(ContextUtils.getContext(), nightMode);
         }
 
         public static boolean useSystemFont() {

@@ -4,6 +4,13 @@
     xmlns:tools="http://schemas.android.com/tools">
 
     <PreferenceCategory app:layout="@layout/m3_preference_category_empty">
+        <SwitchPreferenceCompat
+            app:iconSpaceReserved="false"
+            app:key="amx_original_skin"
+            app:persistent="false"
+            app:title="@string/amx_original_skin"
+            app:summary="@string/amx_original_skin_description" />
+
         <Preference
             app:iconSpaceReserved="false"
             app:key="app_theme"
@@ -13,6 +20,7 @@
         <SwitchPreferenceCompat
             app:iconSpaceReserved="false"
             app:key="app_theme_pure_black"
+            app:persistent="false"
             app:summary="@string/pref_pure_black_theme_msg"
             app:title="@string/pref_pure_black_theme" />
 
@@ -57,6 +65,9 @@
             app:summary="@string/pref_batch_progress_dialog_msg"
             app:title="@string/pref_batch_progress_dialog" />
 
+    </PreferenceCategory>
+
+    <PreferenceCategory app:title="@string/amx_original_colors_notice">
         <Preference
             app:iconSpaceReserved="false"
             app:key="theme_text_color"
