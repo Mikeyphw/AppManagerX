@@ -8,7 +8,9 @@ import androidx.annotation.NonNull;
 
 import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 
@@ -24,6 +26,9 @@ import io.github.muntashirakon.AppManager.utils.DigestUtils;
 
 @RunWith(RobolectricTestRunner.class)
 public class SplitOutputStreamTest {
+    @Rule
+    public final TemporaryFolder workspace = TemporaryFolder.builder().assureDeletion().build();
+
     private SplitOutputStream splitOutputStream;
     private InputStream inputStream;
     private final List<File> junkFiles = new ArrayList<>();
@@ -31,7 +36,7 @@ public class SplitOutputStreamTest {
 
     @Before
     public void setUp() throws Exception {
-        Path tmpPath = Paths.get("/tmp");
+        Path tmpPath = Paths.get(workspace.getRoot());
         splitOutputStream = new SplitOutputStream(tmpPath, "AppManager_v2.5.22.apks", 1024000);
         assert classLoader != null;
         File sampleFile = new File(classLoader.getResource("AppManager_v2.5.22.apks").getFile());
@@ -40,8 +45,15 @@ public class SplitOutputStreamTest {
 
     @After
     public void tearDown() throws Exception {
-        splitOutputStream.close();
-        inputStream.close();
+        try {
+            if (splitOutputStream != null) {
+                splitOutputStream.close();
+            }
+        } finally {
+            if (inputStream != null) {
+                inputStream.close();
+            }
+        }
         for (File file : junkFiles) {
             file.delete();
         }
@@ -78,14 +90,14 @@ public class SplitOutputStreamTest {
     private List<String> getActualHashes() throws FileNotFoundException {
         List<String> actualHashes = new ArrayList<>();
         List<File> fileList = new ArrayList<>();
-        fileList.add(new File("/tmp/AppManager_v2.5.22.apks.0"));
-        fileList.add(new File("/tmp/AppManager_v2.5.22.apks.1"));
-        fileList.add(new File("/tmp/AppManager_v2.5.22.apks.2"));
-        fileList.add(new File("/tmp/AppManager_v2.5.22.apks.3"));
-        fileList.add(new File("/tmp/AppManager_v2.5.22.apks.4"));
-        fileList.add(new File("/tmp/AppManager_v2.5.22.apks.5"));
-        fileList.add(new File("/tmp/AppManager_v2.5.22.apks.6"));
-        fileList.add(new File("/tmp/AppManager_v2.5.22.apks.7"));
+        fileList.add(new File(workspace.getRoot(), "AppManager_v2.5.22.apks.0"));
+        fileList.add(new File(workspace.getRoot(), "AppManager_v2.5.22.apks.1"));
+        fileList.add(new File(workspace.getRoot(), "AppManager_v2.5.22.apks.2"));
+        fileList.add(new File(workspace.getRoot(), "AppManager_v2.5.22.apks.3"));
+        fileList.add(new File(workspace.getRoot(), "AppManager_v2.5.22.apks.4"));
+        fileList.add(new File(workspace.getRoot(), "AppManager_v2.5.22.apks.5"));
+        fileList.add(new File(workspace.getRoot(), "AppManager_v2.5.22.apks.6"));
+        fileList.add(new File(workspace.getRoot(), "AppManager_v2.5.22.apks.7"));
         for (File file : fileList) {
             if (!file.exists()) {
                 throw new FileNotFoundException(file + " does not exist.");

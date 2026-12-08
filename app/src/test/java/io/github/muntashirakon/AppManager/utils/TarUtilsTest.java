@@ -13,15 +13,15 @@ import androidx.annotation.VisibleForTesting;
 import org.apache.commons.compress.archivers.ArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
 import org.apache.commons.compress.compressors.gzip.GzipCompressorInputStream;
-import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 
 import java.io.BufferedInputStream;
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -35,6 +35,9 @@ import io.github.muntashirakon.io.SplitInputStream;
 
 @RunWith(RobolectricTestRunner.class)
 public class TarUtilsTest {
+    @Rule
+    public final TemporaryFolder workspace = TemporaryFolder.builder().assureDeletion().build();
+
     private final ClassLoader classLoader = getClass().getClassLoader();
     private Path testRoot;
     private Path tmpRoot;
@@ -49,7 +52,7 @@ public class TarUtilsTest {
         resFiles.add(Paths.get(classLoader.getResource("raw/include.txt").getFile()));
         resFiles.add(Paths.get(classLoader.getResource("prefixed/prefixed_exclude.txt").getFile()));
         resFiles.add(Paths.get(classLoader.getResource("prefixed/prefixed_include.txt").getFile()));
-        tmpRoot = Paths.get("/tmp");
+        tmpRoot = Paths.get(workspace.getRoot());
         List<Path> tmpFiles = new ArrayList<>();
         testRoot = tmpRoot.findOrCreateDirectory("test");
         testRoot.findOrCreateDirectory("raw");
@@ -65,15 +68,6 @@ public class TarUtilsTest {
         }
         tarGzFilesForExtractTest = TarUtils.create(TarUtils.TAR_GZIP, testRoot, tmpRoot, "am_ex.tar.gz",
                 null, null, null, false).toArray(new Path[0]);
-    }
-
-    @After
-    public void tearDown() throws FileNotFoundException {
-        testRoot.delete();
-        tarGzFilesForExtractTest[0].delete();
-        if (tmpRoot.hasFile("am.tar.gz.0")) {
-            tmpRoot.findFile("am.tar.gz.0").delete();
-        }
     }
 
     @Test

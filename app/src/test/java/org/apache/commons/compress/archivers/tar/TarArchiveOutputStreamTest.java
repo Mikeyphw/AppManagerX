@@ -6,7 +6,9 @@ import static org.junit.Assert.assertEquals;
 
 import org.apache.commons.compress.archivers.ArchiveEntry;
 import org.junit.After;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 
@@ -30,6 +32,9 @@ import io.github.muntashirakon.io.SplitOutputStream;
 
 @RunWith(RobolectricTestRunner.class)
 public class TarArchiveOutputStreamTest {
+    @Rule
+    public final TemporaryFolder workspace = TemporaryFolder.builder().assureDeletion().build();
+
     private final ClassLoader classLoader = getClass().getClassLoader();
     private final List<File> junkFiles = new ArrayList<>();
 
@@ -49,7 +54,7 @@ public class TarArchiveOutputStreamTest {
             fileList.add(Paths.get(classLoader.getResource(fileName).getFile()));
         }
 
-        Path tmpPath = Paths.get("/tmp");
+        Path tmpPath = Paths.get(workspace.getRoot());
         // Always run tests using SplitOutputStream
         try (SplitOutputStream sot = new SplitOutputStream(tmpPath, "AppManager_v2.5.22.apks.tar", 1024 * 1024);
              BufferedOutputStream bot = new BufferedOutputStream(sot);
@@ -89,7 +94,7 @@ public class TarArchiveOutputStreamTest {
 
     @Test
     public void testTar() throws IOException {
-        File base = new File("/tmp/AppManager_v2.5.22.apks.tar");
+        File base = new File(workspace.getRoot(), "AppManager_v2.5.22.apks.tar");
         List<String> fileNames = Arrays.asList("AppManager_v2.5.22.apks.0", "AppManager_v2.5.22.apks.1");
         List<Path> fileList = new ArrayList<>();
         assert classLoader != null;

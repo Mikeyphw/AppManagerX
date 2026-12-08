@@ -9,7 +9,9 @@ import org.apache.commons.compress.archivers.tar.TarArchiveEntry;
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream;
 import org.apache.commons.compress.archivers.tar.TarArchiveOutputStream;
 import org.junit.After;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 
@@ -33,6 +35,9 @@ import io.github.muntashirakon.io.SplitOutputStream;
 
 @RunWith(RobolectricTestRunner.class)
 public class GzipCompressorOutputStreamTest {
+    @Rule
+    public final TemporaryFolder workspace = TemporaryFolder.builder().assureDeletion().build();
+
     private final ClassLoader classLoader = getClass().getClassLoader();
     private final List<File> junkFiles = new ArrayList<>();
 
@@ -45,7 +50,7 @@ public class GzipCompressorOutputStreamTest {
 
     @Test
     public void testTarGzip() throws IOException {
-        File base = new File("/tmp/AppManager_v2.5.22.apks.tar.gz");
+        File base = new File(workspace.getRoot(), "AppManager_v2.5.22.apks.tar.gz");
         List<String> fileNames = Arrays.asList("AppManager_v2.5.22.apks.0", "AppManager_v2.5.22.apks.1");
         List<Path> fileList = new ArrayList<>();
         assert classLoader != null;
@@ -96,7 +101,7 @@ public class GzipCompressorOutputStreamTest {
             fileList.add(Paths.get(classLoader.getResource(fileName).getFile()));
         }
 
-        Path tmpPath = Paths.get("/tmp");
+        Path tmpPath = Paths.get(workspace.getRoot());
         try (SplitOutputStream sos = new SplitOutputStream(tmpPath, "AppManager_v2.5.22.apks.tar.gz", 1041921);
              BufferedOutputStream bos = new BufferedOutputStream(sos);
              GzipCompressorOutputStream gos = new GzipCompressorOutputStream(bos);

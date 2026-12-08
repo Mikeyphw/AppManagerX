@@ -70,28 +70,29 @@ public class AndroidBackupExtractorTest {
             add("Documents/document.txt");
             add("external_data.txt");
         }};
+        Path exports = testDir.createNewDirectory("exports");
         try (AndroidBackupExtractor extractor = new AndroidBackupExtractor(abPath, testDir,
                 "io.github.muntashirakon.androidbackuptestapps.all_data")) {
             // CAT_SRC
             Path[] sourceFiles = extractor.getSourceFiles(".tar.gz", TarUtils.TAR_GZIP);
             assertNotNull(sourceFiles);
             assertEquals(Collections.singletonList("base.apk"), TarUtilsTest.getFileNamesGZip(Arrays.asList(sourceFiles)));
-            sourceFiles[0].copyTo(Paths.get("/tmp"));
+            sourceFiles[0].copyTo(exports);
             // CAT_INT_CE
             Path[] intCeFiles = extractor.getInternalCeDataFiles(0, ".tar.gz", TarUtils.TAR_GZIP);
             assertNotNull(intCeFiles);
             assertEquals(internalFiles, TarUtilsTest.getFileNamesGZip(Arrays.asList(intCeFiles)));
-            intCeFiles[0].copyTo(Paths.get("/tmp"));
+            intCeFiles[0].copyTo(exports);
             // CAT_INT_DE
             Path[] intDeFiles = extractor.getInternalDeDataFiles(1, ".tar.gz", TarUtils.TAR_GZIP);
             assertNotNull(intDeFiles);
             assertEquals(internalFiles, TarUtilsTest.getFileNamesGZip(Arrays.asList(intDeFiles)));
-            intDeFiles[0].copyTo(Paths.get("/tmp"));
+            intDeFiles[0].copyTo(exports);
             // CAT_EXT
             Path[] extFiles = extractor.getExternalDataFiles(2, ".tar.gz", TarUtils.TAR_GZIP);
             assertNotNull(extFiles);
             assertEquals(externalFiles, TarUtilsTest.getFileNamesGZip(Arrays.asList(extFiles)));
-            extFiles[0].copyTo(Paths.get("/tmp"));
+            extFiles[0].copyTo(exports);
             // CAT_OBB
             assertNull(extractor.getObbFiles(3, ".tar.gz", TarUtils.TAR_GZIP));
         }

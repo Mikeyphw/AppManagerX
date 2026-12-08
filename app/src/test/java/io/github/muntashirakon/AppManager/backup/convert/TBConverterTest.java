@@ -5,9 +5,10 @@ package io.github.muntashirakon.AppManager.backup.convert;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
 
-import org.junit.After;
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 
@@ -31,6 +32,9 @@ import io.github.muntashirakon.io.Paths;
 
 @RunWith(RobolectricTestRunner.class)
 public class TBConverterTest {
+    @Rule
+    public final TemporaryFolder workspace = TemporaryFolder.builder().assureDeletion().build();
+
     private static final String PACKAGE_NAME_FULL = "dnsfilter.android";
     private static final String PACKAGE_NAME_APK_INT = "org.billthefarmer.editor";
     private static final String PACKAGE_NAME_INT = "ca.cmetcalfe.locationshare";
@@ -41,15 +45,9 @@ public class TBConverterTest {
 
     @Before
     public void setUp() {
-        Prefs.Storage.setVolumePath("file:///tmp");
-        Paths.get("/tmp/AppManager").delete();
+        Prefs.Storage.setVolumePath(Paths.get(workspace.getRoot()).getUri().toString());
         assert classLoader != null;
         backupLocation = new File(classLoader.getResource(TBConverter.PATH_SUFFIX).getFile());
-    }
-
-    @After
-    public void tearDown() {
-        Paths.get("/tmp/AppManager").delete();
     }
 
     @Test

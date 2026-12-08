@@ -5,7 +5,9 @@ package androidx.documentfile.provider;
 import android.net.Uri;
 
 import org.junit.Before;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 import org.junit.runner.RunWith;
 import org.robolectric.RobolectricTestRunner;
 
@@ -30,6 +32,9 @@ import static org.junit.Assert.assertTrue;
 
 @RunWith(RobolectricTestRunner.class)
 public class DexDocumentFileTest {
+    @Rule
+    public final TemporaryFolder workspace = TemporaryFolder.builder().assureDeletion().build();
+
     private final ClassLoader classLoader = getClass().getClassLoader();
     private File dexFile;
 
@@ -42,7 +47,7 @@ public class DexDocumentFileTest {
     @Test
     public void testDexFile() throws Throwable {
         List<String> level1 = Arrays.asList("a", "ademar");
-        int fsId = VirtualFileSystem.mount(Uri.fromFile(new File("/tmp/dex1")), Paths.get(dexFile), ContentType2.DEX.getMimeType());
+        int fsId = VirtualFileSystem.mount(Uri.fromFile(new File(workspace.getRoot(), "dex1")), Paths.get(dexFile), ContentType2.DEX.getMimeType());
         VirtualDocumentFile doc = new VirtualDocumentFile(null, Objects.requireNonNull(VirtualFileSystem.getFileSystem(fsId)));
         assertTrue(doc.isDirectory());
         assertFalse(doc.isFile());

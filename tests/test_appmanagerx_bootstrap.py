@@ -518,6 +518,32 @@ class BootstrapTests(unittest.TestCase):
         if ci.git(ROOT, 'ls-files', '--', test_path) or os.environ.get('GITHUB_ACTIONS') == 'true':
             self.assertIn(('app', 'io.github.muntashirakon.AppManager.main.ExpandedAppPaneTest'), ci.roster(ROOT))
 
+    def test_temporary_fixtures_have_no_shared_absolute_output_paths(self):
+        root = ROOT / 'app/src/test/java'
+        forbidden = re.compile(r'"(?:file://)?/tmp(?:/|")|"/private/tmp(?:/|")')
+        for path in sorted(root.rglob('*.java')):
+            with self.subTest(path=path.relative_to(ROOT)):
+                self.assertIsNone(forbidden.search(path.read_text()),
+                                  'Mutable fixture paths must use a per-test workspace')
+        for name in ('TarUtilsTest', 'TBConverterTest', 'PathTest', 'SplitInputStreamTest',
+                     'SplitOutputStreamTest', 'TarArchiveInputStreamTest', 'TarArchiveOutputStreamTest',
+                     'BZip2CompressorInputStreamTest', 'BZip2CompressorOutputStreamTest',
+                     'GzipCompressorInputStreamTest', 'GzipCompressorOutputStreamTest',
+                     'ZipFileSystemTest', 'ZipDocumentFileTest', 'DexDocumentFileTest', 'SsaidSettingsTest'):
+            files = list(root.rglob(name + '.java'))
+            self.assertEqual(len(files), 1, name)
+            source = files[0].read_text()
+            self.assertIn('@Rule', source, name)
+            self.assertIn('TemporaryFolder.builder().assureDeletion().build()', source, name)
+            if name == 'PathTest':
+                self.assertIn('workspace.newFolder("tmp")', source)
+            else:
+                self.assertIn('workspace.getRoot()', source, name)
+        witness = root / 'io/github/muntashirakon/AppManager/utils/TemporaryFixtureIsolationTest.java'
+        self.assertIn('cleanupRunsAfterFixtureSetupFailure', witness.read_text())
+        if ci.git(ROOT, 'ls-files', '--', str(witness.relative_to(ROOT))) or os.environ.get('GITHUB_ACTIONS') == 'true':
+            self.assertIn(('app', 'io.github.muntashirakon.AppManager.utils.TemporaryFixtureIsolationTest'), ci.roster(ROOT))
+
     def test_role_generator_runs_on_source_without_mutating_it(self):
         src = ROOT/'app/src/main/res'
         def files_hash(root):

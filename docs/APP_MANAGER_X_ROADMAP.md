@@ -163,3 +163,19 @@ all matching package rows and reapply the existing with-notes filter.
 Hosted Android compilation, five new Robolectric tests, Lint, manual CI24 and
 physical-device narrow/wide/RTL, drag, selection and privileged-operation
 acceptance remain independent.
+
+## M03-HF01 — isolated JVM test fixtures
+
+PR #5 Tests run 47904257812 passed source validation and Android compilation,
+but the debug and release unit-test tasks overlapped and failed 11 and 9 tests
+respectively. The exact JUnit artifact records missing or truncated files in
+shared `/tmp/test`, `/tmp/AppManager` and fixed archive fragment paths. Lint
+passed. Move all mutable fixed temporary output paths in the app's JVM tests
+into per-test JUnit 4.13.2 `TemporaryFolder` rules with assured deletion, remove
+unused XML parser scratch directories, and keep ADB extractor copies within its
+existing isolated test directory. Preserve every existing test and all content,
+hash, metadata and layout assertions; only path expectations follow the new
+root. Guard partially initialized fixtures and stream cleanup. Add independent
+workspace and failure-cleanup tests and a source regression for fixed global
+paths. No production code, test task, roster, assertion threshold, CI24 or
+required CI policy changes. Hosted JVM execution remains required.
