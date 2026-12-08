@@ -886,7 +886,7 @@ public class AppDetailsSnoopingFragment extends AppDetailsFragment {
         if (BuildConfig.APPLICATION_ID.equals(packageName)) {
             // Freezing ourselves is refused outright by FreezeUtils, but the
             // confirmation is what App info asks, so ask it here too.
-            ForkDialog.present(ForkDialog.builder(activity)
+            ForkDialog.present(ForkDialog.standardBuilder(activity)
                     .setMessage(R.string.are_you_sure)
                     .setPositiveButton(R.string.yes, (d, w) -> applyTotalFreeze(packageName, userId))
                     .setNegativeButton(R.string.no, null));
@@ -981,7 +981,7 @@ public class AppDetailsSnoopingFragment extends AppDetailsFragment {
      */
     private void showActionInfo(@StringRes int titleRes, @StringRes int noteRes,
                                 @StringRes int summaryRes) {
-        ForkDialog.present(ForkDialog.builder(activity)
+        ForkDialog.present(ForkDialog.standardBuilder(activity)
                 .setTitle(titleRes)
                 .setMessage(getString(noteRes) + "\n\n" + getString(summaryRes))
                 .setPositiveButton(R.string.ok, null));

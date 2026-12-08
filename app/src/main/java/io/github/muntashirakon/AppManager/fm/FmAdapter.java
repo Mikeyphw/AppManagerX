@@ -21,7 +21,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.imageview.ShapeableImageView;
 
 import java.lang.ref.WeakReference;
@@ -251,7 +250,7 @@ class FmAdapter extends MultiSelectionView.Adapter<FmItem, FmAdapter.ViewHolder>
     }
 
     private PopupMenu getPopupMenu(@NonNull View anchor, @NonNull FmItem item, @NonNull ViewHolder holder) {
-        PopupMenu popupMenu = new PopupMenu(anchor.getContext(), anchor);
+        PopupMenu popupMenu = io.github.muntashirakon.AppManager.utils.MenuPills.popup(anchor.getContext(), anchor);
         popupMenu.setForceShowIcon(true);
         popupMenu.inflate(R.menu.fragment_fm_item_actions);
         Menu menu = popupMenu.getMenu();
@@ -308,7 +307,7 @@ class FmAdapter extends MultiSelectionView.Adapter<FmItem, FmAdapter.ViewHolder>
             return false;
         });
         deleteAction.setOnMenuItemClickListener(menuItem -> {
-            new MaterialAlertDialogBuilder(mFmActivity)
+            io.github.muntashirakon.dialog.DialogAppearance.builder(mFmActivity)
                     .setTitle(mFmActivity.getString(R.string.delete_filename, item.path.getName()))
                     .setMessage(R.string.are_you_sure)
                     .setNegativeButton(R.string.cancel, null)

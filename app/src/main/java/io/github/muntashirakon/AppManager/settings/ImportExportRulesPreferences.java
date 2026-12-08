@@ -121,7 +121,7 @@ public class ImportExportRulesPreferences extends PreferenceFragment {
                 });
         ((Preference) Objects.requireNonNull(findPreference("import_existing")))
                 .setOnPreferenceClickListener(preference -> {
-                    ForkDialog.present(ForkDialog.builder(requireActivity())
+                    ForkDialog.present(ForkDialog.standardBuilder(requireActivity())
                             .setTitle(R.string.pref_import_existing)
                             .setMessage(R.string.apply_to_system_apps_question)
                             .setPositiveButton(R.string.no, (dialog, which) -> importExistingRules(false))

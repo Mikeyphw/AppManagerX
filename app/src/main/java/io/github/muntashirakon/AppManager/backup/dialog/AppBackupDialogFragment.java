@@ -310,7 +310,7 @@ public class AppBackupDialogFragment extends DialogFragment {
                 getString(R.string.install_source_appgallery),
                 getString(R.string.install_source_custom),
         };
-        ForkDialog.present(ForkDialog.builder(requireActivity())
+        ForkDialog.present(ForkDialog.standardBuilder(requireActivity())
                 .setTitle(R.string.install_source_label)
                 .setItems(items, (dialog, which) -> {
                     switch (which) {
@@ -904,7 +904,7 @@ public class AppBackupDialogFragment extends DialogFragment {
             // "Backup already exists. Are you sure?" answered neither question — it did not say
             // that the old backup is deleted, and it did not say that "Back up multiple" is the
             // switch that would have kept both.
-            ForkDialog.present(ForkDialog.builder(mDialogContext)
+            ForkDialog.present(ForkDialog.standardBuilder(mDialogContext)
                     .setTitle(R.string.backup)
                     .setMessage(getString(R.string.backup_replace_warning,
                             getString(R.string.backup_multiple), getString(R.string.backup_options)))
@@ -944,7 +944,7 @@ public class AppBackupDialogFragment extends DialogFragment {
     }
 
     private void handleDelete(@NonNull List<BackupMetadataV5> selectedBackups) {
-        ForkDialog.present(ForkDialog.builder(mDialogContext)
+        ForkDialog.present(ForkDialog.standardBuilder(mDialogContext)
                 .setTitle(R.string.delete_backup)
                 .setMessage(R.string.are_you_sure)
                 .setNegativeButton(R.string.no, null)

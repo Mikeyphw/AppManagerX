@@ -420,6 +420,10 @@ public final class MenuPills {
      * than there is below is shown shifted up by what is missing.
      */
     public static void show(@NonNull PopupMenu popup, @NonNull View anchor) {
+        if (io.github.muntashirakon.dialog.DialogAppearance.isEnabled(anchor.getContext())) {
+            popup.show();
+            return;
+        }
         try {
             Menu menu = popup.getMenu();
             Integer offset = verticalOffset(anchor, menu);
@@ -432,6 +436,20 @@ public final class MenuPills {
         } catch (Throwable ignore) {
         }
         popup.show();
+    }
+
+    /** Appearance only: the caller still owns all menu contents, listeners and dismissal. */
+    @NonNull
+    public static PopupMenu popup(@NonNull Context context, @NonNull View anchor) {
+        int theme = popupTheme(context, 0);
+        return new PopupMenu(theme == 0 ? context
+                : new androidx.appcompat.view.ContextThemeWrapper(context, theme), anchor);
+    }
+
+    public static int popupTheme(@NonNull Context context, int original) {
+        if (!io.github.muntashirakon.dialog.DialogAppearance.isEnabled(context)) return original;
+        return io.github.muntashirakon.dialog.DialogAppearance.isLight(context)
+                ? R.style.ThemeOverlay_AppManager_Menu_Light : R.style.ThemeOverlay_AppManager_Menu_Dark;
     }
 
     /** The vertical offset that gives the menu its full height, or null when it fits below its anchor. */

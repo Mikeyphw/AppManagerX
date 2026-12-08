@@ -49,6 +49,7 @@ import io.github.muntashirakon.AppManager.R;
 @SuppressLint("RestrictedApi")
 public class PillMenuItemView extends ListMenuItemView {
     private boolean mReady;
+    private boolean mMaterial;
     private LinearLayout mContent;
     private TextView mTitle;
     private ImageView mArrow;
@@ -74,6 +75,7 @@ public class PillMenuItemView extends ListMenuItemView {
             mArrow = findViewById(androidx.appcompat.R.id.submenuarrow);
             mDivider = findViewById(androidx.appcompat.R.id.group_divider);
             mReady = mContent != null && mTitle != null;
+            mMaterial = io.github.muntashirakon.dialog.DialogAppearance.isMaterialSurface(getContext());
             if (mReady) {
                 mTitleColors = mTitle.getTextColors();
                 mPadStart = mContent.getPaddingStart();
@@ -81,6 +83,13 @@ public class PillMenuItemView extends ListMenuItemView {
                 mPadEnd = mContent.getPaddingEnd();
                 mPadBottom = mContent.getPaddingBottom();
                 mContentHeight = mContent.getLayoutParams().height;
+                if (mMaterial) {
+                    mContent.setMinimumHeight(dp(48));
+                    if (mContentHeight >= 0 && mContentHeight < dp(48)) {
+                        mContent.getLayoutParams().height = dp(48);
+                    }
+                    return;
+                }
                 if (mDivider != null) {
                     // The stock divider is all but invisible on black: a clear line, as wide as the pills.
                     mDivider.setBackgroundColor(MenuPills.divider(getContext(), accent()));
@@ -118,7 +127,15 @@ public class PillMenuItemView extends ListMenuItemView {
                 int res = MenuPills.iconFor(getContext(), itemData);
                 if (res != 0) setIcon(AppCompatResources.getDrawable(getContext(), res));
             }
-            style(itemData);
+            if (mMaterial) {
+                // Preserve the real ListMenuItemView check/radio, submenu arrow and selector.
+                mTitle.setTextColor(itemData.isEnabled() && MenuPills.isDestructive(getContext(), itemData)
+                        ? ColorStateList.valueOf(com.google.android.material.color.MaterialColors.getColor(
+                                getContext(), com.google.android.material.R.attr.colorError, mTitleColors.getDefaultColor()))
+                        : mTitleColors);
+            } else {
+                style(itemData);
+            }
         } catch (Throwable ignore) {
         }
     }
@@ -128,7 +145,7 @@ public class PillMenuItemView extends ListMenuItemView {
         super.onAttachedToWindow();
         // The pill carries the ripple; the list's rectangular press highlight would paint over its round ends.
         ViewParent parent = getParent();
-        if (mReady && parent instanceof AbsListView) {
+        if (mReady && !mMaterial && parent instanceof AbsListView) {
             AbsListView list = (AbsListView) parent;
             if (!(list.getSelector() instanceof ColorDrawable)) {
                 list.setSelector(new ColorDrawable(Color.TRANSPARENT));

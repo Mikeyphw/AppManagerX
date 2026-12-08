@@ -368,7 +368,7 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
         mAppInfoModel.getTagCloud().observe(getViewLifecycleOwner(), this::setupTagCloud);
         mAppInfoModel.getAppInfo().observe(getViewLifecycleOwner(), this::setupVerticalView);
         mAppInfoModel.getInstallExistingResult().observe(getViewLifecycleOwner(), statusMessagePair ->
-                ForkDialog.present(ForkDialog.builder(requireActivity())
+                ForkDialog.present(ForkDialog.standardBuilder(requireActivity())
                         .setTitle(mAppLabel)
                         .setIcon(mApplicationInfo.loadIcon(mPackageManager))
                         .setMessage(statusMessagePair.second)
@@ -563,7 +563,7 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
             displayMagiskDenyListDialog();
         } else if (itemId == R.id.action_battery_opt) {
             if (SelfPermissions.checkSelfOrRemotePermission(ManifestCompat.permission.DEVICE_POWER)) {
-                ForkDialog.present(ForkDialog.builder(requireContext())
+                ForkDialog.present(ForkDialog.standardBuilder(requireContext())
                         .setTitle(R.string.battery_optimization)
                         .setMessage(R.string.choose_what_to_do)
                         .setPositiveButton(R.string.enable, (dialog, which) -> {
@@ -591,7 +591,7 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
             }
         } else if (itemId == R.id.action_sensor) {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P && SelfPermissions.checkSelfOrRemotePermission(ManifestCompat.permission.MANAGE_SENSORS)) {
-                ForkDialog.present(ForkDialog.builder(requireContext())
+                ForkDialog.present(ForkDialog.standardBuilder(requireContext())
                         .setTitle(R.string.sensors)
                         .setMessage(R.string.choose_what_to_do)
                         .setPositiveButton(R.string.enable, (dialog, which) -> ThreadUtils.postOnBackgroundThread(() -> {
@@ -973,7 +973,7 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
                             spannable.append("\n")
                                     .append(getSmallerText(getStyledKeyValue(ctx, R.string.priority, String.valueOf(priority))));
                         } // else static overlays have the highest priority
-                        ForkDialog.present(ForkDialog.builder(ctx)
+                        ForkDialog.present(ForkDialog.standardBuilder(ctx)
                                 .setTitle(R.string.title_overlay)
                                 .setMessage(spannable)
                                 .setNeutralButton(R.string.app_info, (dialog, which) -> {
@@ -1341,7 +1341,7 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
                         ? getString(R.string.install_source_current, current)
                         : getString(R.string.install_source_custom),
         };
-        ForkDialog.present(ForkDialog.builder(mActivity)
+        ForkDialog.present(ForkDialog.standardBuilder(mActivity)
                 .setTitle(R.string.install_source_label)
                 .setSingleChoiceItems(items, checked, (dialog, which) -> {
                     if (which == 3) {
@@ -1497,7 +1497,7 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
                 actionItems.add(freezeAction);
                 freezeAction.setOnClickListener(v -> {
                             if (BuildConfig.APPLICATION_ID.equals(mPackageName)) {
-                                ForkDialog.present(ForkDialog.builder(mActivity)
+                                ForkDialog.present(ForkDialog.standardBuilder(mActivity)
                                         .setMessage(R.string.are_you_sure)
                                         .setPositiveButton(R.string.yes, (d, w) -> freeze(true))
                                         .setNegativeButton(R.string.no, null));
@@ -1616,7 +1616,7 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
                 // Clear data
                 ActionItem clearDataAction = new ActionItem(R.string.clear_data, R.drawable.ic_clear_data);
                 actionItems.add(clearDataAction);
-                clearDataAction.setOnClickListener(v -> ForkDialog.present(ForkDialog.builder(mActivity)
+                clearDataAction.setOnClickListener(v -> ForkDialog.present(ForkDialog.standardBuilder(mActivity)
                         .setTitle(mAppLabel)
                         .setMessage(R.string.clear_data_message)
                         .setPositiveButton(R.string.clear, (dialog, which) -> {
@@ -2148,7 +2148,7 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
             }
         }
         if (!SelfPermissions.checkUsageStatsPermission()) {
-            ThreadUtils.postOnMainThread(() -> ForkDialog.present(ForkDialog.builder(mActivity)
+            ThreadUtils.postOnMainThread(() -> ForkDialog.present(ForkDialog.standardBuilder(mActivity)
                     .setTitle(R.string.grant_usage_access)
                     .setMessage(R.string.grant_usage_acess_message)
                     .setPositiveButton(R.string.go, (dialog, which) -> {

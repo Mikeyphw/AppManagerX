@@ -29,7 +29,6 @@ import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
 
 import com.google.android.material.card.MaterialCardView;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.io.File;
 import java.security.cert.CertificateEncodingException;
@@ -190,7 +189,7 @@ public class ScannerFragment extends Fragment {
                 // Uploading
                 mVtTitleView.setText(R.string.vt_uploading);
                 if (Prefs.VirusTotal.promptBeforeUpload()) {
-                    new MaterialAlertDialogBuilder(mActivity)
+                    io.github.muntashirakon.dialog.DialogAppearance.builder(mActivity)
                             .setTitle(R.string.scan_in_vt)
                             .setMessage(R.string.vt_confirm_uploading_file)
                             .setCancelable(false)

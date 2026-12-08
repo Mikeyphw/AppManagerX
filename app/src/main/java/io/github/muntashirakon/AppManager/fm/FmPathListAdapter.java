@@ -150,7 +150,7 @@ class FmPathListAdapter extends ListAdapter<FmPathListAdapter.PathPartItem, FmPa
         });
         holder.itemView.setOnLongClickListener(v -> {
             Context context = v.getContext();
-            PopupMenu popupMenu = new PopupMenu(context, v);
+            PopupMenu popupMenu = io.github.muntashirakon.AppManager.utils.MenuPills.popup(context, v);
             Menu menu = popupMenu.getMenu();
             // Copy path
             menu.add(R.string.copy_this_path)

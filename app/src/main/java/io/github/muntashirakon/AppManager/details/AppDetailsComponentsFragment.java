@@ -212,7 +212,7 @@ public class AppDetailsComponentsFragment extends AppDetailsFragment {
                 viewModel.applyRules();
             }
         } else if (id == R.id.action_block_unblock_trackers) {  // Components
-            ForkDialog.present(ForkDialog.builder(activity)
+            ForkDialog.present(ForkDialog.standardBuilder(activity)
                     .setTitle(R.string.block_unblock_trackers)
                     .setMessage(R.string.choose_what_to_do)
                     .setPositiveButton(R.string.block, (dialog, which) -> blockUnblockTrackers(true))
@@ -546,7 +546,7 @@ public class AppDetailsComponentsFragment extends AppDetailsFragment {
                 applyRules(item, ruleType, componentStatus);
             });
             holder.toggleSwitch.setOnLongClickListener(v -> {
-                PopupMenu popupMenu = new PopupMenu(activity, holder.toggleSwitch);
+                PopupMenu popupMenu = io.github.muntashirakon.AppManager.utils.MenuPills.popup(activity, holder.toggleSwitch);
                 Menu menu = popupMenu.getMenu();
                 boolean canBlockByIfw = !(item.item instanceof ProviderInfo) && SelfPermissions.canBlockByIFW();
                 popupMenu.inflate(R.menu.fragment_app_details_components_selection_actions);

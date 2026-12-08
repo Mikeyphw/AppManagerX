@@ -128,6 +128,12 @@ public class AlertDialogBuilder extends AlertDialog.Builder {
 
     @SuppressLint("RestrictedApi")
     public AlertDialogBuilder(@NonNull Context context, @StyleRes int overrideThemeResId, boolean fullScreenMode) {
+        this(overrideThemeResId, fullScreenMode, overrideThemeResId == 0 && !fullScreenMode
+                ? DialogAppearance.dialogContext(context) : context);
+    }
+
+    @SuppressLint("RestrictedApi")
+    private AlertDialogBuilder(@StyleRes int overrideThemeResId, boolean fullScreenMode, @NonNull Context context) {
         // Only pass in 0 for overrideThemeResId if both overrideThemeResId and
         // MATERIAL_ALERT_DIALOG_THEME_OVERLAY are 0 otherwise alertDialogTheme will override both.
         super(createMaterialAlertDialogThemedContext(context),

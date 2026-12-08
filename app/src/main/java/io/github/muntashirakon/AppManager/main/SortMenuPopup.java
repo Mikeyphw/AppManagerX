@@ -92,6 +92,12 @@ public final class SortMenuPopup {
                             boolean reverse,
                             @NonNull Listener listener) {
         Context context = activity;
+        if (io.github.muntashirakon.dialog.DialogAppearance.isEnabled(context)) {
+            androidx.appcompat.widget.PopupMenu menu = io.github.muntashirakon.AppManager.utils.MenuPills.popup(context, anchor);
+            populateMaterialMenu(menu.getMenu(), listSorts, currentSort, reverse, listener);
+            menu.show();
+            return;
+        }
         int ink = ForkThemeUtils.getTextColor();
         int widthPx = Math.round(dp(context, PANEL_WIDTH_DP));
         int maxWidth = activity.getResources().getDisplayMetrics().widthPixels
@@ -166,6 +172,28 @@ public final class SortMenuPopup {
         popup.setOutsideTouchable(true);
         popup.setElevation(dp(context, 12f));
         popup.showAsDropDown(anchor, 0, 0, Gravity.END);
+    }
+
+    static void populateMaterialMenu(@NonNull android.view.Menu menu,
+                                     @NonNull LinkedHashMap<Integer, Integer> listSorts,
+                                     int currentSort, boolean reverse, @NonNull Listener listener) {
+        int position = 0;
+        for (Map.Entry<Integer, Integer> entry : listSorts.entrySet()) {
+            final int sortId = entry.getKey();
+            menu.add(1, ++position, position, entry.getValue())
+                    .setCheckable(true).setChecked(sortId == currentSort)
+                    .setOnMenuItemClickListener(item -> {
+                        listener.onListSort(sortId);
+                        return true;
+                    });
+        }
+        menu.setGroupCheckable(1, true, true);
+        // A separate group: reverse never replaces the current sort choice.
+        menu.add(2, ++position, position, io.github.muntashirakon.AppManager.R.string.reverse)
+                .setCheckable(true).setChecked(reverse).setOnMenuItemClickListener(item -> {
+                    listener.onReverseToggled(!reverse);
+                    return true;
+                });
     }
 
     /** One tappable order. */

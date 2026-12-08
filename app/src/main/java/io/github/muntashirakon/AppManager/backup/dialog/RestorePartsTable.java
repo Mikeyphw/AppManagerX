@@ -349,7 +349,7 @@ public class RestorePartsTable {
         for (int i = 0; i < all.size(); ++i) {
             labels[i] = describe(all.get(i));
         }
-        ForkDialog.present(ForkDialog.builder(mContext)
+        ForkDialog.present(ForkDialog.standardBuilder(mContext)
                 .setTitle(R.string.restore_pick_backup)
                 .setItems(labels, (dialog, which) -> {
                     BackupMetadataV5 picked = all.get(which);

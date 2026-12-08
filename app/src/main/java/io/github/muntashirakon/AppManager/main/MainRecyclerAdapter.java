@@ -1895,7 +1895,7 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
                 return;
             }
             // Fork: yellow-on-black + bordered like every other fork dialog.
-            ForkDialog.present(ForkDialog.builder(mActivity)
+            ForkDialog.present(ForkDialog.standardBuilder(mActivity)
                     .setTitle(mActivity.getString(R.string.uninstall_app, item.label))
                     .setMessage(R.string.uninstall_app_again_message)
                     .setNegativeButton(R.string.no, null)
@@ -2028,7 +2028,7 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
                     action.run();
                     return;
                 }
-                ForkDialog.present(ForkDialog.builder(mActivity)
+                ForkDialog.present(ForkDialog.standardBuilder(mActivity)
                         .setTitle(R.string.state_guard_warn_title)
                         .setMessage(mActivity.getString(known ? R.string.state_guard_warn_known
                                 : R.string.state_guard_warn_system, item.label))
@@ -2168,7 +2168,7 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
             mActivity.runSingleAppOp(op, item.packageName, userId);
             return;
         }
-        ForkDialog.present(ForkDialog.builder(mActivity)
+        ForkDialog.present(ForkDialog.standardBuilder(mActivity)
                 .setTitle(R.string.clear_data)
                 .setMessage(mActivity.getString(R.string.clear_data_confirm,
                         item.label != null ? item.label : item.packageName))

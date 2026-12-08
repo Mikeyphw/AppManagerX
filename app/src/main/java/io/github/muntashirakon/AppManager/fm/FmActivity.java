@@ -48,7 +48,6 @@ import androidx.recyclerview.widget.ListAdapter;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -483,7 +482,7 @@ public class FmActivity extends BaseActivity {
             });
             holder.itemView.setOnLongClickListener(v -> {
                 Context context = v.getContext();
-                PopupMenu popupMenu = new PopupMenu(context, v);
+                PopupMenu popupMenu = io.github.muntashirakon.AppManager.utils.MenuPills.popup(context, v);
                 Menu menu = popupMenu.getMenu();
                 // Copy path
                 menu.add(R.string.copy_this_path).setOnMenuItemClickListener(menuItem -> {
@@ -499,7 +498,7 @@ public class FmActivity extends BaseActivity {
                         || ContentResolver.SCHEME_CONTENT.equals(uri.getScheme());
                 if (removable) {
                     menu.add(R.string.item_remove).setOnMenuItemClickListener(menuItem -> {
-                        new MaterialAlertDialogBuilder(mFmActivity)
+                        io.github.muntashirakon.dialog.DialogAppearance.builder(mFmActivity)
                                 .setTitle(context.getString(R.string.remove_filename, item.name))
                                 .setMessage(R.string.are_you_sure)
                                 .setNegativeButton(R.string.no, null)

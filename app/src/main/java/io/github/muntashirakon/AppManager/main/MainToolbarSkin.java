@@ -132,6 +132,7 @@ final class MainToolbarSkin {
         }
         int theme = compact ? (light ? R.style.ThemeOverlay_AppManager_CompactToolbar_Light
                 : R.style.ThemeOverlay_AppManager_CompactToolbar_Dark) : R.style.ThemeOverlay_AppManager_PopupMenu;
+        theme = io.github.muntashirakon.AppManager.utils.MenuPills.popupTheme(context, theme);
         toolbar.setPopupTheme(theme);
         for (int i = 0; i < toolbar.getChildCount(); ++i) {
             if (toolbar.getChildAt(i) instanceof ActionMenuView) {

@@ -149,7 +149,7 @@ public class BackupFragment extends Fragment {
                 // One or more app has backups, warn users
                 // Fork: yellow-on-black + bordered like every other fork dialog.
                 // Fork (白い熊, +137): see the same warning in AppBackupDialogFragment.
-                ForkDialog.present(ForkDialog.builder(mContext)
+                ForkDialog.present(ForkDialog.standardBuilder(mContext)
                         .setTitle(R.string.backup)
                         .setMessage(getResources().getQuantityString(
                                 R.plurals.backup_replace_warning_multiple, baseBackupCount,

@@ -72,7 +72,7 @@ public class RemoveFromProfileDialogFragment extends DialogFragment {
             }
         }
         if (profiles.isEmpty()) {
-            return ForkDialog.bordered(ForkDialog.builder(requireContext())
+            return ForkDialog.bordered(ForkDialog.standardBuilder(requireContext())
                     .setTitle(R.string.remove_from_profile)
                     .setMessage(R.string.no_profile_contains_selection)
                     .setNegativeButton(R.string.close, null)

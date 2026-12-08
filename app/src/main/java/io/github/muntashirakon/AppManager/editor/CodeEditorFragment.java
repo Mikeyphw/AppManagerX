@@ -40,7 +40,6 @@ import androidx.transition.TransitionManager;
 
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.color.MaterialColors;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.elevation.SurfaceColors;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 import com.google.android.material.textfield.TextInputEditText;
@@ -254,7 +253,7 @@ public class CodeEditorFragment extends AndroidFragment implements MenuProvider 
         @Override
         public void handleOnBackPressed() {
             if (mTextModified) {
-                new MaterialAlertDialogBuilder(requireContext())
+                io.github.muntashirakon.dialog.DialogAppearance.builder(requireContext())
                         .setTitle(R.string.exit_confirmation)
                         .setMessage(R.string.file_modified_are_you_sure)
                         .setPositiveButton(R.string.no, null)
@@ -349,7 +348,7 @@ public class CodeEditorFragment extends AndroidFragment implements MenuProvider 
         });
         TextInputLayout searchViewContainer = view.findViewById(R.id.search_bar_container);
         searchViewContainer.setEndIconOnClickListener(v -> {
-            PopupMenu popupMenu = new PopupMenu(v.getContext(), v);
+            PopupMenu popupMenu = io.github.muntashirakon.AppManager.utils.MenuPills.popup(v.getContext(), v);
             Menu menu = popupMenu.getMenu();
             menu.add(R.string.search_option_match_case)
                     .setCheckable(true)
@@ -438,7 +437,7 @@ public class CodeEditorFragment extends AndroidFragment implements MenuProvider 
         TextView indentSizeButton = view.findViewById(R.id.tab_size);
         TextView lineSeparatorButton = view.findViewById(R.id.line_separator);
         lineSeparatorButton.setOnClickListener(v -> {
-            PopupMenu popupMenu = new PopupMenu(requireContext(), v);
+            PopupMenu popupMenu = io.github.muntashirakon.AppManager.utils.MenuPills.popup(requireContext(), v);
             Menu menu = popupMenu.getMenu();
             menu.add(R.string.line_separator).setEnabled(false);
             if (!mEditor.getLineSeparator().equals(LineSeparator.CRLF)) {
@@ -682,7 +681,7 @@ public class CodeEditorFragment extends AndroidFragment implements MenuProvider 
         } else if (mViewModel.canWrite()) {
             saveFile(mEditor.getText(), null);
         } else {
-            new MaterialAlertDialogBuilder(requireContext())
+            io.github.muntashirakon.dialog.DialogAppearance.builder(requireContext())
                     .setTitle(R.string.read_only_file)
                     .setMessage(R.string.read_only_file_warning)
                     .setPositiveButton(R.string.yes, (dialog, which) -> launchIntentSaver())

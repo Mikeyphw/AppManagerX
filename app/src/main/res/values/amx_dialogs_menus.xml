@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<resources>
+    <string name="amx_material_dialogs_menus">Material dialogs and menus</string>
+    <style name="ThemeOverlay.AppManager.Dialog.Light" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="amxMaterialSurface">true</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.AppManager.Dialog.Light</item>
+        <item name="alertDialogStyle">@style/MaterialAlertDialog.Material3</item>
+        <item name="forkDialogBorderDrawable">@null</item>
+        <item name="viewInflaterClass">com.google.android.material.theme.MaterialComponentsViewInflater</item>
+        <item name="colorSurface">#F8FAFC</item>
+        <item name="colorSurfaceContainer">#F8FAFC</item>
+        <item name="popupMenuBackground">@drawable/amx_toolbar_popup_light</item>
+        <item name="colorSurfaceContainerHigh">#F8FAFC</item>
+        <item name="colorSurfaceContainerHighest">#F8FAFC</item>
+        <item name="colorSurfaceVariant">#D6EDEF</item>
+        <item name="colorOnSurface">#202428</item>
+        <item name="colorOnSurfaceVariant">#48545C</item>
+        <item name="colorPrimary">#005C62</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorPrimaryContainer">#D6EDEF</item>
+        <item name="colorOnPrimaryContainer">#202428</item>
+        <item name="colorSecondaryContainer">#D6EDEF</item>
+        <item name="colorOnSecondaryContainer">#202428</item>
+        <item name="colorControlNormal">#48545C</item>
+        <item name="colorControlActivated">#005C62</item>
+        <item name="android:colorControlActivated">#005C62</item>
+        <item name="colorAccent">#005C62</item>
+        <item name="colorOutline">#48545C</item>
+        <item name="colorError">#8B4010</item>
+        <item name="android:textColorPrimary">#202428</item>
+        <item name="android:textColorSecondary">#48545C</item>
+        <item name="android:textColorHint">#48545C</item>
+        <item name="android:colorBackground">#F8FAFC</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.Material3.Button.TextButton.Dialog</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.Material3.Button.TextButton.Dialog</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.Material3.Button.TextButton.Dialog</item>
+        <item name="elevationOverlayEnabled">false</item>
+    </style>
+    <style name="ThemeOverlay.AppManager.Menu.Light" parent="ThemeOverlay.AppManager.CompactToolbar.Light">
+        <item name="amxMaterialSurface">true</item>
+        <item name="colorPrimary">#005C62</item>
+        <item name="colorError">#8B4010</item>
+        <item name="android:colorBackground">#F8FAFC</item>
+        <item name="colorSecondaryContainer">#D6EDEF</item>
+        <item name="colorOnSecondaryContainer">#202428</item>
+    </style>
+    <style name="ThemeOverlay.AppManager.Dialog.Dark" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="amxMaterialSurface">true</item>
+        <item name="materialAlertDialogTheme">@style/ThemeOverlay.AppManager.Dialog.Dark</item>
+        <item name="alertDialogStyle">@style/MaterialAlertDialog.Material3</item>
+        <item name="forkDialogBorderDrawable">@null</item>
+        <item name="viewInflaterClass">com.google.android.material.theme.MaterialComponentsViewInflater</item>
+        <item name="colorSurface">#202428</item>
+        <item name="colorSurfaceContainer">#202428</item>
+        <item name="popupMenuBackground">@drawable/amx_toolbar_popup_dark</item>
+        <item name="colorSurfaceContainerHigh">#202428</item>
+        <item name="colorSurfaceContainerHighest">#202428</item>
+        <item name="colorSurfaceVariant">#31454A</item>
+        <item name="colorOnSurface">#E8EEF2</item>
+        <item name="colorOnSurfaceVariant">#BDC9D0</item>
+        <item name="colorPrimary">#A1D6DA</item>
+        <item name="colorOnPrimary">#00363A</item>
+        <item name="colorPrimaryContainer">#31454A</item>
+        <item name="colorOnPrimaryContainer">#E8EEF2</item>
+        <item name="colorSecondaryContainer">#31454A</item>
+        <item name="colorOnSecondaryContainer">#E8EEF2</item>
+        <item name="colorControlNormal">#BDC9D0</item>
+        <item name="colorControlActivated">#A1D6DA</item>
+        <item name="android:colorControlActivated">#A1D6DA</item>
+        <item name="colorAccent">#A1D6DA</item>
+        <item name="colorOutline">#BDC9D0</item>
+        <item name="colorError">#FFC08C</item>
+        <item name="android:textColorPrimary">#E8EEF2</item>
+        <item name="android:textColorSecondary">#BDC9D0</item>
+        <item name="android:textColorHint">#BDC9D0</item>
+        <item name="android:colorBackground">#202428</item>
+        <item name="buttonBarPositiveButtonStyle">@style/Widget.Material3.Button.TextButton.Dialog</item>
+        <item name="buttonBarNegativeButtonStyle">@style/Widget.Material3.Button.TextButton.Dialog</item>
+        <item name="buttonBarNeutralButtonStyle">@style/Widget.Material3.Button.TextButton.Dialog</item>
+        <item name="elevationOverlayEnabled">false</item>
+    </style>
+    <style name="ThemeOverlay.AppManager.Menu.Dark" parent="ThemeOverlay.AppManager.CompactToolbar.Dark">
+        <item name="amxMaterialSurface">true</item>
+        <item name="colorPrimary">#A1D6DA</item>
+        <item name="colorError">#FFC08C</item>
+        <item name="android:colorBackground">#202428</item>
+        <item name="colorSecondaryContainer">#31454A</item>
+        <item name="colorOnSecondaryContainer">#E8EEF2</item>
+    </style>
+</resources>

@@ -190,7 +190,7 @@ public class CreateShortcutDialogFragment extends DialogFragment {
         boolean shortcutPinned = ShortcutManagerCompat.isRequestPinShortcutSupported(context)
                 && ShortcutManagerCompat.requestPinShortcut(context, shortcutInfoCompat, null);
         if (!shortcutPinned) {
-            new MaterialAlertDialogBuilder(context)
+            io.github.muntashirakon.dialog.DialogAppearance.builder(context)
                     .setTitle(context.getString(R.string.error_creating_shortcut))
                     .setMessage(context.getString(R.string.error_verbose_pin_shortcut))
                     .setPositiveButton(context.getString(R.string.ok), (dialog, which) -> dialog.cancel())

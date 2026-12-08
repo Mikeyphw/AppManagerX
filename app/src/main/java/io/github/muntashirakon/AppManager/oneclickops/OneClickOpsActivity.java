@@ -24,7 +24,6 @@ import androidx.collection.ArraySet;
 import androidx.core.content.ContextCompat;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.progressindicator.LinearProgressIndicator;
 
 import java.util.ArrayList;
@@ -108,7 +107,7 @@ public class OneClickOpsActivity extends BaseActivity {
     private void setItems() {
         mItemCreator.addItemWithTitleSubtitle(getString(R.string.block_unblock_trackers),
                         getString(R.string.block_unblock_trackers_description))
-                .setOnClickListener(v -> new MaterialAlertDialogBuilder(this)
+                .setOnClickListener(v -> io.github.muntashirakon.dialog.DialogAppearance.builder(this)
                         .setTitle(R.string.block_unblock_trackers)
                         .setMessage(R.string.apply_to_system_apps_question)
                         .setPositiveButton(R.string.no, (dialog, which) -> {
@@ -173,7 +172,7 @@ public class OneClickOpsActivity extends BaseActivity {
                         UIUtils.displayShortToast(R.string.only_works_in_root_or_adb_mode);
                         return;
                     }
-                    new MaterialAlertDialogBuilder(this)
+                    io.github.muntashirakon.dialog.DialogAppearance.builder(this)
                             .setTitle(R.string.trim_caches_in_all_apps)
                             .setMessage(R.string.are_you_sure)
                             .setNegativeButton(R.string.no, null)

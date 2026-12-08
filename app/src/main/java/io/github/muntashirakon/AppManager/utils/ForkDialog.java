@@ -48,6 +48,13 @@ public final class ForkDialog {
                 R.style.ThemeOverlay_AppTheme_MaterialAlertDialog_YellowOnBlack);
     }
 
+    /** Standard M3 content; the original builder remains available for explicit fork panels. */
+    @NonNull
+    public static MaterialAlertDialogBuilder standardBuilder(@NonNull Context context) {
+        return io.github.muntashirakon.dialog.DialogAppearance.isEnabled(context)
+                ? io.github.muntashirakon.dialog.DialogAppearance.builder(context) : builder(context);
+    }
+
     /**
      * Create, show and paint the yellow border on a dialog built from the given
      * builder. Returns the shown dialog (e.g. to wire up button click guards).

@@ -162,7 +162,7 @@ public class RulesPreferences extends PreferenceFragment {
         skipFreeze.setChecked(Prefs.Blocking.getSkipFreezeMethodDialog());
         // Remove all rules
         ((Preference) Objects.requireNonNull(findPreference("remove_all_rules"))).setOnPreferenceClickListener(preference -> {
-            ForkDialog.present(ForkDialog.builder(mActivity)
+            ForkDialog.present(ForkDialog.standardBuilder(mActivity)
                     .setTitle(R.string.pref_remove_all_rules)
                     .setMessage(getString(R.string.are_you_sure) + " " + getString(R.string.pref_remove_all_rules_msg))
                     .setPositiveButton(R.string.yes, (dialog, which) -> {

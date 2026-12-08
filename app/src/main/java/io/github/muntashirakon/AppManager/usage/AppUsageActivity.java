@@ -201,7 +201,7 @@ public class AppUsageActivity extends BaseActivity implements SwipeRefreshLayout
                         startActivity(new Intent(Settings.ACTION_USAGE_ACCESS_SETTINGS));
                     } catch (ActivityNotFoundException e) {
                         // Usage access isn't available
-                        ForkDialog.present(ForkDialog.builder(this)
+                        ForkDialog.present(ForkDialog.standardBuilder(this)
                                 .setCancelable(false)
                                 .setTitle(R.string.grant_usage_access)
                                 .setMessage(R.string.usage_access_not_supported)

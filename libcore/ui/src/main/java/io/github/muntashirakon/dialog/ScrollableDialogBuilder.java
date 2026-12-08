@@ -34,12 +34,14 @@ public class ScrollableDialogBuilder {
     }
 
     public ScrollableDialogBuilder(@NonNull Context context, @Nullable CharSequence message, boolean fullScreen) {
-        View view = View.inflate(context, R.layout.dialog_scrollable_text_view, null);
+        mBuilder = new AlertDialogBuilder(context, fullScreen);
+        Context contentContext = !fullScreen && DialogAppearance.isEnabled(context) ? mBuilder.getContext() : context;
+        View view = View.inflate(contentContext, R.layout.dialog_scrollable_text_view, null);
         mMessage = view.findViewById(android.R.id.content);
         mMessage.setText(message);
         mCheckBox = view.findViewById(android.R.id.checkbox);
         mCheckBox.setVisibility(View.GONE);
-        mBuilder = new AlertDialogBuilder(context, fullScreen).setView(view);
+        mBuilder.setView(view);
     }
 
     public ScrollableDialogBuilder(@NonNull Context context, @Nullable CharSequence message) {

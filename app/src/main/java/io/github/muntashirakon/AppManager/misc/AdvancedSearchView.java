@@ -144,7 +144,7 @@ public class AdvancedSearchView extends SearchView {
     private final View.OnClickListener onClickSearchIcon = v -> {
         Context popupContext = mCompactPopupTheme == 0 ? getContext()
                 : new androidx.appcompat.view.ContextThemeWrapper(getContext(), mCompactPopupTheme);
-        PopupMenu popupMenu = new PopupMenu(popupContext, v);
+        PopupMenu popupMenu = io.github.muntashirakon.AppManager.utils.MenuPills.popup(popupContext, v);
         popupMenu.inflate(R.menu.view_advanced_search_type_selections);
         popupMenu.setOnMenuItemClickListener(item -> {
             int id = item.getItemId();
@@ -176,7 +176,7 @@ public class AdvancedSearchView extends SearchView {
         if ((mEnabledTypes & SEARCH_TYPE_REGEX) == 0) {
             menu.findItem(R.id.action_search_type_regex).setVisible(false);
         }
-        if (mCompactPopupTheme == 0) {
+        if (mCompactPopupTheme == 0 && !io.github.muntashirakon.dialog.DialogAppearance.isEnabled(getContext())) {
             io.github.muntashirakon.AppManager.utils.MenuPills.show(popupMenu, v);
         } else {
             menu.setGroupCheckable(0, true, true);

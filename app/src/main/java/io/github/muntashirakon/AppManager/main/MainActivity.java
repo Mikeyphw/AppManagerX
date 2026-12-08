@@ -583,6 +583,8 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
         menu.findItem(R.id.action_compact_rows).setChecked(MainLayoutPrefs.useCompactRows(this));
         menu.findItem(R.id.action_compact_toolbar).setChecked(MainLayoutPrefs.useCompactToolbar(this));
         menu.findItem(R.id.action_material_pane).setChecked(MainLayoutPrefs.useMaterialPane(this));
+        menu.findItem(R.id.action_material_dialogs_menus).setChecked(
+                io.github.muntashirakon.dialog.DialogAppearance.isEnabled(this));
         boolean compact = mTopToolbarSkin != null && mTopToolbarSkin.isCompact();
         if (compact) {
             int width = mTopToolbarSkin.toolbar.getWidth();
@@ -752,6 +754,16 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
             MainLayoutPrefs.setCompactRows(this, compact);
             item.setChecked(compact);
             if (mAdapter != null) mAdapter.notifyDataSetChanged();
+            return true;
+        } else if (id == R.id.action_material_dialogs_menus) {
+            boolean material = !io.github.muntashirakon.dialog.DialogAppearance.isEnabled(this);
+            io.github.muntashirakon.dialog.DialogAppearance.setEnabled(this, material);
+            item.setChecked(material);
+            if (mTopToolbarSkin != null) {
+                mTopToolbarSkin.toolbar.dismissPopupMenus();
+                mTopToolbarSkin.apply(MainLayoutPrefs.useCompactToolbar(this));
+                invalidateOptionsMenu();
+            }
             return true;
         } else if (id == R.id.action_material_pane) {
             boolean material = !MainLayoutPrefs.useMaterialPane(this);
@@ -1083,7 +1095,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
                 getString(R.string.layout_4_columns)};
         int columns = MainLayoutPrefs.getColumns(this);
         int checked = (columns >= 1 && columns <= 4) ? columns : 0;
-        ForkDialog.present(ForkDialog.builder(this)
+        ForkDialog.present(ForkDialog.standardBuilder(this)
                 .setTitle(R.string.list_layout)
                 .setSingleChoiceItems(choices, checked, (dialog, which) -> {
                     int newColumns = which == 0 ? MainLayoutPrefs.COLUMNS_ADAPTIVE : which;
@@ -1540,7 +1552,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
                 if (granted) handleBatchOp(BatchOpsManager.OP_BACKUP_APK);
             });
         } else if (id == R.id.action_block_unblock_trackers) {
-            ForkDialog.present(ForkDialog.builder(this)
+            ForkDialog.present(ForkDialog.standardBuilder(this)
                     .setTitle(R.string.block_unblock_trackers)
                     .setMessage(R.string.choose_what_to_do)
                     .setPositiveButton(R.string.block, (dialog, which) ->
@@ -1579,7 +1591,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
                 showFreezeUnfreezeDialog(freezeType);
             }
         } else if (id == R.id.action_disable_background) {
-            ForkDialog.present(ForkDialog.builder(this)
+            ForkDialog.present(ForkDialog.standardBuilder(this)
                     .setTitle(R.string.are_you_sure)
                     .setMessage(R.string.disable_background_run_description)
                     .setPositiveButton(R.string.yes, (dialog, which) ->
@@ -1753,7 +1765,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
                 if (isFinishing() || isDestroyed()) {
                     return;
                 }
-                ForkDialog.present(ForkDialog.builder(this)
+                ForkDialog.present(ForkDialog.standardBuilder(this)
                         .setTitle(R.string.state_guard_title)
                         .setMessage(message)
                         .setPositiveButton(R.string.ok, null));
@@ -1843,7 +1855,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
                     : R.string.migration_report_dir_missing, dir));
         }
         body.append("\n\n").append(getString(R.string.migration_report_not_carried));
-        ForkDialog.present(ForkDialog.builder(this)
+        ForkDialog.present(ForkDialog.standardBuilder(this)
                 .setTitle(R.string.migration_report_title)
                 .setMessage(body.toString())
                 .setPositiveButton(R.string.ok, null));
@@ -1870,7 +1882,7 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
             }
             ThreadUtils.postOnMainThread(() -> {
                 if (isDestroyed()) return;
-                ForkDialog.present(ForkDialog.builder(this)
+                ForkDialog.present(ForkDialog.standardBuilder(this)
                         .setTitle(R.string.migration_offer_title)
                         .setMessage(getString(R.string.migration_offer_message, kit.getFilePath()))
                         .setNegativeButton(R.string.settings_eim_later, null)

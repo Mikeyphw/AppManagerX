@@ -270,7 +270,7 @@ public class BackupRestorePreferences extends PreferenceFragment {
                                     default:
                                         path = "";
                                 }
-                                ForkDialog.present(ForkDialog.builder(mActivity)
+                                ForkDialog.present(ForkDialog.standardBuilder(mActivity)
                                         .setTitle(R.string.pref_import_backups)
                                         .setMessage(R.string.import_backups_warning_delete_backups_after_import)
                                         .setPositiveButton(R.string.no, (dialog1, which1) -> {
@@ -348,7 +348,7 @@ public class BackupRestorePreferences extends PreferenceFragment {
                 .setTitle(R.string.backup_volume)
                 .setSubtitle(R.string.backup_volume_dialog_description)
                 .setStartIcon(R.drawable.ic_zip_disk)
-                .setEndIcon(R.drawable.ic_add, v -> ForkDialog.present(ForkDialog.builder(mActivity)
+                .setEndIcon(R.drawable.ic_add, v -> ForkDialog.present(ForkDialog.standardBuilder(mActivity)
                         .setTitle(R.string.notice)
                         .setMessage(R.string.notice_saf)
                         .setPositiveButton(R.string.go, (dialog1, which1) -> {

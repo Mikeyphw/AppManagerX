@@ -108,6 +108,8 @@
     </style>
 
     <style name="AppTheme.YellowOnBlack" parent="AppTheme">
+        <item name="amxDialogLightTheme">@style/ThemeOverlay.AppManager.Dialog.Light</item>
+        <item name="amxDialogDarkTheme">@style/ThemeOverlay.AppManager.Dialog.Dark</item>
         <!-- Fork (+104): every MaterialSwitch inflated here is the theme's outlined switch. -->
         <item name="viewInflaterClass">io.github.muntashirakon.AppManager.utils.ForkViewInflater</item>
         <!-- Fork: the bottom-sheet frame. It belongs on the ACTIVITY theme, not on

@@ -34,7 +34,6 @@ import androidx.lifecycle.LiveData;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.materialswitch.MaterialSwitch;
 import com.google.android.material.textfield.TextInputLayout;
 
@@ -286,7 +285,7 @@ public class InstallerOptionsFragment extends DialogFragment {
         mInstallerAppField.setText(PackageUtils.getPackageLabel(mPm, installer));
         TextInputLayoutCompat.fixEndIcon(mInstallerAppLayout);
         mInstallerAppLayout.setEnabled(canInstallApps);
-        mInstallerAppLayout.setEndIconOnClickListener(view -> new MaterialAlertDialogBuilder(requireActivity())
+        mInstallerAppLayout.setEndIconOnClickListener(view -> io.github.muntashirakon.dialog.DialogAppearance.builder(requireActivity())
                 .setTitle(R.string.installer_app)
                 .setMessage(R.string.installer_app_message)
                 .setPositiveButton(R.string.choose, (dialog1, which1) -> mModel.loadPackageNameLabelPair())

@@ -544,6 +544,56 @@ class BootstrapTests(unittest.TestCase):
         if ci.git(ROOT, 'ls-files', '--', str(witness.relative_to(ROOT))) or os.environ.get('GITHUB_ACTIONS') == 'true':
             self.assertIn(('app', 'io.github.muntashirakon.AppManager.utils.TemporaryFixtureIsolationTest'), ci.roster(ROOT))
 
+    def test_material_dialogs_are_scoped_and_reversible(self):
+        root = ROOT / 'libcore/ui/src/main/java/io/github/muntashirakon/dialog'
+        java = ROOT / 'app/src/main/java/io/github/muntashirakon/AppManager'
+        policy = (root / 'DialogAppearance.java').read_text()
+        self.assertIn('appmanagerx_material_dialogs_menus', policy)
+        self.assertIn('getBoolean(KEY, true)', policy)
+        self.assertIn('style(context, R.attr.amxDialogLightTheme) != 0', policy)
+        self.assertIn('if (!isEnabled(context) || isMaterialSurface(context)) return context;', policy)
+        self.assertIn('overrideThemeResId == 0 && !fullScreenMode', (root / 'AlertDialogBuilder.java').read_text())
+        for name in ('ScrollableDialogBuilder', 'SearchableItemsDialogBuilder',
+                     'SearchableMultiChoiceDialogBuilder', 'SearchableSingleChoiceDialogBuilder',
+                     'TextInputDialogBuilder', 'TextInputDropdownDialogBuilder'):
+            with self.subTest(builder=name):
+                self.assertIn('DialogAppearance.isEnabled', (root / (name + '.java')).read_text())
+        self.assertIn('DialogAppearance.isEnabled', (java / 'utils/ForkDialog.java').read_text())
+        self.assertIn('DialogAppearance.isMaterialSurface', (java / 'utils/ForkViewInflater.java').read_text())
+        menu = ET.parse(ROOT / 'app/src/main/res/menu/activity_main_actions.xml').getroot()
+        android = '{http://schemas.android.com/apk/res/android}'
+        entry = next(el for el in menu.iter('item') if el.get(android + 'id') == '@+id/action_material_dialogs_menus')
+        self.assertEqual(entry.get(android + 'checkable'), 'true')
+
+    def test_material_dialog_palette_and_confirmation_routes(self):
+        styles = ET.parse(ROOT / 'app/src/main/res/values/amx_dialogs_menus.xml').getroot()
+        def luma(color):
+            channels = [int(color[i:i+2], 16) / 255 for i in (1, 3, 5)]
+            linear = [v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4 for v in channels]
+            return sum(w * v for w, v in zip((.2126, .7152, .0722), linear))
+        for mode in ('Light', 'Dark'):
+            style = styles.find(f"style[@name='ThemeOverlay.AppManager.Dialog.{mode}']")
+            values = {el.attrib['name']: el.text for el in style.findall('item')}
+            self.assertEqual(values['forkDialogBorderDrawable'], '@null')
+            for fg, bg in (('colorOnSurface', 'colorSurface'), ('colorOnSurfaceVariant', 'colorSurface'),
+                           ('colorPrimary', 'colorSurface'), ('colorError', 'colorSurface'),
+                           ('colorOnPrimary', 'colorPrimary'), ('colorOnPrimaryContainer', 'colorPrimaryContainer')):
+                a, b = sorted((luma(values[fg]), luma(values[bg])))
+                self.assertGreaterEqual((b + .05) / (a + .05), 4.5, (mode, fg, bg))
+        java = ROOT / 'app/src/main/java/io/github/muntashirakon/AppManager'
+        batch = (java / 'main/BatchConfirmDialog.java').read_text()
+        self.assertIn('.setNegativeButton(R.string.cancel, null)', batch)
+        self.assertIn('if (!confirmed[0])', batch)
+        self.assertIn('message.append("\\n").append(app[1])', batch)
+        sort = (java / 'main/SortMenuPopup.java').read_text()
+        self.assertIn('populateMaterialMenu', sort)
+        self.assertIn('setGroupCheckable', sort)
+        self.assertIn('mContent.setMinimumHeight(dp(48))', (java / 'utils/PillMenuItemView.java').read_text())
+        witness = 'app/src/test/java/io/github/muntashirakon/AppManager/main/MaterialDialogsMenusTest.java'
+        self.assertTrue(ci.JAVA_TEST.search((ROOT / witness).read_text()))
+        if ci.git(ROOT, 'ls-files', '--', witness) or os.environ.get('GITHUB_ACTIONS') == 'true':
+            self.assertIn(('app', 'io.github.muntashirakon.AppManager.main.MaterialDialogsMenusTest'), ci.roster(ROOT))
+
     def test_role_generator_runs_on_source_without_mutating_it(self):
         src = ROOT/'app/src/main/res'
         def files_hash(root):

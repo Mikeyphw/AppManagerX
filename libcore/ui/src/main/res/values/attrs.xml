@@ -14,6 +14,9 @@
          theme, so those dialogs are left untouched; the fork's yellow-on-black
          dialog overlay points it at a black/yellow-bordered shape. -->
     <attr name="forkDialogBorderDrawable" format="reference" />
+    <attr name="amxDialogLightTheme" format="reference" />
+    <attr name="amxDialogDarkTheme" format="reference" />
+    <attr name="amxMaterialSurface" format="boolean" />
 
     <!-- Fork: the same idea for BOTTOM SHEETS, which are not AlertDialogs and so
          were never reached by the dialog border. Read by

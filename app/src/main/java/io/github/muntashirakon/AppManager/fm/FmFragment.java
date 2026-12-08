@@ -577,7 +577,7 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
                     startBatchRenaming(selectedFiles, prefix, extension));
             dialog.show(getChildFragmentManager(), RenameDialogFragment.TAG);
         } else if (id == R.id.action_delete) {
-            new MaterialAlertDialogBuilder(mActivity)
+            io.github.muntashirakon.dialog.DialogAppearance.builder(mActivity)
                     .setTitle(R.string.title_confirm_deletion)
                     .setMessage(R.string.are_you_sure)
                     .setPositiveButton(R.string.cancel, null)
@@ -976,7 +976,7 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
                     }
                     if (!copy(sourcePath, targetPath)) {
                         // Failed to copy, abort
-                        ThreadUtils.postOnMainThread(() -> new MaterialAlertDialogBuilder(requireContext())
+                        ThreadUtils.postOnMainThread(() -> io.github.muntashirakon.dialog.DialogAppearance.builder(requireContext())
                                 .setTitle(R.string.error)
                                 .setMessage(getString(R.string.failed_to_copy_specified_file, sourcePath.getName()))
                                 .setPositiveButton(R.string.close, null)
@@ -986,7 +986,7 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
                     if (task.type == TYPE_CUT) {
                         if (!sourcePath.delete()) {
                             // Failed to move, abort
-                            ThreadUtils.postOnMainThread(() -> new MaterialAlertDialogBuilder(requireContext())
+                            ThreadUtils.postOnMainThread(() -> io.github.muntashirakon.dialog.DialogAppearance.builder(requireContext())
                                     .setTitle(R.string.error)
                                     .setMessage(getString(R.string.failed_to_delete_specified_file_after_copying, sourcePath.getName()))
                                     .setPositiveButton(R.string.close, null)
@@ -1029,7 +1029,7 @@ public class FmFragment extends Fragment implements MenuProvider, SearchView.OnQ
             // Duplicate found. Ask user for what to do.
             CountDownLatch waitForUser = new CountDownLatch(1);
             AtomicReference<Boolean> keepBoth = new AtomicReference<>(null);
-            ThreadUtils.postOnMainThread(() -> new MaterialAlertDialogBuilder(requireContext())
+            ThreadUtils.postOnMainThread(() -> io.github.muntashirakon.dialog.DialogAppearance.builder(requireContext())
                     .setTitle(R.string.conflict_detected_while_copying)
                     .setMessage(getString(R.string.conflict_detected_while_copying_message, name))
                     .setCancelable(false)

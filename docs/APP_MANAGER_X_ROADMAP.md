@@ -179,3 +179,35 @@ root. Guard partially initialized fixtures and stream cleanup. Add independent
 workspace and failure-cleanup tests and a source regression for fixed global
 paths. No production code, test task, roster, assertion threshold, CI24 or
 required CI policy changes. Hosted JVM execution remains required.
+
+## M04 — Material dialogs, menus and controls
+
+M03 + HF01/HF02 required Tests and Lint passed on
+`852e62cf55bb8f78a4102fbf8a72221d412f1f2f` (47955394839 and 47955394783);
+PR #5 merged as `601f8dcbda705717785c94b29b2c892293b5c8ce`.
+
+Material dialogs and menus default on, with an independent persisted main
+menu switch. The surface-local light/dark roles follow the original ground
+luminance; the original row, toolbar, pane and palette settings are preserved.
+Standard message, confirmation, list and choice dialogs use a scoped Material
+builder; the original builder is still used for explicitly themed or manually
+styled custom panels, full-screen panels and authentication-specific surfaces.
+Shared searchable choices, text input, dropdown and scrollable dialogs inflate
+ordinary Material content from the actual builder context, preserving original
+content context when the option is off. Existing choice, action, permission,
+button, cancellation, validation and dismissal handlers are retained.
+Batch confirmations list every package and warning in a scrollable standard
+Material alert; confirmation is explicit and one-shot; the original panel
+remains available. Menus retain actual menu IDs, enabled/checked state,
+submenus, action dispatch and cancellation. The main sort popup has exclusive
+sort choices and an independent reverse toggle; the original sort panel remains
+available. The normal PopupMenu object owns callbacks and dismissal in Material
+mode. App-wide palettes, explicitly custom bottom sheets, security/authentication
+panels and other bespoke full-screen controls are not globally restyled here;
+M05 covers application-wide theme consistency.
+
+Local source-contract tests check scope, theme contrast, controls, menu routing
+and preservation of security/CI gates. Hosted Robolectric tests check actual
+confirmation/cancellation, input/selection, batch target review and sort routing.
+Android Java/resource compilation, hosted Tests/Lint, manual CI24 and device
+visual/accessibility/interaction acceptance are separate gates.

@@ -979,7 +979,7 @@ public class Ops {
             } else {
                 // No way to pair ADB
                 // Fork: bordered — see displayManualWirelessDebuggingInstructions above.
-                ForkDialog.present(new MaterialAlertDialogBuilder(activity)
+                ForkDialog.present(io.github.muntashirakon.dialog.DialogAppearance.builder(activity)
                         .setTitle(R.string.adb_pairing_unavailable_title)
                         .setMessage(R.string.adb_pairing_unavailable_message)
                         .setPositiveButton(R.string.close, (dialog, which) -> callback.connectAdb(-1))
@@ -989,7 +989,7 @@ public class Ops {
         }
         if (!canUseAdbPairingNotification(activity)) {
             // Fork: bordered.
-            ForkDialog.present(new MaterialAlertDialogBuilder(activity)
+            ForkDialog.present(io.github.muntashirakon.dialog.DialogAppearance.builder(activity)
                     .setTitle(R.string.adb_pairing_notifications_required_title)
                     .setMessage(R.string.adb_pairing_notifications_required_message)
                     .setCancelable(false)
@@ -1003,7 +1003,7 @@ public class Ops {
             return;
         }
         // Fork: bordered.
-        ForkDialog.present(new MaterialAlertDialogBuilder(activity)
+        ForkDialog.present(io.github.muntashirakon.dialog.DialogAppearance.builder(activity)
                 .setTitle(R.string.adb_pairing_title)
                 .setMessage(R.string.adb_pairing_instruction)
                 .setCancelable(false)

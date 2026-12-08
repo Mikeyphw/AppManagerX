@@ -323,7 +323,7 @@ public class ListScreenActivity extends BaseActivity {
 
     private void showSortPicker() {
         List<CharSequence> labels = mSource.sortLabels(this);
-        ForkDialog.present(ForkDialog.builder(this)
+        ForkDialog.present(ForkDialog.standardBuilder(this)
                 .setTitle(R.string.sort)
                 .setSingleChoiceItems(labels.toArray(new CharSequence[0]), mSortMode, (dialog, which) -> {
                     mSortMode = which;
@@ -344,7 +344,7 @@ public class ListScreenActivity extends BaseActivity {
                 getString(R.string.layout_4_columns)};
         int columns = ScreenLayoutPrefs.getColumns(this);
         int checked = (columns >= 1 && columns <= 4) ? columns : 0;
-        ForkDialog.present(ForkDialog.builder(this)
+        ForkDialog.present(ForkDialog.standardBuilder(this)
                 .setTitle(R.string.list_layout)
                 .setSingleChoiceItems(choices, checked, (dialog, which) -> {
                     ScreenLayoutPrefs.setColumns(this, which == 0 ? 0 : which);

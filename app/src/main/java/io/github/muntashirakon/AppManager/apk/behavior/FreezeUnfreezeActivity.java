@@ -25,7 +25,6 @@ import androidx.lifecycle.AndroidViewModel;
 import androidx.lifecycle.MutableLiveData;
 import androidx.lifecycle.ViewModelProvider;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 
 import java.util.Collections;
 import java.util.LinkedList;
@@ -85,7 +84,7 @@ public class FreezeUnfreezeActivity extends BaseActivity {
             }
             mViewModel.checkNextFrozen();
         });
-        mViewModel.mOpenAppOrFreeze.observe(this, shortcutInfo -> new MaterialAlertDialogBuilder(this)
+        mViewModel.mOpenAppOrFreeze.observe(this, shortcutInfo -> io.github.muntashirakon.dialog.DialogAppearance.builder(this)
                 .setTitle(R.string.freeze_unfreeze)
                 .setMessage(R.string.choose_what_to_do)
                 .setPositiveButton(R.string.open, (dialog, which) -> FreezeUnfreeze.launchApp(this, shortcutInfo))
