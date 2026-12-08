@@ -131,7 +131,7 @@ public class PillMenuItemView extends ListMenuItemView {
                 // Preserve the real ListMenuItemView check/radio, submenu arrow and selector.
                 mTitle.setTextColor(itemData.isEnabled() && MenuPills.isDestructive(getContext(), itemData)
                         ? ColorStateList.valueOf(com.google.android.material.color.MaterialColors.getColor(
-                                getContext(), com.google.android.material.R.attr.colorError, mTitleColors.getDefaultColor()))
+                                getContext(), androidx.appcompat.R.attr.colorError, mTitleColors.getDefaultColor()))
                         : mTitleColors);
             } else {
                 style(itemData);
