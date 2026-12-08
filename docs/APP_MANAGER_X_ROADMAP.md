@@ -211,3 +211,32 @@ and preservation of security/CI gates. Hosted Robolectric tests check actual
 confirmation/cancellation, input/selection, batch target review and sort routing.
 Android Java/resource compilation, hosted Tests/Lint, manual CI24 and device
 visual/accessibility/interaction acceptance are separate gates.
+
+### M05 — application-wide appearance
+
+On Android 11+ the Material palette is the default. Choose system, battery,
+light or dark in Appearance; pure black is effective only in dark mode.
+The original customizable dark skin is opt-in and retains all saved color,
+font, layout, independent compact-row/toolbar/pane/dialog and action settings.
+The new profile applies coordinated roles to ordinary windows, transparent and
+floating windows, generated XML role resources, programmatic indicators and
+service/toast contexts. Semantic warning, freeze and selected states are not
+collapsed into a single accent. The OS-owned initial splash remains subject to
+Android's launch theme. Explicit M04 custom-panel exclusions remain intact.
+An active code-editor session is not forcibly recreated solely for a skin change;
+it adopts the selection when reopened to avoid losing unsaved edits.
+
+The existing public resource loader is required for application-wide changes.
+Android 10 and below, or an actual loader failure, retain the original complete
+skin and independent M01–M04 options rather than mix unreadable palettes. The
+unavailable setting is visibly explained; a process-local failure does not
+change the saved choice. Old settings migrate missing keys only. New profile
+selection travels in the existing appearance store; original overrides and
+legacy general preferences retain their existing backup locations. Full backups
+retain both; appearance-only imports do not change unrelated general settings.
+
+Source tests exercise role coverage, XML contrast and migration wiring. Hosted
+JVM tests cover the actual immutable palette and preference precedence; local
+JDK tests may execute the pure palette without Android dependencies. Full
+Android Java/resource compilation, Tests/Lint, CI24 and device visual/editor
+acceptance remain separate and are not inferred from these checks.

@@ -20,6 +20,7 @@ import java.util.Objects;
 
 import io.github.muntashirakon.AppManager.R;
 import io.github.muntashirakon.AppManager.utils.appearance.AppearanceUtils;
+import io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance;
 import io.github.muntashirakon.AppManager.utils.appearance.TypefaceUtil;
 import io.github.muntashirakon.dialog.SearchableFlagsDialogBuilder;
 import io.github.muntashirakon.dialog.SearchableSingleChoiceDialogBuilder;
@@ -58,11 +59,21 @@ public class AppearancePreferences extends PreferenceFragment {
     public void onCreatePreferences(@Nullable Bundle savedInstanceState, @Nullable String rootKey) {
         setPreferencesFromResource(R.xml.preferences_appearance, rootKey);
         getPreferenceManager().setPreferenceDataStore(new SettingsDataStore());
+        SwitchPreferenceCompat originalSkin = Objects.requireNonNull(findPreference("amx_original_skin"));
+        originalSkin.setChecked(MaterialAppearance.useOriginal(requireContext()));
+        originalSkin.setEnabled(MaterialAppearance.isSupported());
+        if (!MaterialAppearance.isSupported()) originalSkin.setSummary(R.string.amx_material_unavailable);
+        originalSkin.setOnPreferenceChangeListener((preference, newValue) -> {
+            MaterialAppearance.setOriginal(requireContext(), (boolean) newValue);
+            AppearanceUtils.applyAppearanceChanges();
+            return true;
+        });
         // App theme
         final String[] themes = getResources().getStringArray(R.array.themes);
-        mCurrentTheme = Prefs.Appearance.getNightMode();
+        mCurrentTheme = MaterialAppearance.requestedNightMode(requireContext());
         Preference appTheme = Objects.requireNonNull(findPreference("app_theme"));
         appTheme.setSummary(themes[THEME_CONST.indexOf(mCurrentTheme)]);
+        appTheme.setEnabled(!MaterialAppearance.useOriginal(requireContext()));
         appTheme.setOnPreferenceClickListener(preference -> {
             new SearchableSingleChoiceDialogBuilder<>(requireActivity(), THEME_CONST, themes)
                     .setTitle(R.string.select_theme)
@@ -71,7 +82,7 @@ public class AppearancePreferences extends PreferenceFragment {
                         if (selectedTheme != null && selectedTheme != mCurrentTheme) {
                             mCurrentTheme = selectedTheme;
                             Prefs.Appearance.setNightMode(mCurrentTheme);
-                            AppCompatDelegate.setDefaultNightMode(mCurrentTheme);
+                            AppearanceUtils.applyAppearanceChanges();
                         }
                     })
                     .setNegativeButton(R.string.cancel, null)
@@ -81,10 +92,11 @@ public class AppearancePreferences extends PreferenceFragment {
         // Black theme/custom theme
         SwitchPreferenceCompat fullBlackTheme = Objects.requireNonNull(findPreference("app_theme_pure_black"));
         fullBlackTheme.setChecked(Prefs.Appearance.isPureBlackTheme());
+        fullBlackTheme.setEnabled(!MaterialAppearance.useOriginal(requireContext()));
         fullBlackTheme.setOnPreferenceChangeListener((preference, newValue) -> {
             boolean enabled = (boolean) newValue;
             Prefs.Appearance.setPureBlackTheme(enabled);
-            AppearanceUtils.applyConfigurationChangesToActivities();
+            AppearanceUtils.applyAppearanceChanges();
             return true;
         });
         // Black theme/custom theme

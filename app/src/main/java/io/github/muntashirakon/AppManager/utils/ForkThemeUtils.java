@@ -12,6 +12,8 @@ import androidx.annotation.ColorInt;
 import androidx.annotation.NonNull;
 
 import io.github.muntashirakon.AppManager.settings.Prefs;
+import io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance;
+import io.github.muntashirakon.AppManager.utils.appearance.MaterialPalette;
 
 /**
  * Fork: the single source of truth for the configurable fork theme — the
@@ -27,21 +29,22 @@ public final class ForkThemeUtils {
 
     @ColorInt
     public static int getTextColor() {
-        return Prefs.Appearance.getThemeTextColor();
+        return ForkPalette.get(ForkPalette.TEXT);
     }
 
     @ColorInt
     public static int getBackgroundColor() {
-        return Prefs.Appearance.getThemeBackgroundColor();
+        return ForkPalette.get(ForkPalette.GROUND);
     }
 
     @ColorInt
     public static int getBorderColor() {
-        return Prefs.Appearance.getThemeBorderColor();
+        MaterialPalette palette = MaterialAppearance.palette(ContextUtils.getContext());
+        return palette == null ? Prefs.Appearance.getThemeBorderColor() : palette.outline;
     }
 
     public static int getBorderWidthDp() {
-        return Prefs.Appearance.getThemeBorderWidthDp();
+        return MaterialAppearance.useOriginal(ContextUtils.getContext()) ? Prefs.Appearance.getThemeBorderWidthDp() : 1;
     }
 
     /**

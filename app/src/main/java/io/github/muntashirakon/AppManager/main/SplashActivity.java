@@ -96,7 +96,8 @@ public class SplashActivity extends AppCompatActivity {
             overridePendingTransition(0, 0);
             return;
         }
-        setTheme(Prefs.Appearance.isPureBlackTheme() ? R.style.AppTheme_Splash_Black : R.style.AppTheme_Splash);
+        io.github.muntashirakon.AppManager.utils.ForkPalette.apply(this);
+        setTheme(io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance.splashTheme(this));
         SplashScreen.installSplashScreen(this);
         EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);

@@ -34,22 +34,9 @@ import java.lang.ref.WeakReference;
 import java.util.LinkedHashSet;
 import java.util.Locale;
 
-import io.github.muntashirakon.AppManager.batchops.BatchOpsProgressActivity;
-import io.github.muntashirakon.AppManager.screens.ListScreenActivity;
 import io.github.muntashirakon.AppManager.PerProcessActivity;
 import io.github.muntashirakon.AppManager.R;
-import io.github.muntashirakon.AppManager.details.AppDetailsActivity;
-import io.github.muntashirakon.AppManager.filters.FinderActivity;
-import io.github.muntashirakon.AppManager.main.MainActivity;
-import io.github.muntashirakon.AppManager.usage.AppUsageActivity;
-import io.github.muntashirakon.AppManager.processreaper.ProcessDetailActivity;
-import io.github.muntashirakon.AppManager.battery.BatteryAppDetailActivity;
-import io.github.muntashirakon.AppManager.battery.BatteryUsageActivity;
-import io.github.muntashirakon.AppManager.processreaper.ProcessMonitorActivity;
-import io.github.muntashirakon.AppManager.profiles.AppsBaseProfileActivity;
-import io.github.muntashirakon.AppManager.profiles.ProfilesActivity;
 import io.github.muntashirakon.AppManager.settings.Prefs;
-import io.github.muntashirakon.AppManager.settings.SettingsActivity;
 import io.github.muntashirakon.AppManager.utils.LangUtils;
 
 public final class AppearanceUtils {
@@ -83,12 +70,20 @@ public final class AppearanceUtils {
         AppearanceOptions options = new AppearanceOptions();
         options.locale = LangUtils.getFromPreference(context);
         options.layoutDirection = Prefs.Appearance.getLayoutDirection();
-        // Fork (+123): the black-yellow theme everywhere, and never the wallpaper's colours.
-        options.theme = transparent ? R.style.AppTheme_YellowOnBlack_Transparent : R.style.AppTheme_YellowOnBlack;
-        options.nightMode = Prefs.Appearance.getNightMode();
+        options.theme = MaterialAppearance.theme(context, transparent, false);
+        options.nightMode = MaterialAppearance.effectiveNightMode(context);
         ContextThemeWrapper newCtx = new ContextThemeWrapper(context, options.theme);
         newCtx.applyOverrideConfiguration(createOverrideConfiguration(context, options));
         io.github.muntashirakon.AppManager.utils.ForkPalette.apply(newCtx);
+        // Loader failure is a supported fail-closed legacy route. Rebuild the wrapper with
+        // the effective theme and configuration rather than returning mixed-skin resources.
+        if (options.theme != MaterialAppearance.theme(context, transparent, false)) {
+            options.theme = MaterialAppearance.theme(context, transparent, false);
+            options.nightMode = MaterialAppearance.effectiveNightMode(context);
+            newCtx = new ContextThemeWrapper(context, options.theme);
+            newCtx.applyOverrideConfiguration(createOverrideConfiguration(context, options));
+            io.github.muntashirakon.AppManager.utils.ForkPalette.apply(newCtx);
+        }
         return newCtx;
     }
 
@@ -120,7 +115,9 @@ public final class AppearanceUtils {
     public static void init(@NonNull Application application) {
         // Fork (+123): the settable colour roles, laid over the application's own resources
         // (toasts, services) here and over each activity's before it is created.
+        MaterialAppearance.migrate(application);
         io.github.muntashirakon.AppManager.utils.ForkPalette.apply(application);
+        AppCompatDelegate.setDefaultNightMode(MaterialAppearance.effectiveNightMode(application));
         application.registerActivityLifecycleCallbacks(new ActivityAppearanceCallback());
         application.registerComponentCallbacks(new ComponentAppearanceCallback(application));
         applyOnlyLocale(application);
@@ -135,100 +132,81 @@ public final class AppearanceUtils {
      * all the active activities.
      */
     public static void applyConfigurationChangesToActivities() {
-        for (WeakReference<Activity> activityRef : sActivityReferences.values()) {
+        for (WeakReference<Activity> activityRef : new java.util.ArrayList<>(sActivityReferences.values())) {
             Activity activity = activityRef.get();
-            if (activity != null) {
+            if (activity != null && !(activity instanceof io.github.muntashirakon.AppManager.editor.CodeEditorActivity)
+                    && !activity.isFinishing() && !activity.isDestroyed()) {
                 ActivityCompat.recreate(activity);
             }
         }
     }
 
-    /**
-     * Fork (白い熊, +104): whether a view's context belongs to a black-yellow activity — for code
-     * that draws inside a popup or a dialog and only has a wrapped context to go by.
-     */
+    /** Rebuild only appearance; retain the original color, font, layout and action preferences. */
+    public static void applyAppearanceChanges() {
+        io.github.muntashirakon.AppManager.utils.ForkPalette.invalidate();
+        int mode = Prefs.Appearance.getNightMode();
+        if (AppCompatDelegate.getDefaultNightMode() != mode) {
+            // AppCompat already recreates activities when the effective night configuration
+            // changes. The generation check on resume also covers a same-uiMode skin switch.
+            AppCompatDelegate.setDefaultNightMode(mode);
+            for (WeakReference<Activity> ref : new java.util.ArrayList<>(sActivityReferences.values())) {
+                Activity activity = ref.get();
+                if (activity != null && activity.hasWindowFocus()) {
+                    activity.getWindow().getDecorView().post(() -> recreateStale(activity));
+                }
+            }
+        } else {
+            applyConfigurationChangesToActivities();
+        }
+    }
+
+    private static void recreateStale(@NonNull Activity activity) {
+        // The editor deliberately handles configuration changes itself to retain unsaved text.
+        // It adopts a newly selected skin on its next open, not by destroying an edit session.
+        if (!(activity instanceof io.github.muntashirakon.AppManager.editor.CodeEditorActivity)
+                && !activity.isFinishing() && !activity.isDestroyed()
+                && io.github.muntashirakon.AppManager.utils.ForkPalette.isStale(activity)) {
+            ActivityCompat.recreate(activity);
+        }
+    }
+
+    /** Original menu styling follows the selected application skin, including wrapped contexts. */
     public static boolean isYellowOnBlack(@Nullable Context context) {
         for (int i = 0; i < 12 && context != null; i++) {
-            if (context instanceof Activity) {
-                return ActivityAppearanceCallback.isYellowOnBlackActivity((Activity) context);
-            }
-            if (!(context instanceof android.content.ContextWrapper)) return false;
-            context = ((android.content.ContextWrapper) context).getBaseContext();
+            if (context instanceof Activity) return MaterialAppearance.useOriginal(context);
+            if (!(context instanceof ContextWrapper)) return false;
+            context = ((ContextWrapper) context).getBaseContext();
         }
         return false;
+    }
+
+    /** Called before onCreate/inflation for the common activity base and special app windows. */
+    public static void applyActivityAppearance(@NonNull Activity activity, boolean transparent, boolean floating) {
+        io.github.muntashirakon.AppManager.utils.ForkPalette.apply(activity);
+        int theme = MaterialAppearance.theme(activity, transparent, floating);
+        activity.setTheme(theme);
+        // setTheme alone merges into the manifest theme; remove stale attributes of the other skin.
+        Resources.Theme fresh = activity.getResources().newTheme();
+        fresh.applyStyle(theme, true);
+        activity.getTheme().setTo(fresh);
     }
 
     private static class ActivityAppearanceCallback implements Application.ActivityLifecycleCallbacks {
         @Override
         public void onActivityPreCreated(@NonNull Activity activity, @Nullable Bundle savedInstanceState) {
-            boolean yellowOnBlack = isYellowOnBlackActivity(activity);
-            // Fork (+123): before setTheme and before anything is inflated.
-            io.github.muntashirakon.AppManager.utils.ForkPalette.apply(activity);
             if (activity instanceof PerProcessActivity) {
-                int theme;
-                if (yellowOnBlack) {
-                    // Fork-specific yellow palette on a pure-black background.
-                    // Dispatched here because this callback fires before the
-                    // activity's onCreate, and setting android:theme in the
-                    // manifest would otherwise be wiped by the generic
-                    // getAppTheme() call in the else branch.
-                    // Fork (白い熊, +081): the VirusTotal report is a framed dialog — same
-                    // palette, translucent window.
-                    theme = activity instanceof io.github.muntashirakon.AppManager.scanner.vt.VtReportActivity
-                            ? R.style.AppTheme_YellowOnBlack_Floating
-                            // Fork (+123): every upstream screen that asks for a see-through window.
-                            : ((PerProcessActivity) activity).getTransparentBackground()
-                            ? R.style.AppTheme_YellowOnBlack_Transparent
-                            // Fork (白い熊, +085): the installer's dialogs, on a see-through window.
-                            : activity instanceof io.github.muntashirakon.AppManager.apk.installer.PackageInstallerActivity
-                            ? R.style.AppTheme_YellowOnBlack_Transparent
-                            : R.style.AppTheme_YellowOnBlack;
-                } else {
-                    boolean transparentBackground = ((PerProcessActivity) activity).getTransparentBackground();
-                    theme = transparentBackground
-                            ? Prefs.Appearance.getTransparentAppTheme()
-                            : Prefs.Appearance.getAppTheme();
-                }
-                activity.setTheme(theme);
+                boolean floating = activity instanceof io.github.muntashirakon.AppManager.scanner.vt.VtReportActivity;
+                boolean transparent = ((PerProcessActivity) activity).getTransparentBackground()
+                        || activity instanceof io.github.muntashirakon.AppManager.apk.installer.PackageInstallerActivity;
+                applyActivityAppearance(activity, transparent, floating);
+            } else {
+                // SplashActivity and KeyStoreActivity choose their dedicated themes before super.
+                io.github.muntashirakon.AppManager.utils.ForkPalette.apply(activity);
             }
-            // Fork LANDMINE (白い熊, measured on a Motorola razr 40 ultra, Android 15,
-            // 2026-08-01): dynamic colour OVERWRITES the palette we just pinned.
-            // DynamicColors rewrites colorPrimary / colorSurface / colorOnSurface
-            // from the wallpaper, so a fresh install rendered white-on-green
-            // instead of yellow-on-black — the fork's entire look, gone.
-            //
-            // It hid for a long time because applyToActivityIfAvailable is a
-            // no-op wherever the platform does not offer dynamic colour: on the
-            // Mate XT (EMUI) it never fired, so the theme survived and the bug
-            // only appeared on a phone that supports Material You. Do not
-            // "restore" this call for the fork's own screens.
-            //
-            // It is also the clobber behind the dialog-theming landmine: the
-            // yellow-on-black dialog overlay has to be passed explicitly at every
-            // call site precisely because this wiped materialAlertDialogTheme.
-            if (!yellowOnBlack) {
-                // Theme must be set first because the method below will add dynamic attributes to the theme
-                DynamicColors.applyToActivityIfAvailable(activity);
-            }
-        }
-
-        /**
-         * Activities whose contents should render as yellow text and icons on
-         * a pure-black background. Add new entries here (single instanceof
-         * line per activity) as more screens are converted.
-         */
-        private static boolean isYellowOnBlackActivity(@NonNull Activity activity) {
-            // Fork (白い熊, +123): every screen. The list of sixteen that used to stand here is
-            // gone — "all screens" was the decision, and a screen that is not black-yellow no
-            // longer exists, so a new activity needs no line anywhere.
-            return true;
         }
 
         @Override
         public void onActivityCreated(@NonNull Activity activity, @Nullable Bundle savedInstanceState) {
-            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
-                onActivityPreCreated(activity, savedInstanceState);
-            }
             Window window = activity.getWindow();
             WindowCompat.setDecorFitsSystemWindows(window, false);
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) {
@@ -239,8 +217,11 @@ public final class AppearanceUtils {
         @Override
         public void onActivityPostCreated(@NonNull Activity activity, @Nullable Bundle savedInstanceState) {
             applyOnlyLocale(activity);
-            AppCompatDelegate.setDefaultNightMode(Prefs.Appearance.getNightMode());
-
+            int effective = MaterialAppearance.effectiveNightMode(activity);
+            if (AppCompatDelegate.getDefaultNightMode() != effective) {
+                // A wrapper/secondary window may have discovered a loader failure after init.
+                AppCompatDelegate.setDefaultNightMode(effective);
+            }
             sActivityReferences.put(activity.hashCode(), new WeakReference<>(activity));
             // Fork (白い熊, 2026-11-27): the long-press hint of every icon, in our own roles.
             io.github.muntashirakon.AppManager.utils.ForkTooltips.watch(activity);
@@ -253,9 +234,7 @@ public final class AppearanceUtils {
         @Override
         public void onActivityResumed(@NonNull Activity activity) {
             // Fork (+123): a colour role changed while this screen was in the back stack.
-            if (io.github.muntashirakon.AppManager.utils.ForkPalette.isStale(activity)) {
-                activity.recreate();
-            }
+            recreateStale(activity);
         }
 
         @Override
@@ -293,6 +272,7 @@ public final class AppearanceUtils {
         @Override
         public void onConfigurationChanged(@NonNull Configuration newConfig) {
             applyOnlyLocale(mApplication);
+            io.github.muntashirakon.AppManager.utils.ForkPalette.apply(mApplication);
         }
 
         @Override

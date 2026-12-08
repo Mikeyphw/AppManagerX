@@ -2064,6 +2064,12 @@ public class FontsPreferences extends Fragment {
         // --- Per-element colours (fork) ---
         // The font preview reflects the element's primary (first) colour role.
         final LinearLayoutCompat colorRows = element.findViewById(R.id.color_rows);
+        if (!io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance.useOriginal(requireContext())
+                && cat.colors.length > 0) {
+            android.widget.TextView notice = new android.widget.TextView(requireContext());
+            notice.setText(R.string.amx_original_colors_notice);
+            colorRows.addView(notice);
+        }
         final Runnable previewColor = () -> {
             if (cat.colors.length > 0) {
                 preview.setTextColor(ColorPrefs.getColor(requireContext(), cat.colors[0].key));
@@ -2085,7 +2091,7 @@ public class FontsPreferences extends Fragment {
         if (spec.label != null) label.setText(spec.label);
         else label.setText(spec.labelRes);
         final Runnable refresh = () -> {
-            int color = ColorPrefs.getColor(requireContext(), spec.key);
+            int color = ColorPrefs.getStoredColor(requireContext(), spec.key);
             swatch.setBackground(swatchDrawable(color));
             value.setText(ColorPrefs.isSet(requireContext(), spec.key)
                     ? hex(color) : getString(R.string.pref_color_default));
@@ -2148,7 +2154,7 @@ public class FontsPreferences extends Fragment {
         final AppCompatTextView bVal = body.findViewById(R.id.cp_blue_val);
         final int[] argb = new int[4];
         final boolean[] updating = {false};
-        int current = ColorPrefs.getColor(requireContext(), spec.key);
+        int current = ColorPrefs.getStoredColor(requireContext(), spec.key);
         hexInput.setText(hex(current));
         preview.setBackground(swatchDrawable(current));
         argb[0] = Color.alpha(current);

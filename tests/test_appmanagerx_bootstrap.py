@@ -594,6 +594,79 @@ class BootstrapTests(unittest.TestCase):
         if ci.git(ROOT, 'ls-files', '--', witness) or os.environ.get('GITHUB_ACTIONS') == 'true':
             self.assertIn(('app', 'io.github.muntashirakon.AppManager.main.MaterialDialogsMenusTest'), ci.roster(ROOT))
 
+    def test_application_material_theme_resource_contract(self):
+        root = ET.parse(ROOT / 'app/src/main/res/values/amx_app_theme.xml').getroot()
+        styles = {e.attrib['name']: e for e in root.findall('style')}
+        def values(name):
+            e = styles[name]
+            result = values(e.attrib['parent']) if e.attrib['parent'] in styles else {}
+            result.update({item.attrib['name']: item.text for item in e.findall('item')})
+            return result
+        def luminance(color):
+            channels = [int(color[i:i+2], 16) / 255 for i in (1, 3, 5)]
+            return sum(w * (v / 12.92 if v <= .04045 else ((v + .055) / 1.055) ** 2.4)
+                       for w, v in zip((.2126, .7152, .0722), channels))
+        for mode in ('Light', 'Dark', 'Black'):
+            name = 'AppTheme.AmxMaterial.' + mode
+            theme = values(name)
+            self.assertEqual(theme['materialFullScreenAlertDialogTheme'], '@style/' + name)
+            self.assertEqual(theme['android:windowLightStatusBar'], 'true' if mode == 'Light' else 'false')
+            self.assertEqual(theme['android:windowLightNavigationBar'], 'true' if mode == 'Light' else 'false')
+            self.assertEqual(theme['forkBottomSheetBorderDrawable'], '@null')
+            for fg, bg in (('colorOnSurface', 'colorSurface'), ('colorOnSurfaceVariant', 'colorSurface'),
+                           ('colorPrimary', 'colorSurface'), ('colorOnPrimary', 'colorPrimary'),
+                           ('colorOnPrimaryContainer', 'colorPrimaryContainer'), ('colorError', 'colorSurface'),
+                           ('colorOnError', 'colorError'), ('colorOnErrorContainer', 'colorErrorContainer'),
+                           ('colorOnSurfaceInverse', 'colorSurfaceInverse'), ('colorOnSurface', 'colorSurfaceContainer')):
+                low, high = sorted((luminance(theme[fg]), luminance(theme[bg])))
+                self.assertGreaterEqual((high + .05) / (low + .05), 4.5, (mode, fg, bg))
+            self.assertEqual(values(name + '.Transparent')['android:windowBackground'], '@android:color/transparent')
+            self.assertEqual(values(name + '.Floating')['android:windowIsTranslucent'], 'true')
+            self.assertEqual(values('AppTheme.AmxSplash.' + mode)['postSplashScreenTheme'], '@style/' + name)
+        self.assertEqual(values('AppTheme.AmxMaterial.Black')['colorSurface'], '#000000')
+        java = ROOT / 'app/src/main/java/io/github/muntashirakon/AppManager'
+        palette = (java / 'utils/appearance/MaterialPalette.java').read_text()
+        attrs = set(re.findall(r'case "([^"\n]+)":', palette.split('Integer attribute', 1)[1]))
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / 'generated'
+            subprocess.run(['python3', '-B', str(ROOT / 'tools/fork_colour_roles.py'), '--out', str(out)],
+                           cwd=ROOT, check=True, capture_output=True)
+            generated = (out / 'java/io/github/muntashirakon/AppManager/utils/ForkItemRoles.java').read_text()
+            mapped = re.findall(r'new ForkPalette.Item\([^\n]+, "([^"]+)"\)', generated)
+            self.assertGreater(len(mapped), 50)
+            self.assertFalse(set(mapped) - attrs, sorted(set(mapped) - attrs))
+
+    def test_application_appearance_migration_and_original_preservation(self):
+        java = ROOT / 'app/src/main/java/io/github/muntashirakon/AppManager'
+        policy = (java / 'utils/appearance/MaterialAppearance.java').read_text()
+        backup = (java / 'settings/SettingsBackupManager.java').read_text()
+        self.assertIn('PREF_FILE = "shiroikuma_main_layout"', policy)
+        self.assertIn('"shiroikuma_main_layout"', backup.split('APPEARANCE_PREFS =', 1)[1].split('MONITOR_PREFS', 1)[0])
+        self.assertIn('"shiroikuma_colors"', backup.split('APPEARANCE_PREFS =', 1)[1].split('MONITOR_PREFS', 1)[0])
+        migration = policy.split('public static void migrate', 1)[1].split('public static void setNightMode', 1)[0]
+        for key in ('ORIGINAL', 'NIGHT', 'BLACK'):
+            self.assertIn('if (!store.contains(' + key + '))', migration)
+        self.assertNotIn('.clear()', migration)
+        self.assertIn('MODE_NIGHT_FOLLOW_SYSTEM', policy)
+        self.assertIn('MODE_NIGHT_AUTO_BATTERY', policy)
+        self.assertIn('Build.VERSION_CODES.R && !sLoaderUnavailable', policy)
+        fork = (java / 'utils/ForkPalette.java').read_text()
+        self.assertIn('MaterialAppearance.markLoaderUnavailable()', fork)
+        self.assertIn('res.removeLoaders((ResourcesLoader) old)', fork)
+        self.assertNotIn('clearLoaders()', fork)
+        colors = (java / 'fonts/ColorPrefs.java').read_text()
+        self.assertIn('palette == null) return getStoredColor', colors)
+        self.assertIn('ColorPrefs.getStoredColor', (java / 'fonts/FontsPreferences.java').read_text())
+        settings = ET.parse(ROOT / 'app/src/main/res/xml/preferences_appearance.xml').getroot()
+        app = '{http://schemas.android.com/apk/res-auto}'
+        switch = next(e for e in settings.iter('SwitchPreferenceCompat') if e.get(app + 'key') == 'amx_original_skin')
+        self.assertEqual(switch.get(app + 'persistent'), 'false')
+        for name in ('MaterialPaletteTest', 'MaterialAppearanceTest'):
+            witness = 'app/src/test/java/io/github/muntashirakon/AppManager/utils/appearance/' + name + '.java'
+            self.assertTrue(ci.JAVA_TEST.search((ROOT / witness).read_text()))
+            if ci.git(ROOT, 'ls-files', '--', witness) or os.environ.get('GITHUB_ACTIONS') == 'true':
+                self.assertIn(('app', 'io.github.muntashirakon.AppManager.utils.appearance.' + name), ci.roster(ROOT))
+
     def test_role_generator_runs_on_source_without_mutating_it(self):
         src = ROOT/'app/src/main/res'
         def files_hash(root):
