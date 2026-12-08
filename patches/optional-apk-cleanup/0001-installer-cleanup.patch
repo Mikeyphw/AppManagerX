@@ -1,3 +1,38 @@
+diff --git a/app/src/main/cpp/io_github_muntashirakon_compat_system_OsCompat.cpp b/app/src/main/cpp/io_github_muntashirakon_compat_system_OsCompat.cpp
+index c3d371488d1c448d02b45bffa1aaa58b6320288b..f21a1431ed3e61aef61a72e25d712f8bfbd6d60a 100644
+--- a/app/src/main/cpp/io_github_muntashirakon_compat_system_OsCompat.cpp
++++ b/app/src/main/cpp/io_github_muntashirakon_compat_system_OsCompat.cpp
+@@ -8,6 +8,8 @@
+ #include <stdlib.h>
+ #include <fcntl.h>
+ #include <sys/stat.h>
++#include <limits.h>
++#include <string.h>
+
+ #include "io_github_muntashirakon_compat_system_OsCompat.h"
+
+@@ -372,3 +374,21 @@ JNIEXPORT void JNICALL Java_io_github_muntashirakon_compat_system_OsCompat_setNa
+     env->SetStaticIntField(osCompatClass, at_fdcwd, AT_FDCWD);
+     env->SetStaticIntField(osCompatClass, at_symlink_nofollow, AT_SYMLINK_NOFOLLOW);
+ }
++
++// Optional installer cleanup: ordinary process permissions, never remove/rmdir.
++// Use raw UTF-8 bytes rather than JNI modified UTF-8 for filesystem paths.
++extern "C" JNIEXPORT jboolean JNICALL
++Java_io_github_muntashirakon_AppManager_apk_installer_OriginalApkDeletion_nativeUnlinkRegularFile(
++        JNIEnv *env, jclass, jbyteArray bytes) {
++    if (bytes == nullptr) return JNI_FALSE;
++    jsize length = env->GetArrayLength(bytes);
++    if (length <= 0 || length >= PATH_MAX) return JNI_FALSE;
++    char path[PATH_MAX];
++    env->GetByteArrayRegion(bytes, 0, length, reinterpret_cast<jbyte *>(path));
++    if (env->ExceptionCheck() || path[0] != '/' || memchr(path, '\0', length)) return JNI_FALSE;
++    path[length] = '\0';
++    struct stat info;
++    if (lstat(path, &info) != 0 || !S_ISREG(info.st_mode)) return JNI_FALSE;
++    // unlink never deletes a directory even if the target changes after lstat.
++    return unlink(path) == 0 ? JNI_TRUE : JNI_FALSE;
++}
 diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/apk/CachedApkSource.java b/app/src/main/java/io/github/muntashirakon/AppManager/apk/CachedApkSource.java
 index 77c5896861e06996b7fff11e58517a67111def10..367d50c5a1cea65ca1c2e2c3b07b884e4b33330e 100644
 --- a/app/src/main/java/io/github/muntashirakon/AppManager/apk/CachedApkSource.java
@@ -367,10 +402,10 @@ index 76ac652ec32b8cadc5a0b9741b066478deb35cf5..2f1ef83b71e69c92fc132df496fd9bce
  }
 diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/apk/installer/OriginalApkDeletion.java b/app/src/main/java/io/github/muntashirakon/AppManager/apk/installer/OriginalApkDeletion.java
 new file mode 100644
-index 0000000000000000000000000000000000000000..5b45f568cd1f9dd0789e4a7a029b3fcb917c7cdc
+index 0000000000000000000000000000000000000000..278bcf17fef842844781f11da0d944e601f1e6cc
 --- /dev/null
 +++ b/app/src/main/java/io/github/muntashirakon/AppManager/apk/installer/OriginalApkDeletion.java
-@@ -0,0 +1,159 @@
+@@ -0,0 +1,179 @@
 +// SPDX-License-Identifier: GPL-3.0-or-later
 +package io.github.muntashirakon.AppManager.apk.installer;
 +
@@ -384,11 +419,15 @@ index 0000000000000000000000000000000000000000..5b45f568cd1f9dd0789e4a7a029b3fcb
 +import android.system.Os;
 +import android.system.OsConstants;
 +
++import androidx.annotation.Keep;
 +import androidx.annotation.NonNull;
 +import androidx.annotation.Nullable;
 +
 +import java.io.File;
 +import java.io.IOException;
++import java.nio.ByteBuffer;
++import java.nio.CharBuffer;
++import java.nio.charset.StandardCharsets;
 +import java.util.Locale;
 +
 +import io.github.muntashirakon.AppManager.apk.ApkSource;
@@ -397,6 +436,7 @@ index 0000000000000000000000000000000000000000..5b45f568cd1f9dd0789e4a7a029b3fcb
 +import io.github.muntashirakon.AppManager.logs.Log;
 +
 +/** Deletes only an explicitly user-selected *original* archive after install success. */
++@Keep
 +public final class OriginalApkDeletion {
 +    private static final String TAG = "OriginalApkDeletion";
 +
@@ -473,8 +513,7 @@ index 0000000000000000000000000000000000000000..5b45f568cd1f9dd0789e4a7a029b3fcb
 +                // recurse into directories even if the target changes after the check.
 +                if (!OsConstants.S_ISREG(Os.lstat(uri.getPath()).st_mode)
 +                        || !OsConstants.S_ISREG(Os.lstat(source.getPath()).st_mode)) return false;
-+                Os.unlink(source.getPath());
-+                return true;
++                return unlinkRegularFile(source.getPath());
 +            }
 +            if (ContentResolver.SCHEME_CONTENT.equals(uri.getScheme())) {
 +                // A provider may represent an arbitrary sensitive file. Verify its name first.
@@ -491,6 +530,22 @@ index 0000000000000000000000000000000000000000..5b45f568cd1f9dd0789e4a7a029b3fcb
 +        }
 +        return false;
 +    }
++
++    // Strict UTF-8 avoids JNI modified-UTF-8 path corruption, including supplementary characters.
++    private static boolean unlinkRegularFile(@NonNull String path) throws IOException {
++        ByteBuffer encoded = StandardCharsets.UTF_8.newEncoder().encode(CharBuffer.wrap(path));
++        byte[] bytes = new byte[encoded.remaining()];
++        encoded.get(bytes);
++        try {
++            System.loadLibrary("am");
++            return nativeUnlinkRegularFile(bytes);
++        } catch (LinkageError e) {
++            Log.w(TAG, "Native original APK deletion unavailable", e);
++            return false;
++        }
++    }
++
++    private static native boolean nativeUnlinkRegularFile(byte[] path);
 +
 +    @Nullable
 +    private static Uri normalizedOriginalUri(@NonNull Uri source) {

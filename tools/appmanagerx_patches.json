@@ -6,6 +6,16 @@
       "patches": [
         {
           "changes": {
+            "app/src/main/cpp/io_github_muntashirakon_compat_system_OsCompat.cpp": {
+              "after": {
+                "blob": "f21a1431ed3e61aef61a72e25d712f8bfbd6d60a",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "c3d371488d1c448d02b45bffa1aaa58b6320288b",
+                "mode": "100644"
+              }
+            },
             "app/src/main/java/io/github/muntashirakon/AppManager/apk/CachedApkSource.java": {
               "after": {
                 "blob": "367d50c5a1cea65ca1c2e2c3b07b884e4b33330e",
@@ -48,7 +58,7 @@
             },
             "app/src/main/java/io/github/muntashirakon/AppManager/apk/installer/OriginalApkDeletion.java": {
               "after": {
-                "blob": "5b45f568cd1f9dd0789e4a7a029b3fcb917c7cdc",
+                "blob": "278bcf17fef842844781f11da0d944e601f1e6cc",
                 "mode": "100644"
               },
               "before": null
@@ -162,7 +172,7 @@
             }
           },
           "file": "patches/optional-apk-cleanup/0001-installer-cleanup.patch",
-          "sha256": "062a59ddf9c093e5a8504d66ce04f555f75dd588a0bef4c3e1e6699c1f5632c5"
+          "sha256": "04e1d75510f1522c67e9dc093388ffbdaafe7efb3f589f27af963c31512bbc09"
         }
       ]
     }

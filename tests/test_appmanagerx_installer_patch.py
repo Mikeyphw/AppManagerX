@@ -23,8 +23,9 @@ LAYOUT = 'app/src/main/res/layout/dialog_installer.xml'
 STRINGS = 'app/src/main/res/values/strings.xml'
 SETTINGS = 'app/src/main/res/xml/preferences_installer.xml'
 PAYLOAD = 'patches/optional-apk-cleanup/0001-installer-cleanup.patch'
+NATIVE = 'app/src/main/cpp/io_github_muntashirakon_compat_system_OsCompat.cpp'
 FEATURE = 'optional-apk-cleanup'
-EXPECTED = {JAVA + 'apk/CachedApkSource.java', JAVA + 'fm/FmProvider.java',
+EXPECTED = {NATIVE, JAVA + 'apk/CachedApkSource.java', JAVA + 'fm/FmProvider.java',
             JAVA + 'settings/Prefs.java', JAVA + 'utils/AppPref.java', LAYOUT, STRINGS, SETTINGS,
             TEST + 'InstallerOptionsTest.java', TEST + 'OriginalApkDeletionTest.java'} | {
                 INSTALL + name + '.java' for name in ('ApkQueueItem', 'InstallerDialogHelper',
@@ -78,7 +79,7 @@ class InstallerPatchTests(unittest.TestCase):
         return sync.git(cls.store, 'cat-file', 'blob', cls.entries[path]['blob']).stdout.decode('utf-8')
 
     def test_exact_reviewed_inventory_and_payload(self):
-        self.assertEqual(len(EXPECTED), 16)
+        self.assertEqual(len(EXPECTED), 17)
         self.assertTrue(self.feature['default'])
         self.assertEqual(hashlib.sha256((ROOT / PAYLOAD).read_bytes()).hexdigest(), self.patch['sha256'])
         self.assertEqual(set(sync.paths(self.store, self.result['base_tree'], self.result['candidate_tree'])), EXPECTED)
@@ -163,7 +164,18 @@ class InstallerPatchTests(unittest.TestCase):
         self.assertIn('result == PackageInstallerCompat.STATUS_SUCCESS', engine)
         self.assertIn('options.isDeleteApkAfterInstall() && isEligible(item)', engine)
         self.assertIn('item.isInstallExisting() || !item.isDeleteSourceEligible()', engine)
-        self.assertIn('Os.unlink(source.getPath());', engine)
+        self.assertNotIn('Os.unlink(', engine)
+        self.assertIn('return unlinkRegularFile(source.getPath());', engine)
+        self.assertIn('StandardCharsets.UTF_8.newEncoder()', engine)
+        self.assertIn('System.loadLibrary("am");', engine)
+        self.assertIn('catch (LinkageError e)', engine)
+        self.assertIn('@Keep\npublic final class OriginalApkDeletion', engine)
+        native = self.text(NATIVE).split('Java_io_github_muntashirakon_AppManager_apk_installer_OriginalApkDeletion_nativeUnlinkRegularFile(')[1]
+        self.assertIn('!S_ISREG(info.st_mode)', native)
+        self.assertIn('memchr(path,', native)
+        self.assertIn('return unlink(path) == 0 ? JNI_TRUE : JNI_FALSE;', native)
+        self.assertNotIn('remove(path)', native)
+        self.assertNotIn('rmdir(path)', native)
         self.assertIn('Os.lstat(uri.getPath())', engine)
         self.assertNotIn('Paths.get(', engine)
         self.assertNotIn('target.delete()', engine)

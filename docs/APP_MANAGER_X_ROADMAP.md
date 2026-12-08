@@ -352,7 +352,9 @@ matched against the authenticated PR blob identities, including its nullable
 MIME restoration fix. The three historical workflow changes are excluded.
 The single atomic payload is `patches/optional-apk-cleanup/0001-installer-cleanup.patch`;
 its exact current preimages and adapted postimages are in the catalog. No
-historical feature commits are merged into `custom`. The ordinary source
+historical feature commits are merged into `custom`. HF02 adds one native
+implementation path to the optional payload (17 paths total), without altering
+the unpatched Android source. The ordinary source
 remains byte-identical under `app/` and `libcore/ui/` to M05.
 
 The feature is selected in the default *patched* build, but deletion is
@@ -367,7 +369,8 @@ Only successful installs with an explicit queued choice and eligible original
 source can attempt deletion; cancelled or failed installs, install-existing,
 unsafe paths, old history replay and missing queued options are excluded. Known
 later queue entries referencing the same archive defer cleanup. File removal
-uses the application's ordinary permission context and non-recursive `Os.unlink`,
+uses the application's ordinary permission context and non-recursive POSIX
+`unlink` through the existing `libam` JNI library (public-SDK compatible HF02),
 not the privileged file-manager backend, and refuses nonregular files and
 final symlinks. External content providers are checked for an archive name and
 non-directory MIME type and must permit deletion. A refused cleanup preserves
