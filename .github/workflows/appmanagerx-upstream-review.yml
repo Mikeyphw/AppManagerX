@@ -1,0 +1,34 @@
+name: AppManagerX Upstream Review
+
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: appmanagerx-upstream-review
+  cancel-in-progress: false
+
+jobs:
+  review:
+    if: github.repository == 'Mikeyphw/AppManagerX' && github.ref == 'refs/heads/custom'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6 (Node 24)
+        with:
+          persist-credentials: false
+      - name: Inspect exact upstream ancestry and merge candidate
+        env:
+          EXPECTED_CUSTOM: ${{ github.sha }}
+        run: python3 -B tools/appmanagerx_sync.py --expected-custom "$EXPECTED_CUSTOM" > "$RUNNER_TEMP/appmanagerx-upstream-review.json"
+      - name: Retain review or refusal report
+        if: ${{ always() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6 (Node 24)
+        with:
+          name: appmanagerx-upstream-review-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/appmanagerx-upstream-review.json
+          if-no-files-found: error

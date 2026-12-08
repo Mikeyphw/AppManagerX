@@ -1,0 +1,6 @@
+{
+  "schema": "appmanagerx.upstream-policy.v1",
+  "upstream": "https://github.com/ShiroiKuma0/shiroikuma-oyokanri.git",
+  "reviewed_custom": "ab3dc8f01bede9a0e9ef0da33ce4ec59ac6b0278",
+  "reviewed_master": "dc4154f4c04399602895f31f9390bb66b25ea8a0"
+}

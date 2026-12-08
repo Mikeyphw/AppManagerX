@@ -16,13 +16,14 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6 (Node 24)
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Local source contract
         run: python3 -B -m unittest tests.test_appmanagerx_bootstrap -v
   build:
     needs: source
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6 (Node 24)
         with:
@@ -51,22 +52,65 @@ jobs:
           packages: 'platforms;android-36 build-tools;36.1.0 platform-tools'
       - name: Verify Android SDK
         run: python3 -B tools/appmanagerx_ci.py sdk
-      - name: Full upstream JVM tests and preview APK
-        run: ./gradlew --no-daemon --no-parallel :app:assembleDebug test
+      - name: Verify packaged manifest analyzer before Gradle
+        run: python3 -B -c 'from tools.appmanagerx_release_identity import sdk_analyzer; print(sdk_analyzer())'
+      - name: Stage exact patched checkout before either build
+        run: python3 -B tools/appmanagerx_dual_build.py stage --source "$GITHUB_WORKSPACE" --patched "$RUNNER_TEMP/amx-patched"
+      - name: Verify automation caller policy in both build selections
+        run: |
+          python3 -B tests/probe_appmanagerx_automation.py --root "$GITHUB_WORKSPACE" &&
+          python3 -B tests/probe_appmanagerx_automation.py --root "$RUNNER_TEMP/amx-patched"
+      - name: Full upstream JVM tests and unpatched preview APK
+        run: ./gradlew --no-daemon --no-parallel --no-build-cache :app:assembleDebug test :app:assembleRelease
       - name: Verify APK and embedded privileged server payloads
         id: preview
         shell: bash
         run: |
           python3 -B tools/appmanagerx_ci.py preview app/build/outputs/apk/debug "$GITHUB_OUTPUT" "$ANDROID_HOME/build-tools/36.1.0/apksigner"
+      - name: Full JVM tests and patched preview APK
+        working-directory: ${{ runner.temp }}/amx-patched
+        run: ./gradlew --no-daemon --no-parallel --no-build-cache :app:assembleDebug test :app:assembleRelease
+      - name: Verify patched APK and embedded privileged server payloads
+        id: patched_preview
+        working-directory: ${{ runner.temp }}/amx-patched
+        run: python3 -B tools/appmanagerx_ci.py preview app/build/outputs/apk/debug "$GITHUB_OUTPUT" "$ANDROID_HOME/build-tools/36.1.0/apksigner"
+      - name: Require both exact build trees and complete JVM and APK evidence
+        run: python3 -B tools/appmanagerx_dual_build.py qualify --source "$GITHUB_WORKSPACE" --patched "$RUNNER_TEMP/amx-patched" --kind tests --signer "$ANDROID_HOME/build-tools/36.1.0/apksigner" --output "$RUNNER_TEMP/amx-dual-tests.json"
+      - name: Require actual packaged release manifests in both variants
+        run: python3 -B tools/appmanagerx_dual_build.py qualify --source "$GITHUB_WORKSPACE" --patched "$RUNNER_TEMP/amx-patched" --kind release --output "$RUNNER_TEMP/amx-dual-release-identity.json"
+      - name: Upload release identity evidence (not APK distribution)
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6 (Node 24)
+        with:
+          name: AppManagerX-dual-release-identity-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/amx-dual-release-identity.json
+          if-no-files-found: error
       - name: Upload unit test reports
         if: ${{ always() }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6 (Node 24)
         with:
           name: unitTestResults
           path: '**/build/test-results/**/TEST-*.xml'
-      - name: Upload development preview APK
+      - name: Upload patched unit test reports
+        if: ${{ always() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6 (Node 24)
+        with:
+          name: unitTestResults-patched
+          path: '${{ runner.temp }}/amx-patched/**/build/test-results/**/TEST-*.xml'
+      - name: Upload source-bound dual build receipt
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6 (Node 24)
+        with:
+          name: AppManagerX-dual-tests-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/amx-dual-tests.json
+          if-no-files-found: error
+      - name: Upload unpatched development preview APK
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6 (Node 24)
+        with:
+          name: AppManagerX-preview-arm64-v8a-unpatched
+          path: ${{ steps.preview.outputs.apk_path }}
+          if-no-files-found: error
+      - name: Upload default patched development preview APK
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6 (Node 24)
         with:
           name: AppManagerX-preview-arm64-v8a
-          path: ${{ steps.preview.outputs.apk_path }}
+          path: ${{ runner.temp }}/amx-patched/${{ steps.patched_preview.outputs.apk_path }}
           if-no-files-found: error

@@ -59,6 +59,19 @@ class BootstrapTests(unittest.TestCase):
         self.assertNotIn('app-arm64-v8a-debug.apk', body)
         self.assertIn('if-no-files-found: error', body)
 
+    def test_source_checkout_retains_history_for_ui_inventory(self):
+        for name in ('tests', 'lint', 'appmanagerx-ci24'):
+            with self.subTest(workflow=name):
+                body = (ROOT / f'.github/workflows/{name}.yml').read_text()
+                source = re.search(r'^  source:\n(.*?)(?=^  [\w-]+:\n|\Z)', body,
+                                   re.MULTILINE | re.DOTALL)
+                self.assertIsNotNone(source)
+                checkout = re.search(r'^      - uses: actions/checkout@[^\n]+\n(.*?)(?=^      - |\Z)',
+                                     source.group(1), re.MULTILINE | re.DOTALL)
+                self.assertIsNotNone(checkout)
+                self.assertRegex(checkout.group(1), r'(?m)^          fetch-depth: 0$')
+                self.assertRegex(checkout.group(1), r'(?m)^          persist-credentials: false$')
+
     def test_manual_ci24_matrix_and_exact_summary(self):
         body = (ROOT / '.github/workflows/appmanagerx-ci24.yml').read_text()
         self.assertIn('workflow_dispatch:', body)
@@ -313,7 +326,7 @@ class BootstrapTests(unittest.TestCase):
                 for name in ('assets/am.jar', 'assets/main.jar'):
                     z.writestr(name, inner.getvalue())
             valid = {'version': 3, 'artifactType': {'type': 'APK', 'kind': 'Directory'},
-                     'applicationId': 'shiroikuma.oyokanri.appmanagerx.debug', 'variantName': 'debug',
+                     'applicationId': 'io.github.muntashirakon.AppManager.appmanagerx.debug', 'variantName': 'debug',
                      'elements': [{'type': 'ONE_OF_MANY', 'filters': [{'filterType': 'ABI', 'value': 'arm64-v8a'}],
                                    'outputFile': apk.name}]}
             metadata.write_text(json.dumps(valid))
@@ -340,6 +353,9 @@ class BootstrapTests(unittest.TestCase):
                     ci.verify_preview(directory, output, signer)
                 self.assertFalse(output.exists())
                 for changed in ({'version': 2}, {'variantName': 'release'}, {'applicationId': 'other'},
+                                {'applicationId': 'shiroikuma.oyokanri.appmanagerx.debug'},
+                                {'applicationId': 'io.github.muntashirakon.AppManager'},
+                                {'applicationId': 'io.github.muntashirakon.AppManager.debug'},
                                 {'artifactType': {'type': 'AAB', 'kind': 'Directory'}}, {'elements': []},
                                 {'elements': valid['elements'] * 2}):
                     with self.subTest(changed=changed):
@@ -381,6 +397,20 @@ class BootstrapTests(unittest.TestCase):
                     ci.verify_preview(directory, output, signer)
                 self.assertFalse(output.exists())
 
+    def test_m07_original_release_id_and_isolated_debug_suffix(self):
+        gradle = (ROOT / 'app/build.gradle').read_text()
+        # Keep a single literal application ID and a single debug suffix.
+        # No flavor or release override is permitted by this source contract.
+        ids = re.findall(r"(?m)^\s*applicationId\s+['\"]([^'\"]+)['\"]\s*$", gradle)
+        suffixes = re.findall(r"(?m)^\s*applicationIdSuffix\s+['\"]([^'\"]+)['\"]\s*$", gradle)
+        self.assertEqual(ids, ['io.github.muntashirakon.AppManager'])
+        self.assertEqual(suffixes, ['.appmanagerx.debug'])
+        self.assertRegex(gradle, r"(?s)defaultConfig\s*\{\s*(?://[^\n]*\n\s*)*applicationId\s+'io\.github\.muntashirakon\.AppManager'")
+        self.assertRegex(gradle, r"(?s)debug\s*\{\s*applicationIdSuffix\s+'\.appmanagerx\.debug'")
+        self.assertIn("namespace 'io.github.muntashirakon.AppManager'", gradle)
+        self.assertNotIn('productFlavors', gradle)
+        self.assertNotIn('shiroikuma.oyokanri', gradle)
+
     def test_compact_row_preserves_binding_contract_and_identity(self):
         res = ROOT / 'app/src/main/res'
         android = '{http://schemas.android.com/apk/res/android}'
@@ -414,7 +444,7 @@ class BootstrapTests(unittest.TestCase):
         self.assertIn('putBoolean(KEY_COMPACT, compact)', prefs)
         self.assertIn('action_compact_rows', (res / 'menu/activity_main_actions.xml').read_text())
         gradle = (ROOT / 'app/build.gradle').read_text()
-        self.assertIn("applicationId 'shiroikuma.oyokanri'", gradle)
+        self.assertIn("applicationId 'io.github.muntashirakon.AppManager'", gradle)
         self.assertIn("applicationIdSuffix '.appmanagerx.debug'", gradle)
         manifest = (ROOT / 'app/src/main/AndroidManifest.xml').read_text()
         for authority in ('file', 'shizuku', 'automation'):
@@ -686,6 +716,32 @@ class BootstrapTests(unittest.TestCase):
             for path in (out/'res/layout').glob('*.xml'):
                 ET.parse(path)
         self.assertEqual(before, files_hash(src))
+
+
+def load_tests(loader, tests, pattern):
+    # Keep the existing Devtool and hosted test entry point, adding the
+    # upstream review fixtures without changing required workflow IDs.
+    from tests import (
+        test_appmanagerx_dual_build,
+        test_appmanagerx_identity,
+        test_appmanagerx_installer_patch,
+        test_appmanagerx_patch_compat,
+        test_appmanagerx_patches,
+        test_appmanagerx_reconcile,
+        test_appmanagerx_release_identity,
+        test_appmanagerx_sync,
+        test_appmanagerx_ui_guard,
+    )
+    tests.addTests(loader.loadTestsFromModule(test_appmanagerx_sync))
+    tests.addTests(loader.loadTestsFromModule(test_appmanagerx_ui_guard))
+    tests.addTests(loader.loadTestsFromModule(test_appmanagerx_patches))
+    tests.addTests(loader.loadTestsFromModule(test_appmanagerx_installer_patch))
+    tests.addTests(loader.loadTestsFromModule(test_appmanagerx_patch_compat))
+    tests.addTests(loader.loadTestsFromModule(test_appmanagerx_dual_build))
+    tests.addTests(loader.loadTestsFromModule(test_appmanagerx_reconcile))
+    tests.addTests(loader.loadTestsFromModule(test_appmanagerx_identity))
+    tests.addTests(loader.loadTestsFromModule(test_appmanagerx_release_identity))
+    return tests
 
 
 if __name__ == '__main__':

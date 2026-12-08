@@ -190,6 +190,9 @@
              must see the installer even though QUERY_ALL_PACKAGES is already held. -->
         <package android:name="shiroikuma.universalinstaller" />
         <package android:name="shiroikuma.shoruikanri" />
+        <!-- Package discovery for app-launch delegation and directory sharing. -->
+        <package android:name="shiroikuma.jiyusagyoban" />
+        <package android:name="shiroikuma.mahojutan" />
     </queries>
 
     <application

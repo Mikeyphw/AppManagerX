@@ -15,8 +15,10 @@ package io.github.muntashirakon.AppManager.appstartup;
  * that screen has a 検索 (search) box, so a task can jump to any app by typing its name rather than
  * scrolling.
  *
- * <p>自由作業盤 already trusts 応用管理 as a sister in its {@code AutomationCallers} allowlist
- * (package name + kernel-reported uid + pinned signing certificate), so no shared token is needed.
+ * <p>自由作業盤 trusts a sister only through its {@code AutomationCallers} allowlist
+ * (package name + kernel-reported uid + pinned signing certificate). AppManagerX requires
+ * explicit authorization of its installed identity on that side; the old Oyokanri entry
+ * does not authorize it. A refusal is reported to the user, never bypassed with another route.
  * Its clean {@code com.opentasker.action.RUN_TASK} trigger is signature-gated and we are signed with
  * a different key — so this is a sister-facing entry of its own on the 自由作業盤 side: run a
  * named task <b>and</b> inject which app it is about.

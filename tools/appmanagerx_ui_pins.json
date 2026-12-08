@@ -1,0 +1,752 @@
+{
+  "inventory_commit": "322782f7c3e39526db779186c41e3205078690d2",
+  "paths": {
+    "app/build.gradle": {
+      "blob": "67888ace329b4ea0771c6961ad76448e01462639",
+      "mode": "100644"
+    },
+    "app/proguard-rules.pro": {
+      "blob": "e50f80c752e5b3e38078949c49c060d3158f448b",
+      "mode": "100644"
+    },
+    "app/src/debug/AndroidManifest.xml": {
+      "blob": "885ea320c513cfde55e5cfe841e5e1785b30bda6",
+      "mode": "100644"
+    },
+    "app/src/debug/java/io/github/muntashirakon/AppManager/debug/R.java": null,
+    "app/src/main/AndroidManifest.xml": {
+      "blob": "03b8619d87d314364187be4222c82b916702488d",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/PerProcessActivity.java": {
+      "blob": "c860f467fba340d72440c34ad918a79458b1504b",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/accessibility/activity/LeadingActivityTrackerActivity.java": {
+      "blob": "68348759199007fbff536d379ab81d7ea4c3bfdd",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/apk/behavior/FreezeUnfreezeActivity.java": {
+      "blob": "67028e6869495ca1894d9f1f99548b579249fb1b",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/apk/installer/InstallerOptionsFragment.java": {
+      "blob": "00d0f5582416b88c40a32eb51ac3fae77b5cbf18",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/apk/installer/PackageInstallerActivity.java": {
+      "blob": "2cc50f54df9e1e46cab9e525ea61a259f983ded4",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/apk/installer/PackageInstallerCompat.java": {
+      "blob": "4f5562a64cf096c5e35d0c48da51321032565f78",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/appdata/AppDataClient.java": {
+      "blob": "244d1862e17a030f969c9a6a03d39cac38be949e",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/appdata/AppDataContract.java": {
+      "blob": "d5306b614c07575d241e3456a0bc40b0ac8b3830",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/appdata/self/AutomationCallers.java": {
+      "blob": "7af06c6891a50b79a7c9cdf0d5e38fcbb06177c6",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/appdata/self/MigrationKit.java": {
+      "blob": "7a4313e26fa6d0e84ea92cc4774cfdc7d22dc315",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/appdata/self/OwnDataProvider.java": {
+      "blob": "3dc96c46b49b1fa93642be0b611fd50745311cdd",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/appstartup/AppLaunchContract.java": {
+      "blob": "120a0c405fe6539f63008b96c59e6727dcf42e60",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/appstartup/AppLaunchDelegate.java": {
+      "blob": "1465338e2b4784c5488a2ff9c09f6a692d71e622",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/backup/BackupCleanupDialog.java": {
+      "blob": "a8bb58474555c18239c7d3b65f943ccc20997e34",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/backup/dialog/AppBackupDialogFragment.java": {
+      "blob": "7912d2c7b19639dc54333f22d2e9720c713250e7",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/backup/dialog/BackupFragment.java": {
+      "blob": "5ca2e8db8fec46d2b7866bd6d27d8928f43c16a2",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/backup/dialog/BackupRestoreDialogFragment.java": {
+      "blob": "fdf3b86ba478f4ffd15fde6d4b013d05ff98b7a8",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/backup/dialog/RestoreMultipleFragment.java": {
+      "blob": "03d049116d08155d75507fe5a90e56e3b955ddfd",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/backup/dialog/RestorePartsTable.java": {
+      "blob": "62df8a755f8d90654120d29a5a7a8720fbb2aca2",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/backup/dialog/RestoreSingleFragment.java": {
+      "blob": "f90f5e1df30c6a8b6e1996abce16d34647645fb2",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/batchops/BatchOpsProgressActivity.java": {
+      "blob": "f02a7c4202565b27719fd2290eb3cae858778c08",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/battery/MainCardBinder.java": {
+      "blob": "0176ba47303f706a5fa9a437087feb80300f0ae1",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/crypto/ks/KeyStoreActivity.java": {
+      "blob": "6328595fc45e423324eca7feb8292f3e7df02bf3",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/debloat/DebloaterActivity.java": {
+      "blob": "d1848fbf28ced781baf2b88938753640881cd9f8",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/details/ActivityLauncherShortcutActivity.java": {
+      "blob": "5fc95c8a7f560b94934ec46f961e605af0f33361",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/details/AppDetailsActivity.java": {
+      "blob": "042ea1e3e29c01f62de8e957b9015b828d171ec8",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/details/AppDetailsComponentsFragment.java": {
+      "blob": "a687fc628bcca85863a8266673e48754c99dd6be",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/details/AppDetailsSnoopingFragment.java": {
+      "blob": "a626b2bee7a82015a4e456b1f6a5b9bd15d36d85",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/details/info/AppInfoFragment.java": {
+      "blob": "4fd20319dd3cc7eb2d3d3802f5679d5fc0259b3e",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/devicepolicy/PolicyApiClient.java": {
+      "blob": "1b80bcd5847fce25591a041e4ed2e96ba877208f",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/editor/CodeEditorActivity.java": {
+      "blob": "5e5fbc868d340453b6cd3bd2b2e790d4ae21ac23",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/editor/CodeEditorFragment.java": {
+      "blob": "8522eecadd6432562eda281642fb19767105067c",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/fm/FmActivity.java": {
+      "blob": "0052510d2a9dd1549a6193f417d4f0070e0413e6",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/fm/FmAdapter.java": {
+      "blob": "7a8d2f352f1bf1c2d45807e8892498838db5f8b4",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/fm/FmFragment.java": {
+      "blob": "0196b06662c3afd449ee4e9b1756a81ab59db30e",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/fm/FmPathListAdapter.java": {
+      "blob": "5a462eb3f8096d286bc0d0c81597ad5695b2f239",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/fm/FmProvider.java": {
+      "blob": "92665172833fdbbb25819a10c00cb962994e6c33",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/fonts/ColorPrefs.java": {
+      "blob": "b9ec8efe1ca906c3d24e3fae04630251ff524a6a",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/fonts/FontsPreferences.java": {
+      "blob": "a3c4fd4b90c59f272af28e631f4722cc234676a1",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/history/ops/OpHistoryActivity.java": {
+      "blob": "6083c9bae2f61e9f0a1a281a9dc364dbf8d2234a",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/intercept/ActivityInterceptor.java": {
+      "blob": "13906e4a8f6ca876bd0f80fc5c953f5e469e5326",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/logcat/AbsLogViewerFragment.java": {
+      "blob": "f122b434c244b4e72afa505764699666c609f709",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/logcat/LogViewerRecyclerAdapter.java": {
+      "blob": "c18eb1d8153ff56ef7c634c070b3d8ec47288af6",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/logcat/RecordingWidgetProvider.java": {
+      "blob": "0a139ea75981b5529e0515b1918b98f571ca11f2",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/main/AppPaneBinder.java": {
+      "blob": "9200f18efcd736c6352ce0914560d90ffa048c16",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/main/AppPanePolicy.java": {
+      "blob": "c3d4884c9aef8a80fcd851b7fe49936940460ee8",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/main/BatchConfirmDialog.java": {
+      "blob": "a10536b7054fecae1dd26393d0b2fd8acf2150ba",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/main/CompactRowPalette.java": {
+      "blob": "69a8662261a33af03a0ed753530191af981803e0",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/main/MainActivity.java": {
+      "blob": "21051af02bafa093815276fea0404b975e00c4ad",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/main/MainLayoutPrefs.java": {
+      "blob": "55851617250e751f16d8b802339c524b0920058c",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/main/MainRecyclerAdapter.java": {
+      "blob": "79ca9a94944d2baecfdbd5eabe5b0bd7571f8cbd",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/main/MainToolbarPolicy.java": {
+      "blob": "2437d27735aca3410d6420ba0437a37b9f495c93",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/main/MainToolbarSkin.java": {
+      "blob": "e65132b725d57bec1142a8cc6e2a8e7a1d8ae067",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/main/MainViewModel.java": {
+      "blob": "6ad52614a432766e8ff2b2086f3ad94c88eaf6f3",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/main/MaterialAppPane.java": {
+      "blob": "917f906c3f0f297a287d043433e779a685cc914e",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/main/PillDragReorder.java": {
+      "blob": "c02ec9f05374eccf1438cbe73322f77888762dd6",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/main/ShareBackupHandler.java": {
+      "blob": "2425cb0de131b0fa2ae871aca64dd720ae691427",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/main/SortMenuPopup.java": {
+      "blob": "442ebea62a5a0887760ec94db1ff3bc0321cce8c",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/main/SplashActivity.java": {
+      "blob": "2a73b5c3495432218110abf87729ec3db9dcc28b",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/misc/AdvancedSearchView.java": {
+      "blob": "a0eb8818716ab24b47b2311ec83b2292e4dd0bff",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/oneclickops/OneClickOpsActivity.java": {
+      "blob": "3eeec79b3c66a64d45ed4fc5320845558148aae1",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/processreaper/ForkFix.java": {
+      "blob": "5011f797fe528f5b44e4f893e4063b4e58ebfc2e",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/processreaper/ProcessClassifier.java": {
+      "blob": "6ee0de9895f81650acf707cdef5ed5bcbad21518",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/profiles/AppsBaseProfileActivity.java": {
+      "blob": "81bf4d3081020a7c35d819a1d0382c55ed94bae8",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/profiles/AppsFragment.java": {
+      "blob": "545a6aa106c6c68787f1f8ba73797c723d2498d3",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/profiles/ProfilesActivity.java": {
+      "blob": "d37ec359b0b26b4fc54f8bdbfa10fcbe5a3c422d",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/profiles/ProtectedAppsProfile.java": {
+      "blob": "f10d6bfb2297edc46472810b11560b0580106104",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/profiles/RemoveFromProfileDialogFragment.java": {
+      "blob": "b6fca17ca08cf34bac26a73516fe4475a78ed88a",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/scanner/ScannerFragment.java": {
+      "blob": "93ab73eb2a1e6364d2f11a16088ac41781f23c7b",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/scanner/vt/VtApiKeyDialog.java": {
+      "blob": "a19e054033c1a7a8d24dc8d051f5a93dc5cc8392",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/scanner/vt/VtContract.java": {
+      "blob": "703e4f588d90b3a7c4010b156be89e8bdcd4f434",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/scanner/vt/VtHistoryActivity.java": {
+      "blob": "2c3ab3f54f44cc3ffcf6f8bd83549a89d1e0b3a4",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/scanner/vt/VtReportActivity.java": {
+      "blob": "e2a8c22f113911a670ac2defb3e005bbd4585ef4",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/screens/ListScreenActivity.java": {
+      "blob": "b64da741efe98261d039f249a234adc2adccb79b",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/settings/AppearancePreferences.java": {
+      "blob": "0f4592a9186bf18d537feab04c9deaabb338447c",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/settings/AutomationAuth.java": {
+      "blob": "824852565261fb0337fef5f7c679f4b0cbdd7e16",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/settings/BackupRestorePreferences.java": {
+      "blob": "c62c59bc33b3806ceb08cf90a8c45a0a0e9ff4fe",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/settings/FeatureController.java": {
+      "blob": "54968f94a597cedf1770546e56723428d6eec6f4",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/settings/ImportExportRulesPreferences.java": {
+      "blob": "58252da59b481b6851f79fde4ef69673082a8f0b",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/settings/InstallerPreferences.java": {
+      "blob": "beceb5b982501538cc8e446513603d8442249ee0",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/settings/Ops.java": {
+      "blob": "302fbb7fb61212fc5c7945718176af56855cb2af",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/settings/Prefs.java": {
+      "blob": "9cf5f0c1eeb0fab1c6b7b56414d162f20e57289e",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/settings/RulesPreferences.java": {
+      "blob": "a992035020a3fbeb00e823dd057121f14265a080",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/settings/ShizukuOps.java": {
+      "blob": "1dc83d77303c30fb18e397dc1386fa79c2516455",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/settings/StateExportReceiver.java": {
+      "blob": "563e839c886202a16164412567a5b4336c993b20",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/sharedpref/SharedPrefsActivity.java": {
+      "blob": "b1a27355eae81b087ab077ee43463c0419e4aaf7",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/shortcut/CreateShortcutDialogFragment.java": {
+      "blob": "4edc04fc019ae069d85a77e24e3a9c5c93989cc5",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/usage/AppUsageActivity.java": {
+      "blob": "7a09c212c3d601dca8e4b9139c391c12f9612f11",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkDialog.java": {
+      "blob": "4cd0bf665f56fa2d088b3ccd88eea9ad11cbe8b2",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkPalette.java": {
+      "blob": "1d6eea0cd6d13a9ae06d2cd49a3ff3b2c6574e60",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkThemeUtils.java": {
+      "blob": "18b7f0f3b1f8fb7b10f53d55f3307d185e0c59e5",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkViewInflater.java": {
+      "blob": "5fc957921b9808bcd0691d47811b713f026f72d4",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/utils/HuaweiUtils.java": {
+      "blob": "94c2cfffb76d23d5e9ba954bcfb9181d07efa128",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/utils/MenuPills.java": {
+      "blob": "3b3b3d32048568db2aff7ff51e0e03655de13066",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/utils/PillMenuItemView.java": {
+      "blob": "ba1ca753427501be29e4d8bfbf029509dbeb7750",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/AppearanceUtils.java": {
+      "blob": "ac12f81314c5f098b64ed962fbbf496e2931f108",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialAppearance.java": {
+      "blob": "a168e10cede90791f238d9fdc7b70736d189ef41",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialPalette.java": {
+      "blob": "5c714b1f28ab6ff049b8df20220d95f4dcea72ae",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/AppManager/viewer/image/ImageViewerActivity.java": {
+      "blob": "62e04853d6f57c54bafc4138981df24a8aadb73c",
+      "mode": "100644"
+    },
+    "app/src/main/java/io/github/muntashirakon/io/LocalFileOverlay.java": {
+      "blob": "570d83208dd13e7e347a3d81f9dab77361ee2f5b",
+      "mode": "100644"
+    },
+    "app/src/main/res/drawable/amx_toolbar_popup_dark.xml": {
+      "blob": "e0a78f3cf60112f3b4e5f52a47744733f6eb7699",
+      "mode": "100644"
+    },
+    "app/src/main/res/drawable/amx_toolbar_popup_light.xml": {
+      "blob": "70792cc35dccbac9bc1f4ddf6b0f5e8a6d061347",
+      "mode": "100644"
+    },
+    "app/src/main/res/layout/activity_main.xml": {
+      "blob": "d53da5fe4ac5c6701bd5ced8841277d3d2a4e044",
+      "mode": "100644"
+    },
+    "app/src/main/res/layout/item_main_compact.xml": {
+      "blob": "588f0488d5228daa833386d19f24a0e26617c039",
+      "mode": "100644"
+    },
+    "app/src/main/res/layout/view_main_top_toolbar.xml": {
+      "blob": "aed5466258f6317a05b93a014c39a1dca852358d",
+      "mode": "100644"
+    },
+    "app/src/main/res/menu/activity_main_actions.xml": {
+      "blob": "05634c98b94d527e5dab7008864671f5c109242a",
+      "mode": "100644"
+    },
+    "app/src/main/res/values/amx_app_pane.xml": {
+      "blob": "2059a41293393bc99e163ac1dfdc0eaac39e7caa",
+      "mode": "100644"
+    },
+    "app/src/main/res/values/amx_app_theme.xml": {
+      "blob": "f325e29f214378fbc4531a836eb239a02fa209f1",
+      "mode": "100644"
+    },
+    "app/src/main/res/values/amx_dialogs_menus.xml": {
+      "blob": "bc2837f339309207b8899d29e6dca0a3b6c13647",
+      "mode": "100644"
+    },
+    "app/src/main/res/values/amx_main_list.xml": {
+      "blob": "9bd027a4fac7a272562067505695721451392615",
+      "mode": "100644"
+    },
+    "app/src/main/res/values/amx_main_toolbar.xml": {
+      "blob": "3eaf69449206035c67d88a3d351cae5c954e425e",
+      "mode": "100644"
+    },
+    "app/src/main/res/values/strings.xml": {
+      "blob": "807038d0ce5339454809c9a5ff8b87c239b58024",
+      "mode": "100644"
+    },
+    "app/src/main/res/values/styles.xml": {
+      "blob": "5f6bcc8b81b29b7cc470455f601edd5ec9322e94",
+      "mode": "100644"
+    },
+    "app/src/main/res/xml/preferences_appearance.xml": {
+      "blob": "73e053a3c1e8547f629f2d5da4a5b787ba40fe81",
+      "mode": "100644"
+    },
+    "app/src/test/java/androidx/documentfile/provider/DexDocumentFileTest.java": {
+      "blob": "033ccb675822a8a536576b1c43cdf379a9fb3da2",
+      "mode": "100644"
+    },
+    "app/src/test/java/androidx/documentfile/provider/ZipDocumentFileTest.java": {
+      "blob": "167f14a3653da8ea833c46ef8e2f603cf83a305c",
+      "mode": "100644"
+    },
+    "app/src/test/java/io/github/muntashirakon/AppManager/apk/parser/AndroidBinXmlDecoderTest.java": {
+      "blob": "273b38e806cc49b18161495f4f35e5b24cdc6ca8",
+      "mode": "100644"
+    },
+    "app/src/test/java/io/github/muntashirakon/AppManager/apk/parser/AndroidBinXmlEncoderTest.java": {
+      "blob": "2b680bad4a6cc85e7d754a8380db460714137508",
+      "mode": "100644"
+    },
+    "app/src/test/java/io/github/muntashirakon/AppManager/backup/BackupLayoutTestUtils.java": {
+      "blob": "53e7154eaea562671a3877c5f5a8953b58ada7e1",
+      "mode": "100644"
+    },
+    "app/src/test/java/io/github/muntashirakon/AppManager/backup/BackupManagerTest.java": {
+      "blob": "414e7cd48a14a5efcf7b1dace2082128ec0df833",
+      "mode": "100644"
+    },
+    "app/src/test/java/io/github/muntashirakon/AppManager/backup/adb/AndroidBackupExtractorTest.java": {
+      "blob": "f1c8b9b45c43334df87cc618833b466ca47ca0d3",
+      "mode": "100644"
+    },
+    "app/src/test/java/io/github/muntashirakon/AppManager/backup/convert/OABConverterTest.java": {
+      "blob": "4c9a0392d98a406fe474853fb46a0f65e4128a59",
+      "mode": "100644"
+    },
+    "app/src/test/java/io/github/muntashirakon/AppManager/backup/convert/SBConverterTest.java": {
+      "blob": "cc433b726f64adde7f3588a2ee3a97cea6b34e36",
+      "mode": "100644"
+    },
+    "app/src/test/java/io/github/muntashirakon/AppManager/backup/convert/TBConverterTest.java": {
+      "blob": "31857a9733452f6e4a0da072d119479d04aef26c",
+      "mode": "100644"
+    },
+    "app/src/test/java/io/github/muntashirakon/AppManager/fm/FmProviderTest.java": {
+      "blob": "8108877114789d3890958be85abf001946b9160d",
+      "mode": "100644"
+    },
+    "app/src/test/java/io/github/muntashirakon/AppManager/main/CompactMainRowTest.java": {
+      "blob": "458b03355aad464941426b8d0b67a7965c8bc7b3",
+      "mode": "100644"
+    },
+    "app/src/test/java/io/github/muntashirakon/AppManager/main/ExpandedAppPaneTest.java": {
+      "blob": "dd3593531c83d579f7427cbc9239bac1c7a81927",
+      "mode": "100644"
+    },
+    "app/src/test/java/io/github/muntashirakon/AppManager/main/MainToolbarSkinTest.java": {
+      "blob": "d20953e4d7429bee7c4e12ff21610cc92e56831c",
+      "mode": "100644"
+    },
+    "app/src/test/java/io/github/muntashirakon/AppManager/main/MaterialDialogsMenusTest.java": {
+      "blob": "5d675476bb8740272223f5c130dbf80dadd3563e",
+      "mode": "100644"
+    },
+    "app/src/test/java/io/github/muntashirakon/AppManager/scanner/vt/VirusTotalTest.java": {
+      "blob": "1f6b928f58a72b18e61e1b2f4722813e6187918a",
+      "mode": "100644"
+    },
+    "app/src/test/java/io/github/muntashirakon/AppManager/ssaid/SsaidSettingsTest.java": {
+      "blob": "57e4e458621ead2fbf5e6b60c6891ac8ab4d6fcb",
+      "mode": "100644"
+    },
+    "app/src/test/java/io/github/muntashirakon/AppManager/utils/TarUtilsTest.java": {
+      "blob": "f748b4ddabf9d194ab9084296417b790511c0809",
+      "mode": "100644"
+    },
+    "app/src/test/java/io/github/muntashirakon/AppManager/utils/TemporaryFixtureIsolationTest.java": {
+      "blob": "e38311d4f0beacaf65d6f847d5c79d9abece4c39",
+      "mode": "100644"
+    },
+    "app/src/test/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialAppearanceTest.java": {
+      "blob": "7eff19cc774ad7220b29f528550a607540c754cc",
+      "mode": "100644"
+    },
+    "app/src/test/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialPaletteTest.java": {
+      "blob": "2edc716b170034a199ccf720adf25f6aa9e10de1",
+      "mode": "100644"
+    },
+    "app/src/test/java/io/github/muntashirakon/io/LocalFileOverlayIdentityTest.java": {
+      "blob": "cdc59b442b327cd2682820b8b8bd27eaa5425b2a",
+      "mode": "100644"
+    },
+    "app/src/test/java/io/github/muntashirakon/io/PathTest.java": {
+      "blob": "3c83d1a04d8b8fefb7969571e1ceabc7c6318182",
+      "mode": "100644"
+    },
+    "app/src/test/java/io/github/muntashirakon/io/ShadowLocalFileOverlay.java": {
+      "blob": "131269f8b4050d539873781b69c16a14c6a75193",
+      "mode": "100644"
+    },
+    "app/src/test/java/io/github/muntashirakon/io/SplitInputStreamTest.java": {
+      "blob": "005c59edd543d5a34efbf35a9d4a8f985c0d72d2",
+      "mode": "100644"
+    },
+    "app/src/test/java/io/github/muntashirakon/io/SplitOutputStreamTest.java": {
+      "blob": "529bbf5e1b510f98232d74c8f9e78c436f361f30",
+      "mode": "100644"
+    },
+    "app/src/test/java/io/github/muntashirakon/io/fs/ZipFileSystemTest.java": {
+      "blob": "8e17a02076303c71ecaa7352113b93544a7363b2",
+      "mode": "100644"
+    },
+    "app/src/test/java/org/apache/commons/compress/archivers/tar/TarArchiveInputStreamTest.java": {
+      "blob": "cc4eb347220cf51ebf60bcf51e77e5f302dc907d",
+      "mode": "100644"
+    },
+    "app/src/test/java/org/apache/commons/compress/archivers/tar/TarArchiveOutputStreamTest.java": {
+      "blob": "779ee9e74a714780fb78aa81d8f50318d1f78d46",
+      "mode": "100644"
+    },
+    "app/src/test/java/org/apache/commons/compress/compressors/bzip2/BZip2CompressorInputStreamTest.java": {
+      "blob": "d409ad0357da9dd5a63ed55bc2c55edd3af9b41f",
+      "mode": "100644"
+    },
+    "app/src/test/java/org/apache/commons/compress/compressors/bzip2/BZip2CompressorOutputStreamTest.java": {
+      "blob": "eda886909049923b49de71639343ec35c11260f3",
+      "mode": "100644"
+    },
+    "app/src/test/java/org/apache/commons/compress/compressors/gzip/GzipCompressorInputStreamTest.java": {
+      "blob": "0cfd8e9222cf479faba8f96aa451ef1d15f9d650",
+      "mode": "100644"
+    },
+    "app/src/test/java/org/apache/commons/compress/compressors/gzip/GzipCompressorOutputStreamTest.java": {
+      "blob": "c9e164b03431fe784c0c420aacc460e5cb4268ac",
+      "mode": "100644"
+    },
+    "build.gradle": {
+      "blob": "ec90b9c370ffc666ce8d8e477c4cea20d9e7c143",
+      "mode": "100644"
+    },
+    "docs/build.gradle": {
+      "blob": "a374822547c3a3f7322a45fb378410d2d1ccd0ad",
+      "mode": "100644"
+    },
+    "docs/src/main/AndroidManifest.xml": {
+      "blob": "5fdfafd6b6b69f349c561ecc3b24d9ba44c03f30",
+      "mode": "100644"
+    },
+    "gradle.properties": {
+      "blob": "e5faf45cba8383ccda66f12e91679de26785819d",
+      "mode": "100644"
+    },
+    "gradle/wrapper/gradle-wrapper.jar": {
+      "blob": "8bdaf60c75ab801e22807dde59e12a8735a34077",
+      "mode": "100644"
+    },
+    "gradle/wrapper/gradle-wrapper.properties": {
+      "blob": "3e781fbad9c7fee5c5ac0d54b72f25890fcb648f",
+      "mode": "100644"
+    },
+    "gradlew": {
+      "blob": "ef07e0162b183eb9d19a2c9ba7035c283af9f8dd",
+      "mode": "100755"
+    },
+    "gradlew.bat": {
+      "blob": "5eed7ee8452842305a18a4eb967442683808226a",
+      "mode": "100644"
+    },
+    "hiddenapi/build.gradle": {
+      "blob": "6dfb173c9ed5ce4ff50c0e7eb4de015dc0c039a4",
+      "mode": "100644"
+    },
+    "hiddenapi/src/main/AndroidManifest.xml": {
+      "blob": "20fbf23868357a252a62c6a294a7a1caff7bf732",
+      "mode": "100644"
+    },
+    "libcore/compat/build.gradle": {
+      "blob": "cf49247b25623762a4972969723c3ae061a11517",
+      "mode": "100644"
+    },
+    "libcore/compat/src/main/AndroidManifest.xml": {
+      "blob": "8072ee00dbf16d9161b7464ef3d2194a7d659bcc",
+      "mode": "100644"
+    },
+    "libcore/io/build.gradle": {
+      "blob": "9e8590005f8e4e4ea0f54de39608068aa9b6b8f8",
+      "mode": "100644"
+    },
+    "libcore/io/src/main/AndroidManifest.xml": {
+      "blob": "20fbf23868357a252a62c6a294a7a1caff7bf732",
+      "mode": "100644"
+    },
+    "libcore/ui/build.gradle": {
+      "blob": "c1d78301bdd9f1905c55155cbda25a0498844ba7",
+      "mode": "100644"
+    },
+    "libcore/ui/src/main/AndroidManifest.xml": {
+      "blob": "9b78e464dbcfc7993a21efff538f98ee471d0bd0",
+      "mode": "100644"
+    },
+    "libcore/ui/src/main/java/io/github/muntashirakon/dialog/AlertDialogBuilder.java": {
+      "blob": "976a00bb52b5537bd45bf6702fabb76b6db9b5e5",
+      "mode": "100644"
+    },
+    "libcore/ui/src/main/java/io/github/muntashirakon/dialog/DialogAppearance.java": {
+      "blob": "559dba4c417d4decdefd97d8bb65ef126e9a0edf",
+      "mode": "100644"
+    },
+    "libcore/ui/src/main/java/io/github/muntashirakon/dialog/ScrollableDialogBuilder.java": {
+      "blob": "3b00dfa282c6715da3fd794c57a49a1c80e7eacf",
+      "mode": "100644"
+    },
+    "libcore/ui/src/main/java/io/github/muntashirakon/dialog/SearchableItemsDialogBuilder.java": {
+      "blob": "0ac9b91ac198832214d15e68fb4d89c70822896d",
+      "mode": "100644"
+    },
+    "libcore/ui/src/main/java/io/github/muntashirakon/dialog/SearchableMultiChoiceDialogBuilder.java": {
+      "blob": "58164fe037c1376aaa67f8b2064e1fb3bea1a763",
+      "mode": "100644"
+    },
+    "libcore/ui/src/main/java/io/github/muntashirakon/dialog/SearchableSingleChoiceDialogBuilder.java": {
+      "blob": "9b2ac5df6cbffef25062904e61c4ecfc3c4c8156",
+      "mode": "100644"
+    },
+    "libcore/ui/src/main/java/io/github/muntashirakon/dialog/TextInputDialogBuilder.java": {
+      "blob": "dd2ef4cc785020576e54ddc33103d4d3ee208516",
+      "mode": "100644"
+    },
+    "libcore/ui/src/main/java/io/github/muntashirakon/dialog/TextInputDropdownDialogBuilder.java": {
+      "blob": "05071e8f803c5b7f90692b0f94bf9ba6a1b8fbd6",
+      "mode": "100644"
+    },
+    "libcore/ui/src/main/res/values/attrs.xml": {
+      "blob": "6ed7c38e138b00184906f4369c6f924cf90d9a42",
+      "mode": "100644"
+    },
+    "libopenpgp/build.gradle": {
+      "blob": "8c062cd7ac11f850d83c186f2f0ca2638fef16f5",
+      "mode": "100644"
+    },
+    "libopenpgp/src/main/AndroidManifest.xml": {
+      "blob": "69eced2c7d0b5a208d34e302352369c94324af76",
+      "mode": "100644"
+    },
+    "libserver/build.gradle": {
+      "blob": "ea682756b777c15ce9396acb59102785c97b7aa4",
+      "mode": "100644"
+    },
+    "libserver/src/main/AndroidManifest.xml": {
+      "blob": "20fbf23868357a252a62c6a294a7a1caff7bf732",
+      "mode": "100644"
+    },
+    "libserver/src/main/java/io/github/muntashirakon/AppManager/server/common/ServerActions.java": {
+      "blob": "93c6c25b77932a74c1a1388f3cefe6c85df6e911",
+      "mode": "100644"
+    },
+    "server/build.gradle": {
+      "blob": "2da0fc5a7b640fc7eb00cbd68c57a485cd47b4d8",
+      "mode": "100644"
+    },
+    "server/src/main/AndroidManifest.xml": {
+      "blob": "9b78e464dbcfc7993a21efff538f98ee471d0bd0",
+      "mode": "100644"
+    },
+    "server/src/main/java/io/github/muntashirakon/AppManager/server/LifecycleAgent.java": {
+      "blob": "698ec66f282880bf3538f65f2df95c013d5d7ed2",
+      "mode": "100644"
+    },
+    "settings.gradle": {
+      "blob": "5ddeae0090d72ece85efa6621e51c297527069fa",
+      "mode": "100644"
+    },
+    "versions.gradle": {
+      "blob": "1139c6db96889831d154fb002e5dcf6f3740915a",
+      "mode": "100644"
+    }
+  },
+  "schema": "appmanagerx.ui-pins.v1",
+  "upstream_base": "ab3dc8f01bede9a0e9ef0da33ce4ec59ac6b0278"
+}
