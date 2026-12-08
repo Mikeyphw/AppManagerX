@@ -59,6 +59,19 @@ class BootstrapTests(unittest.TestCase):
         self.assertNotIn('app-arm64-v8a-debug.apk', body)
         self.assertIn('if-no-files-found: error', body)
 
+    def test_source_checkout_retains_history_for_ui_inventory(self):
+        for name in ('tests', 'lint', 'appmanagerx-ci24'):
+            with self.subTest(workflow=name):
+                body = (ROOT / f'.github/workflows/{name}.yml').read_text()
+                source = re.search(r'^  source:\n(.*?)(?=^  [\w-]+:\n|\Z)', body,
+                                   re.MULTILINE | re.DOTALL)
+                self.assertIsNotNone(source)
+                checkout = re.search(r'^      - uses: actions/checkout@[^\n]+\n(.*?)(?=^      - |\Z)',
+                                     source.group(1), re.MULTILINE | re.DOTALL)
+                self.assertIsNotNone(checkout)
+                self.assertRegex(checkout.group(1), r'(?m)^          fetch-depth: 0$')
+                self.assertRegex(checkout.group(1), r'(?m)^          persist-credentials: false$')
+
     def test_manual_ci24_matrix_and_exact_summary(self):
         body = (ROOT / '.github/workflows/appmanagerx-ci24.yml').read_text()
         self.assertIn('workflow_dispatch:', body)
