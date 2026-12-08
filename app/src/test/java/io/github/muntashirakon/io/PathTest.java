@@ -329,7 +329,7 @@ public class PathTest {
 
     @Test
     public void findFileExistingDirectory() throws FileNotFoundException {
-        Path path = Paths.get(File.separator).findFile("tmp");
+        Path path = Paths.get(workspace.getRoot()).findFile("tmp");
         assertEquals(tmpPath, path);
         assertTrue(path.isDirectory());
     }
