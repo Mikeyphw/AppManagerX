@@ -83,12 +83,9 @@ final class LocalFileOverlay {
     // Read-only here means whether this should be accessed by ReadOnlyDirectory, it has nothing to do with the actual mode of the file.
     private static final HashMap<String, String[]> sPathReadOnlyMap = new HashMap<String, String[]>() {{
         int userId = UserHandleHidden.myUserId();
-        String appId;
-        try {
-            appId = (String) Class.forName("io.github.muntashirakon.AppManager.BuildConfig").getDeclaredField("APPLICATION_ID").get(null);
-        } catch (Exception e) {
-            appId = "io.github.muntashirakon.AppManager" + (BuildConfig.DEBUG ? ".debug" : "");
-        }
+        // This class lives in the application module. The generated app ID
+        // is authoritative for every variant; do not guess a debug suffix.
+        String appId = io.github.muntashirakon.AppManager.BuildConfig.APPLICATION_ID;
         put("/", ROOT_FILES); // Permission denied
         put("/apex", APEX_PKGS); // Permission denied
         put("/data", DATA_FILES); // Permission denied

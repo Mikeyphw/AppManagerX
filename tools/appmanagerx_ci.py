@@ -208,7 +208,7 @@ def discover_preview_apk(directory: Path) -> Path:
     if (not isinstance(info, dict) or info.get("version") != 3
             or info.get("artifactType") != {"type": "APK", "kind": "Directory"}
             or info.get("variantName") != "debug"
-            or info.get("applicationId") != "shiroikuma.oyokanri.appmanagerx.debug"):
+            or info.get("applicationId") != "io.github.muntashirakon.AppManager.appmanagerx.debug"):
         raise ValueError("Unexpected AGP APK metadata identity")
     elements = info.get("elements")
     if not isinstance(elements, list) or len(elements) != 1:

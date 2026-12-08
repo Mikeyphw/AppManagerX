@@ -1,0 +1,171 @@
+{
+  "features": [
+    {
+      "default": true,
+      "id": "optional-apk-cleanup",
+      "patches": [
+        {
+          "changes": {
+            "app/src/main/java/io/github/muntashirakon/AppManager/apk/CachedApkSource.java": {
+              "after": {
+                "blob": "367d50c5a1cea65ca1c2e2c3b07b884e4b33330e",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "77c5896861e06996b7fff11e58517a67111def10",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/apk/installer/ApkQueueItem.java": {
+              "after": {
+                "blob": "f2af9de84a250a11be083bb84307a2c390a2b355",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "dfe20bcff39ced1d5c76cc20e0beb28e28311993",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/apk/installer/InstallerDialogHelper.java": {
+              "after": {
+                "blob": "0fb2f5160ae5747ee5bbca9d2697df8cb530d737",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "4aa36028b6f90235092d265fc902803329aa14ce",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/apk/installer/InstallerOptions.java": {
+              "after": {
+                "blob": "2f1ef83b71e69c92fc132df496fd9bce63c523a1",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "76ac652ec32b8cadc5a0b9741b066478deb35cf5",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/apk/installer/OriginalApkDeletion.java": {
+              "after": {
+                "blob": "5b45f568cd1f9dd0789e4a7a029b3fcb917c7cdc",
+                "mode": "100644"
+              },
+              "before": null
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/apk/installer/PackageInstallerActivity.java": {
+              "after": {
+                "blob": "b2bc456e09fd4f7beb9dc932eb6c6a59bd63f399",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "2cc50f54df9e1e46cab9e525ea61a259f983ded4",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/apk/installer/PackageInstallerService.java": {
+              "after": {
+                "blob": "c73c0cc4f3f1f033632f7af81518a21b490b251b",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "f6a904314e5cead0f81a46310032559c74a52d6b",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/apk/installer/PackageInstallerViewModel.java": {
+              "after": {
+                "blob": "56a3e97afe2c3c7d99e0c662b1abe165666d4e6c",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "7fbc11b9dd29ad2777adb260c564d543e01c6612",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/fm/FmProvider.java": {
+              "after": {
+                "blob": "b6b7817bc9950194b7c8c07ff0c27f22ab4383d1",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "92665172833fdbbb25819a10c00cb962994e6c33",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/settings/Prefs.java": {
+              "after": {
+                "blob": "6e6dc6c5544a7c757bfa2cd104bbd0f3da02fc0d",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "9cf5f0c1eeb0fab1c6b7b56414d162f20e57289e",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/utils/AppPref.java": {
+              "after": {
+                "blob": "8544deb8b85caad0026e91ffd85d3b73783fa9c5",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "e255f3d55f387e4a91130978c4b96dcfabe01bb8",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/res/layout/dialog_installer.xml": {
+              "after": {
+                "blob": "ab9b42659062bdc687af53067cc038751d271b87",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "45944ca485db2fa24a4294f7b397f43f7576238c",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/res/values/strings.xml": {
+              "after": {
+                "blob": "d58b2fe575cb901b3d7a567cc337197c79c14a56",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "807038d0ce5339454809c9a5ff8b87c239b58024",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/res/xml/preferences_installer.xml": {
+              "after": {
+                "blob": "661800498e0a422f584f670ed369a7342eb863b0",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "d42b46267a22cec52586d543b0c1071321c48939",
+                "mode": "100644"
+              }
+            },
+            "app/src/test/java/io/github/muntashirakon/AppManager/apk/installer/InstallerOptionsTest.java": {
+              "after": {
+                "blob": "c6d1f41958cc49630e052e78cfb3335f5c9da386",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "225bef562905634d0a7a7b4aa1bf11e68fd51d6a",
+                "mode": "100644"
+              }
+            },
+            "app/src/test/java/io/github/muntashirakon/AppManager/apk/installer/OriginalApkDeletionTest.java": {
+              "after": {
+                "blob": "ae352dc1fc8e809767424fa395d5aaab8ea21b5a",
+                "mode": "100644"
+              },
+              "before": null
+            }
+          },
+          "file": "patches/optional-apk-cleanup/0001-installer-cleanup.patch",
+          "sha256": "062a59ddf9c093e5a8504d66ce04f555f75dd588a0bef4c3e1e6699c1f5632c5"
+        }
+      ]
+    }
+  ],
+  "schema": "appmanagerx.patch-catalog.v1"
+}

@@ -22,7 +22,7 @@ jobs:
   build:
     needs: source
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6 (Node 24)
         with:
@@ -51,11 +51,34 @@ jobs:
           packages: 'platforms;android-36 build-tools;36.1.0 platform-tools'
       - name: Verify Android SDK
         run: python3 -B tools/appmanagerx_ci.py sdk
-      - name: Run upstream lint policy
-        run: ./gradlew --no-daemon --no-parallel lint
+      - name: Stage exact patched checkout before either lint run
+        run: python3 -B tools/appmanagerx_dual_build.py stage --source "$GITHUB_WORKSPACE" --patched "$RUNNER_TEMP/amx-patched"
+      - name: Run upstream lint policy for unpatched source
+        run: ./gradlew --no-daemon --no-parallel --no-build-cache lint
+      - name: Run upstream lint policy for patched source
+        working-directory: ${{ runner.temp }}/amx-patched
+        run: ./gradlew --no-daemon --no-parallel --no-build-cache lint
+      - name: Verify both lint report inventories and reject new error findings
+        run: python3 -B tools/appmanagerx_dual_build.py qualify --source "$GITHUB_WORKSPACE" --patched "$RUNNER_TEMP/amx-patched" --kind lint --output "$RUNNER_TEMP/amx-dual-lint.json"
       - name: Upload lint results
         if: ${{ always() }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6 (Node 24)
         with:
           name: lintReports
-          path: '**/build/reports/lint-results*.html'
+          path: |
+            **/build/reports/lint-results*.html
+            **/build/reports/lint-results*.xml
+      - name: Upload patched lint results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6 (Node 24)
+        with:
+          name: lintReports-patched
+          path: |
+            ${{ runner.temp }}/amx-patched/**/build/reports/lint-results*.html
+            ${{ runner.temp }}/amx-patched/**/build/reports/lint-results*.xml
+      - name: Upload source-bound dual lint receipt
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6 (Node 24)
+        with:
+          name: AppManagerX-dual-lint-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/amx-dual-lint.json
+          if-no-files-found: error

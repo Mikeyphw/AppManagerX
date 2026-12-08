@@ -33,7 +33,8 @@ android {
     buildToolsVersion = build_tools
 
     defaultConfig {
-        applicationId 'shiroikuma.oyokanri'
+        // AppManagerX M07: match original App Manager release identity.
+        applicationId 'io.github.muntashirakon.AppManager'
         minSdk min_sdk
         targetSdk target_sdk
         versionCode customBaseVersionCode * 10000 + customBuildNumber

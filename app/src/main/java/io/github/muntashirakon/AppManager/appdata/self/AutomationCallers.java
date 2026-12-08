@@ -28,7 +28,8 @@ import io.github.muntashirakon.AppManager.BuildConfig;
  *   <li><b>The name</b> must be on the list.</li>
  *   <li><b>The uid the kernel reports</b> must actually own that name — packages that share a
  *       uid are not told apart by the name alone.</li>
- *   <li><b>The signing certificate</b> must match a pinned SHA-256. This is the one that
+ *   <li><b>The signing certificate</b> must match a pinned SHA-256 for a sister app,
+ *       or the installed app's own signer for the same package across profiles. This is the one that
  *       matters most on the case this contract exists for: a <em>clean phone</em>, where an
  *       allowlisted package may not be installed yet and its name is therefore a name anyone
  *       can take.</li>
@@ -36,7 +37,9 @@ import io.github.muntashirakon.AppManager.BuildConfig;
  *
  * <p>The pins were derived on this machine with {@code apksigner verify --print-certs} against
  * the APKs actually installed on the phone, not copied from anywhere — re-derive them the same
- * way rather than trusting these constants if either app is ever re-signed.
+ * way rather than trusting these constants if a sister app is ever re-signed. Our own APK may
+ * have a different distribution key: do not treat the historical Oyokanri certificate as our
+ * current signer. The platform checks both the caller UID and our installed UID instead.
  *
  * <p>Our own uid keeps a fast path above all of this: same uid is the same app, which is
  * strictly stronger than any of the three checks.
@@ -44,10 +47,6 @@ import io.github.muntashirakon.AppManager.BuildConfig;
 public final class AutomationCallers {
     /** Package → pinned SHA-256 of its signing certificate, lower-case hex. */
     private static final Map<String, String> PINS = new LinkedHashMap<String, String>() {{
-        // 白い熊 応用管理 itself — for a call that arrives from our own package under a
-        // different uid (a second user, a work profile), where the fast path does not apply.
-        put(BuildConfig.APPLICATION_ID,
-                "9c585f4d118cb97ff653f949a8872875548403b9083ce6b9baa2e8f0c55ac6cc");
         // 白い熊 自由作業盤 — the automation app that drives the 保存復元 batch. Without this
         // entry it cannot back 応用管理 up through the door at all (白い熊, 2026-09-06).
         put("shiroikuma.jiyusagyoban",
@@ -68,9 +67,27 @@ public final class AutomationCallers {
             // Same uid is the same app. Nothing below can be stronger than that.
             return null;
         }
-        String packageName = resolve(context, callingUid, callingPackage);
+        String packageName;
+        try {
+            packageName = resolve(context, callingUid, callingPackage);
+        } catch (RuntimeException e) {
+            return "caller identity unavailable: uid " + callingUid;
+        }
         if (packageName == null) {
             return "caller not permitted: uid " + callingUid;
+        }
+        // Cross-profile self access still requires exact UID ownership of the current package.
+        // Do not grant a different package access merely because its certificate matches ours.
+        if (BuildConfig.APPLICATION_ID.equals(packageName)) {
+            try {
+                if (context.getPackageManager().checkSignatures(callingUid, Process.myUid())
+                        == PackageManager.SIGNATURE_MATCH) {
+                    return null;
+                }
+            } catch (RuntimeException e) {
+                return "caller signature unreadable: " + packageName;
+            }
+            return "caller signature mismatch: " + packageName;
         }
         String pin = PINS.get(packageName);
         if (pin == null) {
@@ -99,7 +116,7 @@ public final class AutomationCallers {
                 if (callingPackage.equals(candidate)) {
                     return candidate;
                 }
-            } else if (PINS.containsKey(candidate)) {
+            } else if (BuildConfig.APPLICATION_ID.equals(candidate) || PINS.containsKey(candidate)) {
                 return candidate;
             }
         }
