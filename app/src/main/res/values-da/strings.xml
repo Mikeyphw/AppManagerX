@@ -156,12 +156,12 @@
     <string name="pref_import">Import</string>
     <string name="keyboard_type">Tastaturtype</string>
     <string name="navigation">Navigation</string>
-    <string name="pref_export_msg">Eksportér blokeringsregler konfigurerede i 白い熊 応用管理 til eksternt lager.</string>
-    <string name="pref_import_msg">Importér tidligere eksporterede blokeringsregler fra 白い熊 応用管理.</string>
+    <string name="pref_export_msg">Eksportér blokeringsregler konfigurerede i App Manager til eksternt lager.</string>
+    <string name="pref_import_msg">Importér tidligere eksporterede blokeringsregler fra App Manager.</string>
     <string name="pref_app_theme">App-tema</string>
     <string name="night">Nat</string>
     <string name="select_theme">Tema</string>
-    <string name="pref_about_msg">白い熊 応用管理-version, -licens, -kredit osv.</string>
+    <string name="pref_about_msg">App Manager-version, -licens, -kredit osv.</string>
     <string name="block_trackers">Bloker trackere</string>
     <string name="sort_by_component_name">Komponentnavn</string>
     <string name="reset_to_default">Nulstil til standard</string>
@@ -249,7 +249,7 @@
         <item quantity="other">%1$d t.</item>
     </plurals>
     <string name="the_operation_was_successful">Færdig</string>
-    <string name="pref_import_existing_msg">Føj komponenter, der er deaktiveret af andre apps, til 白い熊 応用管理. Vær forsigtig, når du bruger dette værktøj, da der kan være mange falske positiver. Vælg kun de apps, du er sikker på.</string>
+    <string name="pref_import_existing_msg">Føj komponenter, der er deaktiveret af andre apps, til App Manager. Vær forsigtig, når du bruger dette værktøj, da der kan være mange falske positiver. Vælg kun de apps, du er sikker på.</string>
     <string name="sort">Sortér</string>
     <plurals name="usage_months">
         <item quantity="one">%1$d md.</item>

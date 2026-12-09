@@ -722,6 +722,7 @@ def load_tests(loader, tests, pattern):
     # Keep the existing Devtool and hosted test entry point, adding the
     # upstream review fixtures without changing required workflow IDs.
     from tests import (
+        test_appmanagerx_branding,
         test_appmanagerx_dual_build,
         test_appmanagerx_identity,
         test_appmanagerx_installer_patch,
@@ -733,6 +734,7 @@ def load_tests(loader, tests, pattern):
         test_appmanagerx_sync,
         test_appmanagerx_ui_guard,
     )
+    tests.addTests(loader.loadTestsFromModule(test_appmanagerx_branding))
     tests.addTests(loader.loadTestsFromModule(test_appmanagerx_sync))
     tests.addTests(loader.loadTestsFromModule(test_appmanagerx_ui_guard))
     tests.addTests(loader.loadTestsFromModule(test_appmanagerx_patches))

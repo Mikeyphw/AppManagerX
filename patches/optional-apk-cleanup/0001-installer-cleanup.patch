@@ -828,7 +828,7 @@ index 45944ca485db2fa24a4294f7b397f43f7576238c..ab9b42659062bdc687af53067cc03875
 +</androidx.appcompat.widget.LinearLayoutCompat>
 \ No newline at end of file
 diff --git a/app/src/main/res/values/strings.xml b/app/src/main/res/values/strings.xml
-index 807038d0ce5339454809c9a5ff8b87c239b58024..d58b2fe575cb901b3d7a567cc337197c79c14a56 100644
+index 51a82eabadaf37b1c1d9fb82e4ce3195ee1af1d0..4e1a700a61e3855f0096360157ee902cd32c0ea0 100644
 --- a/app/src/main/res/values/strings.xml
 +++ b/app/src/main/res/values/strings.xml
 @@ -3427,4 +3427,8 @@

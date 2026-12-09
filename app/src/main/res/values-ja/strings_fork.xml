@@ -141,7 +141,7 @@
     <string name="netpolicy_reject_metered_background_data">従量制ネットワークでバックグラウンド通信を拒否</string>
     <string name="netpolicy_reject_metered_data">従量制ネットワークで通信を拒否</string>
     <string name="netpolicy_allow_metered_background_data">データセーバーがオンでも従量制ネットワークでバックグラウンド通信を許可</string>
-    <string name="pref_toggle_internet_msg">白い熊 応用管理 のインターネット機能を有効にします</string>
+    <string name="pref_toggle_internet_msg">App Manager のインターネット機能を有効にします</string>
     <string name="vt_pending_consent">VirusTotal: アップロードの同意待ち</string>
     <string name="vt_cancelled">VirusTotal: キャンセル済み</string>
     <string name="vt_engine_results">ウイルス対策エンジンの結果</string>
@@ -175,10 +175,10 @@
     <string name="backup_apps_cannot_be_restored">次のアプリは基本バックアップが無いため復元できません:</string>
     <string name="backup_apps_cannot_be_backed_up">次のアプリはインストールされていないためバックアップできません:</string>
     <string name="restart_device">端末を再起動</string>
-    <string name="import_backups_warning_delete_backups_after_import">白い熊 応用管理 にインポートした後、元のバックアップを削除しますか？各バックアップは、インポートに成功するたびに個別に削除されます。分からない場合は<b>いいえ</b>を選んでください。</string>
+    <string name="import_backups_warning_delete_backups_after_import">App Manager にインポートした後、元のバックアップを削除しますか？各バックアップは、インポートに成功するたびに個別に削除されます。分からない場合は<b>いいえ</b>を選んでください。</string>
     <string name="troubleshooting">トラブルシューティング</string>
     <string name="pref_reload_apps">アプリを再読み込み</string>
-    <string name="pref_reload_apps_msg">動作がおかしいときに、白い熊 応用管理 のデータベースに保存されたアプリ一覧を読み込み直します。</string>
+    <string name="pref_reload_apps_msg">動作がおかしいときに、App Manager のデータベースに保存されたアプリ一覧を読み込み直します。</string>
     <string name="changelog_type_new">新機能</string>
     <string name="changelog_type_fix">修正</string>
     <string name="changelog_type_improve">改善</string>
@@ -190,13 +190,13 @@
     <string name="pref_sign_apk_no_signing_key">署名鍵なし</string>
     <string name="failed_to_freeze"><xliff:g id="app_name" example="App Manager">%1$s</xliff:g> を凍結できませんでした。</string>
     <string name="state_guard_title">システムが再起動しました</string>
-    <string name="state_guard_thawed"><xliff:g id="app_name">%1$s</xliff:g> の変更によってシステムが再起動しました。白い熊 応用管理 がシステムの復帰時に変更をやり直し、受け付けられました。アプリは有効になっています。\n\nまだ凍結済みと表示される場合は、もう一度「融解」をタップして残りを解除してください。その操作でシステムが再起動することはありません。</string>
-    <string name="state_guard_disabled"><xliff:g id="app_name">%1$s</xliff:g> の変更によってシステムが再起動しました。白い熊 応用管理 がシステムの復帰時に変更をやり直し、受け付けられました。アプリは無効になっています。\n\n再び融解すると、システムがもう一度再起動します。</string>
+    <string name="state_guard_thawed"><xliff:g id="app_name">%1$s</xliff:g> の変更によってシステムが再起動しました。App Manager がシステムの復帰時に変更をやり直し、受け付けられました。アプリは有効になっています。\n\nまだ凍結済みと表示される場合は、もう一度「融解」をタップして残りを解除してください。その操作でシステムが再起動することはありません。</string>
+    <string name="state_guard_disabled"><xliff:g id="app_name">%1$s</xliff:g> の変更によってシステムが再起動しました。App Manager がシステムの復帰時に変更をやり直し、受け付けられました。アプリは無効になっています。\n\n再び融解すると、システムがもう一度再起動します。</string>
     <string name="state_guard_not_accepted"><xliff:g id="app_name">%1$s</xliff:g> の変更によってシステムが再起動し、復帰時に変更をやり直すことができませんでした。アプリは元の状態のままです。</string>
     <string name="state_guard_unguarded"><xliff:g id="app_name">%1$s</xliff:g> の変更中にシステムが再起動し、結果は報告されませんでした。アプリはおそらく元の状態のままです。もう一度変更すると、再びシステムが再起動する可能性が高いです。</string>
     <string name="state_guard_warn_title">システムが再起動する可能性があります</string>
-    <string name="state_guard_warn_known"><xliff:g id="app_name">%1$s</xliff:g> は、無効化または有効化するたびにシステムを再起動させる（数秒のソフトリブート）ことが分かっています。白い熊 応用管理 は再起動をまたいで変更をやり遂げますが、再起動そのものは避けられません。</string>
-    <string name="state_guard_warn_system"><xliff:g id="app_name">%1$s</xliff:g> はシステムアプリです。システムアプリの中には、無効化または再度有効化するとシステムが再起動する（数秒のソフトリブート）ものがあります。白い熊 応用管理 はそうした再起動をまたいで変更をやり遂げますが、どのアプリが再起動を引き起こすかを事前に知ることはできません。</string>
+    <string name="state_guard_warn_known"><xliff:g id="app_name">%1$s</xliff:g> は、無効化または有効化するたびにシステムを再起動させる（数秒のソフトリブート）ことが分かっています。App Manager は再起動をまたいで変更をやり遂げますが、再起動そのものは避けられません。</string>
+    <string name="state_guard_warn_system"><xliff:g id="app_name">%1$s</xliff:g> はシステムアプリです。システムアプリの中には、無効化または再度有効化するとシステムが再起動する（数秒のソフトリブート）ものがあります。App Manager はそうした再起動をまたいで変更をやり遂げますが、どのアプリが再起動を引き起こすかを事前に知ることはできません。</string>
     <string name="failed_to_unfreeze"><xliff:g id="app_name" example="App Manager">%1$s</xliff:g> を融解できませんでした。</string>
     <string name="freeze_unfreeze">凍結/融解</string>
     <string name="profile_freeze_msg">状態に応じてアプリを凍結または融解します</string>
@@ -262,8 +262,8 @@
     <string name="waiting_for_the_phone_to_be_locked">端末がロックされるのを待っています…</string>
     <string name="action_stop_service">停止</string>
     <string name="app_manager_build_expired">更新が必要です</string>
-    <string name="app_manager_build_expired_message">端末とデータの安全を守るため、お使いの版の 白い熊 応用管理 は提供を終了しました。引き続き使うには最新版に更新してください。更新がない場合はアンインストールしてください。</string>
-    <string name="app_manager_build_expiring_soon_warning">この版の 白い熊 応用管理 はまもなく期限切れになります。最新版に更新してください。</string>
+    <string name="app_manager_build_expired_message">端末とデータの安全を守るため、お使いの版の App Manager は提供を終了しました。引き続き使うには最新版に更新してください。更新がない場合はアンインストールしてください。</string>
+    <string name="app_manager_build_expiring_soon_warning">この版の App Manager はまもなく期限切れになります。最新版に更新してください。</string>
     <string name="app_can_write_and_execute_in_same_place">このアプリは <a href="https://en.wikipedia.org/wiki/W%5EX">W^X の原則</a>に反しており、同じディレクトリまたは同じメモリ領域で書き込みと実行の両方ができます。そのため、アプリに組み込まれた実行ファイルを書き換えたり、インターネットから取得したりして、任意の実行ファイルを動かせます。それがアプリ本来の動作（端末エミュレータなど）でない限り、SDK 29（Android 10）以降を対象とする新しい版を探すか、代わりのアプリを使うことをお勧めします。</string>
     <string name="renamed_successfully">名前を変更しました</string>
     <string name="selinux_context">SELinux コンテキスト</string>
@@ -281,8 +281,8 @@
     <string name="export_app_list_select_format">アプリ一覧をエクスポートする形式を選択</string>
     <string name="export_option_xml">XML</string>
     <string name="export_option_markdown">Markdown</string>
-    <string name="funding_campaign_dialog_message">白い熊 応用管理 は期間限定で<b>資金調達キャンペーン</b>を行っています。詳しくは <a href="https://opencollective.com/app-manager#category-ABOUT">opencollective.com/app-manager</a> をご覧ください。このお知らせは二度と表示されませんが、キャンペーン期間中は設定画面で確認できます。</string>
-    <string name="funding_campaign_text">白い熊 応用管理 は期間限定で<b>資金調達キャンペーン</b>を行っています。<a href="https://opencollective.com/app-manager#category-ABOUT">詳しく見る…</a></string>
+    <string name="funding_campaign_dialog_message">App Manager は期間限定で<b>資金調達キャンペーン</b>を行っています。詳しくは <a href="https://opencollective.com/app-manager#category-ABOUT">opencollective.com/app-manager</a> をご覧ください。このお知らせは二度と表示されませんが、キャンペーン期間中は設定画面で確認できます。</string>
+    <string name="funding_campaign_text">App Manager は期間限定で<b>資金調達キャンペーン</b>を行っています。<a href="https://opencollective.com/app-manager#category-ABOUT">詳しく見る…</a></string>
     <string name="adb_incomplete_usb_debugging_title">USB デバッグの設定が不完全です</string>
     <string name="adb_incomplete_usb_debugging_message">USB デバッグが正しく設定されていないようです。追加の手順は<a href="https://muntashirakon.github.io/AppManager/#subsec:enable-usb-debugging">説明書</a>をお読みください。手順をご存じの場合は「開く」を押して開発者向けオプションを開くか、「閉じる」を押して root なしモードのまま続けてください。</string>
     <string name="sort_by_data_usage">データ使用量</string>
@@ -293,8 +293,8 @@
     <string name="install_for_another_user">インストール先のユーザー…</string>
     <string name="confirm_uninstallation">アンインストールの確認</string>
     <string name="grant_required_permission">必要な権限を付与</string>
-    <string name="grant_overlay_permission_message">白い熊 応用管理 がほかのすべてのウィンドウの上に浮動ウィンドウを表示できるようにします</string>
-    <string name="grant_accessibility_permission_for_tracking_window_contents">白い熊 応用管理 がユーザー補助機能を使って、最前面のウィンドウの内容を追跡できるようにします。</string>
+    <string name="grant_overlay_permission_message">App Manager がほかのすべてのウィンドウの上に浮動ウィンドウを表示できるようにします</string>
+    <string name="grant_accessibility_permission_for_tracking_window_contents">App Manager がユーザー補助機能を使って、最前面のウィンドウの内容を追跡できるようにします。</string>
     <string name="class_hierarchy">階層</string>
     <string name="title_ui_tracker">UI 追跡</string>
     <string name="title_terminal_emulator">端末</string>
@@ -320,7 +320,7 @@
     <string name="title_code_editor">コードエディタ</string>
     <string name="redo">やり直す</string>
     <string name="read_only_file">読み取り専用ファイル</string>
-    <string name="read_only_file_warning">変更をファイルに書き込めません。白い熊 応用管理 に書き込み権限のないボリュームにあるためと思われます。別の場所に保存しますか？</string>
+    <string name="read_only_file_warning">変更をファイルに書き込めません。App Manager に書き込み権限のないボリュームにあるためと思われます。別の場所に保存しますか？</string>
     <string name="line_separator">改行コード</string>
     <plurals name="search_results">
         <item quantity="other">%d 件</item>
@@ -445,14 +445,14 @@
     <string name="xposed_module_info">Xposed モジュール情報</string>
     <string name="title_description">説明</string>
     <string name="module_name">モジュール名</string>
-    <string name="app_manager_is_running">白い熊 応用管理 は実行中です</string>
+    <string name="app_manager_is_running">App Manager は実行中です</string>
     <string name="tap_to_open_notification_settings">タップして非表示</string>
-    <string name="app_manager_is_unlocked">白い熊 応用管理 はロック解除中です</string>
+    <string name="app_manager_is_unlocked">App Manager はロック解除中です</string>
     <string name="action_lock_app">ロック</string>
-    <string name="pref_enable_persistent_session">白い熊 応用管理 をバックグラウンドで実行</string>
-    <string name="pref_enable_persistent_session_msg">白い熊 応用管理 をバックグラウンドで実行しておくと、初期化の待ち時間が短くなります。頻繁に使う場合に便利です。</string>
+    <string name="pref_enable_persistent_session">App Manager をバックグラウンドで実行</string>
+    <string name="pref_enable_persistent_session_msg">App Manager をバックグラウンドで実行しておくと、初期化の待ち時間が短くなります。頻繁に使う場合に便利です。</string>
     <string name="pref_enable_auto_lock">自動ロック</string>
-    <string name="pref_enable_auto_lock_msg">端末がロックされたら 白い熊 応用管理 もロックします。</string>
+    <string name="pref_enable_auto_lock_msg">端末がロックされたら App Manager もロックします。</string>
     <string name="path_does_not_exist">「%1$s」は存在しません</string>
     <string name="path_not_a_folder">「%1$s」はディレクトリではありません</string>
     <string name="profile_modified_are_you_sure">プロファイルが変更されています。変更をすべて破棄して終了しますか？</string>
@@ -606,7 +606,7 @@
     <string name="pref_cat_general">全般</string>
     <string name="status_remote_server_active">リモートサーバーは動作中です</string>
     <string name="status_remote_server_inactive">リモートサーバーは停止中です</string>
-    <string name="server_protocol_mismatch">リモートサーバーがこの版の 白い熊 応用管理 と互換性がありません。端末を再起動して、もう一度お試しください。</string>
+    <string name="server_protocol_mismatch">リモートサーバーがこの版の App Manager と互換性がありません。端末を再起動して、もう一度お試しください。</string>
     <string name="server_authentication_failed">リモートサーバーを認証できませんでした。接続をやり直してください。</string>
     <string name="server_unresponsive">リモートサーバーが応答しません。ADB または root のアクセスを確認して、やり直してください。</string>
     <string name="server_start_failed">リモートサーバーを起動できませんでした。ADB または root のアクセスを確認して、やり直してください。</string>
@@ -625,16 +625,16 @@
     <string name="adb_pairing_pairing_in_progress">ペア設定中…</string>
     <string name="adb_pairing_retry_pairing">再試行</string>
     <string name="adb_pairing_notifications_required_title">通知の許可が必要です</string>
-    <string name="adb_pairing_notifications_required_message">ワイヤレスデバッグのペア設定では、白い熊 応用管理 がペア設定コードを安全に尋ねるために通知を使います。通知を有効にしてから、もう一度ペア設定をお試しください。</string>
+    <string name="adb_pairing_notifications_required_message">ワイヤレスデバッグのペア設定では、App Manager がペア設定コードを安全に尋ねるために通知を使います。通知を有効にしてから、もう一度ペア設定をお試しください。</string>
     <string name="adb_pairing_split_screen_title">分割画面でペア設定</string>
-    <string name="adb_pairing_split_screen_message">白い熊 応用管理 とワイヤレスデバッグのペア設定ダイアログを、同時に表示しておく必要があります。白い熊 応用管理 が隣に開発者向けオプションを開くあいだ、このウィンドウを開いたままにしてください。</string>
-    <string name="adb_pairing_enable_split_screen_message">この端末では通知によるペア設定を使えません。白い熊 応用管理 を分割画面またはフリーフォームモードにし、そのまま開いた状態で、もう一度ペア設定をお試しください。</string>
+    <string name="adb_pairing_split_screen_message">App Manager とワイヤレスデバッグのペア設定ダイアログを、同時に表示しておく必要があります。App Manager が隣に開発者向けオプションを開くあいだ、このウィンドウを開いたままにしてください。</string>
+    <string name="adb_pairing_enable_split_screen_message">この端末では通知によるペア設定を使えません。App Manager を分割画面またはフリーフォームモードにし、そのまま開いた状態で、もう一度ペア設定をお試しください。</string>
     <string name="adb_pairing_unavailable_title">ワイヤレスでのペア設定は使えません</string>
     <string name="adb_pairing_unavailable_message">この端末は、通知によるペア設定にも、ペア設定コードの入力に必要なマルチウィンドウモードにも対応していません。代わりに、すでに有効になっていれば ADB over TCP を使えます。</string>
     <string name="adb_pairing_code_or_port_empty">ペア設定コードとポートは空にできません。</string>
     <string name="adb_pairing_code_invalid">ペア設定コードは 6 桁の数字で入力してください。</string>
     <string name="mode_of_op_custom_command_title">カスタムコマンド</string>
-    <string name="mode_of_op_custom_command">どのモードも使えない場合は、対応するシェルで次のコマンドを実行すると、白い熊 応用管理 を特権モードで動かせます:</string>
+    <string name="mode_of_op_custom_command">どのモードも使えない場合は、対応するシェルで次のコマンドを実行すると、App Manager を特権モードで動かせます:</string>
     <string name="sensors">センサー</string>
     <string name="tag_sensors_disabled">センサー無効</string>
     <string name="pref_use_system_font">システムのフォントを使用</string>
@@ -713,12 +713,12 @@
     <string name="selected_items_accessibility_description" formatted="false">%d 件を選択（全 %d 件）</string>
     <string name="adb_local_server_port">ADB ローカルサーバーのポート</string>
     <string name="waiting_for_wifi">Wi-Fi を待機中</string>
-    <string name="adb_pairing_title">Wi-Fi で 白い熊 応用管理 をペア設定</string>
-    <string name="manual_wireless_debugging_instructions">白い熊 応用管理 はワイヤレスデバッグで自動的に接続できませんでした。Wi-Fi でのペア設定がまだの場合、または認証が取り消された場合は、<b>ペア</b>をタップしてください。それ以外の場合は、<b>接続</b>をタップしてポート番号を手で入力してください。上部のボタンからワイヤレスデバッグの設定に移動することもできます。</string>
+    <string name="adb_pairing_title">Wi-Fi で App Manager をペア設定</string>
+    <string name="manual_wireless_debugging_instructions">App Manager はワイヤレスデバッグで自動的に接続できませんでした。Wi-Fi でのペア設定がまだの場合、または認証が取り消された場合は、<b>ペア</b>をタップしてください。それ以外の場合は、<b>接続</b>をタップしてポート番号を手で入力してください。上部のボタンからワイヤレスデバッグの設定に移動することもできます。</string>
     <string name="manual_wireless_debugging_title">ワイヤレスデバッグで接続</string>
     <string name="launch_activity_dialog_title">アクティビティの起動: 操作が必要です</string>
     <string name="launch_activity_dialog_message">Android 5.x では<b>検索アシスタント</b>を自動で呼び出せません。アクティビティを開くには、検索アシスタントを手動で起動してください（通常はホームボタンの長押し）。アクティビティが開いたら<b>閉じる</b>をタップすると、元のアシスタントに戻ります。</string>
-    <string name="pref_fonts">白い熊 応用管理 UI</string>
+    <string name="pref_fonts">App Manager UI</string>
     <string name="pref_fonts_description">画面の要素ごとに、フォント・太さ・大きさ・色を設定します</string>
     <string name="pref_font_group_default">既定</string>
     <string name="pref_font_cat_default">既定（すべての文字）</string>
@@ -1183,11 +1183,11 @@
     <string name="shizuku">Shizuku</string>
     <string name="shizuku_not_installed">Shizuku サーバーがインストールされていません。白い熊 雫（または Shizuku）をインストールしてサーバーを起動し、このモードを選び直してください。</string>
     <string name="shizuku_not_running">Shizuku サーバーが動作していません。白い熊 雫（または Shizuku）から起動し、このモードを選び直してください。</string>
-    <string name="shizuku_authorise_in_manager">この Shizuku サーバーは許可の確認画面を自分では表示できません。マネージャーのアプリ一覧で 白い熊 応用管理 を許可し、このモードを選び直してください。</string>
+    <string name="shizuku_authorise_in_manager">この Shizuku サーバーは許可の確認画面を自分では表示できません。マネージャーのアプリ一覧で App Manager を許可し、このモードを選び直してください。</string>
     <string name="working_on_shizuku_mode">Shizukuモードで使用中</string>
     <string name="warning_working_on_root_mode_shizuku">警告: ShizukuモードではなくRootモードにて動作しています。</string>
     <string name="warning_working_on_system_mode_shizuku">警告: Shizukuモードではなくシステムモードにて動作しています。</string>
-    <string name="shizuku_not_authorised">Shizuku が 白い熊 応用管理 を許可しませんでした。サーバーが動作していることを確かめ、確認画面が表示されたら許可してください。</string>
+    <string name="shizuku_not_authorised">Shizuku が App Manager を許可しませんでした。サーバーが動作していることを確かめ、確認画面が表示されたら許可してください。</string>
     <string name="backup_longpress_hint">長押し</string>
     <string name="backup_dialog_no_backups">バックアップはまだありません。</string>
     <string name="backup_dialog_unavailable">このアプリはインストールもバックアップもされていないため、ここでできることはありません。</string>
@@ -1244,7 +1244,7 @@
     <string name="snooping_legend_locking">施錠で実際に起こること</string>
     <string name="snooping_legend_locking_1">権限はデバイスポリシーによって拒否されます。アプリは権限を要求できず、設定アプリのスイッチも灰色になります — この頁の外からは、あなたにもアプリにも元に戻せません。</string>
     <string name="snooping_legend_locking_2">拒否は黙って行われるため、拒否された権限はもう一度要求すればよいと決めてかかるアプリは、理由も告げずに失敗したり、同じ動作を繰り返したり、異常終了したりすることがあります。施錠した直後にアプリの動作がおかしくなったら、まず錠を確かめてください。</string>
-    <string name="snooping_legend_locking_3">錠はこのアプリがなくなっても残ります。白い熊 応用管理 をアンインストールしても解除されず、その場合に外せるのは 白い熊 雫 だけです — この頁の先頭のカードにある「すべての錠を解除」の枠は、まさにそのためにあります。</string>
+    <string name="snooping_legend_locking_3">錠はこのアプリがなくなっても残ります。App Manager をアンインストールしても解除されず、その場合に外せるのは 白い熊 雫 だけです — この頁の先頭のカードにある「すべての錠を解除」の枠は、まさにそのためにあります。</string>
     <string name="snooping_legend_policy_boxes">そのカードの四つの枠はデバイスポリシーの権能そのもので、スイッチは錠ではなく項目を表します — 下の行とまったく同じです。右に倒れて赤なら、端末はまだこれに対して開いています。左に倒れて黄色で、枠が太ければ、デバイスポリシーが閉じています。どれも確認を求めません。以前はダイアログに出ていた内容が、今は枠自身の説明になっており、タップした後ではなく、タップする前に読めます。そのうちの二つ — 強制停止とユーザー補助 — は 白い熊 雫 が保持しており、読み戻す手段がないため、スイッチはシステムが確認した状態ではなく、こちらが最後に適用した内容を示します。</string>
     <string name="snooping_legend_policy_suspend">その上の「凍結」の枠は、読み方が逆です。凍結は危険にさらされている状態を表すのではなく、あなたの立場を良くするものだからです。最上段のスイッチは最も強い凍結 — 全段階を一度に — で、その下の番号付きの四段階が、凍結を構成する関門です。それぞれ単独で切り替えられるので、外部のアプリが実際にどの段階でつまずくのかを確かめられます。段階ごとに色があり、段階 1 の淡い水色から段階 4 の紫へと並び、枠は有効な段階のうち最も深いものの色になります。メイン一覧のアプリの行も同じ色になり、雪の結晶には丸で囲んだその番号が付きます — 段階 1 だけは別で、強制停止されただけで凍結ではないため、行は通常のままで、バッジだけがそれを示します。この端末で操作できない段階は、説明の代わりにその旨が表示され、スイッチは何もしません。</string>
     <string name="snooping_legend_freeze_uninstall">その下には丸薬が二つ並びます — アプリ全体に対する通常の処置で、どちらもデバイスポリシーを必要としません。「凍結」はメイン一覧の雪の結晶と同じ凍結です。アプリが動作している間は灰色、閉じると黄色になって「融解」と表示され、融解するとすべての凍結方式が一度に解除されます。上の休止も含みます。「アンインストール」が赤いのは、この頁の中で唯一、実行した操作自身では元に戻せないものだからです。実行前に確認を求めます。どちらも 必要 プロファイルのアプリには実行できず、各丸薬の「i」で詳しい説明を読めます。</string>
@@ -1257,7 +1257,7 @@
     <string name="policy_title_inactive">デバイスポリシーの権能: 利用できません</string>
     <string name="policy_summary_active">ここで掛けた錠はデバイスポリシーによって固定されます。設定アプリにもアプリ自身にも外せず、このアプリをアンインストールしても残ります。</string>
     <string name="policy_summary_no_owner">この端末では 白い熊 雫 がデバイスオーナーではないため、ここでは何も固定できません。この頁の操作はすべて元に戻せます。</string>
-    <string name="policy_summary_not_authorized">白い熊 雫 がまだこのアプリを承認していません。雫 の設定で、白い熊 応用管理 の「デバイスポリシーの権能を許可」をオンにしてください。</string>
+    <string name="policy_summary_not_authorized">白い熊 雫 がまだこのアプリを承認していません。雫 の設定で、App Manager の「デバイスポリシーの権能を許可」をオンにしてください。</string>
     <string name="policy_lock_now_remembered">施錠を記憶しました。システムが失った場合は掛け直されます。</string>
     <string name="policy_lock_now_forgotten">施錠の記憶を消しました。失われても掛け直されません。</string>
     <string name="policy_locked_chip">ポリシーで施錠中</string>
@@ -1266,10 +1266,10 @@
     <string name="policy_lock_title">この権限を施錠しますか？</string>
     <string name="policy_lock_what">%s は、ここで解除するまで、デバイスポリシーによって拒否され続けます。</string>
     <string name="policy_lock_breaks">アプリは権限を要求できず、設定アプリのスイッチも灰色になります。拒否された権限はもう一度要求すればよいと決めてかかるアプリは、理由も告げずに失敗したり、同じ動作を繰り返したり、異常終了したりすることがあります — アプリの動作がおかしくなったら、まず錠を確かめてください。</string>
-    <string name="policy_lock_undo">解除するには、この行を長押しして「デバイスポリシーの錠を解除」を選ぶか、白い熊 雫 の「すべての錠を解除」を使います。錠はこのアプリがなくなっても残ります — 白い熊 応用管理 をアンインストールしても解除されません。</string>
+    <string name="policy_lock_undo">解除するには、この行を長押しして「デバイスポリシーの錠を解除」を選ぶか、白い熊 雫 の「すべての錠を解除」を使います。錠はこのアプリがなくなっても残ります — App Manager をアンインストールしても解除されません。</string>
     <string name="policy_suspend">このアプリを休止</string>
     <string name="policy_suspend_note">非表示よりも強い凍結です。アプリはまったく開けなくなり — システムが代わりの画面を表示します — 通知も止まります。</string>
-    <string name="policy_suspend_summary">解除するには、この同じスイッチをオフにします。白い熊 応用管理 以外のアプリには解除できません。設定アプリにも、そのアプリ自身にもできません — 白い熊 応用管理 をアンインストールしても残り、その場合に解除できるのは 白い熊 雫 だけです。端末の操作に必要なもの — キーボード、ホームアプリ、設定アプリ、白い熊 雫、白い熊 応用管理 — は休止しないでください。</string>
+    <string name="policy_suspend_summary">解除するには、この同じスイッチをオフにします。App Manager 以外のアプリには解除できません。設定アプリにも、そのアプリ自身にもできません — App Manager をアンインストールしても残り、その場合に解除できるのは 白い熊 雫 だけです。端末の操作に必要なもの — キーボード、ホームアプリ、設定アプリ、白い熊 雫、App Manager — は休止しないでください。</string>
     <string name="policy_release_action">解除</string>
     <string name="policy_freeze">このアプリを凍結</string>
     <string name="policy_freeze_note">通常の凍結で、メイン一覧の雪の結晶とまったく同じです。無効化、休止、非表示のうち、このアプリに設定されている方法を使います。</string>
@@ -1290,7 +1290,7 @@
     <string name="freeze_gate_disable_note">アプリのコンポーネントが解決されなくなります。端末上の何ものも、そのアクティビティ、サービス、プロバイダーを見つけられません。パッケージはインストール済みとして報告されます。段階 4 との違いはそれだけです。</string>
     <string name="freeze_gate_hide">非表示</string>
     <string name="freeze_gate_hide_note">このユーザーには未インストールとして報告されます。このアプリがあるかどうかを尋ねたアプリには「ない」と答えが返ります — 外部のアプリが最もつまずきやすい段階です。</string>
-    <string name="freeze_gate_unavailable_privilege">利用できません: 白い熊 応用管理 は今、この段階に必要な特権を持っていません。</string>
+    <string name="freeze_gate_unavailable_privilege">利用できません: App Manager は今、この段階に必要な特権を持っていません。</string>
     <string name="freeze_gate_unavailable_suspend">利用できません: 休止には SUSPEND_APPS か、白い熊 雫 からのパッケージアクセスの委任が必要です。</string>
     <string name="freeze_gate_unavailable_hide">利用できません: 非表示には、この端末の shell が持っていない MANAGE_USERS か、白い熊 雫 からのパッケージアクセスの委任が必要です。</string>
     <string name="freeze_gate_unavailable_sdk">利用できません: この Android バージョンにはアプリの休止機能がありません。</string>
@@ -1331,11 +1331,11 @@
     <string name="policy_clear_all_undo">どれも後から掛け直せます。</string>
     <string name="policy_clear_all_action">錠を解除</string>
     <string name="policy_box_uninstall">アンインストール可能</string>
-    <string name="policy_box_uninstall_note">オフ: システムがあらゆるアンインストールを拒みます — 白い熊 応用管理 以外のアプリには削除できません。設定アプリにも adb にもできません。オン: 何からでも削除できます。</string>
+    <string name="policy_box_uninstall_note">オフ: システムがあらゆるアンインストールを拒みます — App Manager 以外のアプリには削除できません。設定アプリにも adb にもできません。オン: 何からでも削除できます。</string>
     <string name="policy_box_user_control">強制停止可能</string>
-    <string name="policy_box_user_control_note">オフ: 白い熊 応用管理 以外のアプリには、強制停止もデータの消去もできません — 設定アプリのボタンも効かなくなるため、動作のおかしいアプリを止められるのは、ここか 白い熊 雫 からだけになります。オン: それらのボタンは通常どおり使えます。</string>
+    <string name="policy_box_user_control_note">オフ: App Manager 以外のアプリには、強制停止もデータの消去もできません — 設定アプリのボタンも効かなくなるため、動作のおかしいアプリを止められるのは、ここか 白い熊 雫 からだけになります。オン: それらのボタンは通常どおり使えます。</string>
     <string name="policy_box_accessibility">ユーザー補助を有効化可能</string>
-    <string name="policy_box_accessibility_note">オフ: 白い熊 応用管理 以外のアプリには、このアプリのユーザー補助サービスをオンにできません。設定アプリからあなたが行うこともできません。ご注意ください — 自動化ツール、キーボード補助、スクリーンリーダー、ジェスチャーツールはユーザー補助で動いているため、頼りにしているものを閉じると、端末をいつものように操作できなくなることがあります。オン: 通常どおり、どこからでも有効にできます。</string>
+    <string name="policy_box_accessibility_note">オフ: App Manager 以外のアプリには、このアプリのユーザー補助サービスをオンにできません。設定アプリからあなたが行うこともできません。ご注意ください — 自動化ツール、キーボード補助、スクリーンリーダー、ジェスチャーツールはユーザー補助で動いているため、頼りにしているものを閉じると、端末をいつものように操作できなくなることがあります。オン: 通常どおり、どこからでも有効にできます。</string>
     <string name="policy_box_clear">すべての錠を解除</string>
     <string name="policy_box_clear_note">このアプリに掛かっているデバイスポリシーの錠をすべて解除します。権限の錠、休止、アンインストールの禁止、強制停止の禁止です。何も壊れません — 制御を取り戻すだけで、どれも後から掛け直せます。</string>
     <string name="policy_box_unreadable">白い熊 雫 が保持しており、こちらから読み戻す手段がありません。スイッチはシステムが確認した状態ではなく、こちらが最後に適用した内容を示します。</string>
@@ -1380,8 +1380,8 @@
     <string name="vt_upload_roaming_desc">オフ: モバイル通信がローミング中の間、アップロードは待機し、後で再試行されます。</string>
     <string name="vt_waiting_roaming_lookup">VirusTotal: ローミング中 — 照会を待機しています…</string>
     <string name="vt_waiting_roaming_upload">VirusTotal: ローミング中 — アップロードを待機しています…</string>
-    <string name="vt_switched_off">VirusTotal での照会はオフになっています（白い熊 応用管理 UI → VirusTotal）。</string>
-    <string name="vt_not_known_upload_off">VirusTotal はこのファイルを知らず、アップロードはオフになっています（白い熊 応用管理 UI → VirusTotal）。</string>
+    <string name="vt_switched_off">VirusTotal での照会はオフになっています（App Manager UI → VirusTotal）。</string>
+    <string name="vt_not_known_upload_off">VirusTotal はこのファイルを知らず、アップロードはオフになっています（App Manager UI → VirusTotal）。</string>
     <string name="vt_state_not_checked">未確認</string>
     <string name="ui_app_settings">アプリの設定</string>
     <string name="ui_app_settings_desc">見た目以外のすべて: 動作モード、バックアップ、規則、インストーラー、プライバシー。</string>

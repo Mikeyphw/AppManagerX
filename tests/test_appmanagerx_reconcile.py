@@ -30,7 +30,7 @@ class ReconcileTests(unittest.TestCase):
         manifest = {'schema': 'appmanagerx.ui-pins.v1', 'upstream_base': f.base,
                     'inventory_commit': m05, 'paths': pins}
         controls = tuple(p for p in guard.CONTROLS if not p.startswith('patches/')) + (fixtures.PAYLOAD,)
-        for key, value in [('BASE', f.base), ('M05', m05), ('CONTROLS', controls), ('IDENTITY_PATHS', ())]:
+        for key, value in [('BASE', f.base), ('M05', m05), ('CONTROLS', controls), ('IDENTITY_PATHS', ()), ('BRANDING_PATHS', ())]:
             ctx = patch.object(guard, key, value)
             ctx.start()
             self.addCleanup(ctx.stop)

@@ -217,7 +217,7 @@ class CompatibilityTests(unittest.TestCase):
 
             with (patch.object(sync, 'policy', return_value={'reviewed_custom': master, 'reviewed_master': master}),
                   patch.object(guard, 'BASE', master), patch.object(guard, 'M05', m05),
-                  patch.object(guard, 'CONTROLS', controls), patch.object(guard, 'IDENTITY_PATHS', ()),
+                  patch.object(guard, 'CONTROLS', controls), patch.object(guard, 'IDENTITY_PATHS', ()), patch.object(guard, 'BRANDING_PATHS', ()),
                   patch.object(sync, 'git', side_effect=transport)):
                 good = sync.scan(current)
                 self.assertEqual(good['status'], 'MERGE_REVIEW_REQUIRED', good)

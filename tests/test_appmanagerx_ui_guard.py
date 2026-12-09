@@ -87,7 +87,7 @@ class UiGitTests(unittest.TestCase):
         self.write('app/ui', 'our UI')
         (self.repo / 'app/removed').unlink()
         m05 = self.record('m05')
-        for key, value in (('BASE', base), ('M05', m05), ('IDENTITY_PATHS', ())):
+        for key, value in (('BASE', base), ('M05', m05), ('IDENTITY_PATHS', ()), ('BRANDING_PATHS', ())):
             p = patch.object(guard, key, value)
             p.start()
             self.addCleanup(p.stop)
@@ -259,6 +259,21 @@ class UiGitTests(unittest.TestCase):
         result = self.review(self.record('wrong id'), current=current)
         self.assertIsNone(result['candidate_tree'])
         self.assertIn(path, result['ui_protection']['candidate_changes'])
+
+    def test_reviewed_branding_path_cannot_be_removed_or_self_repinned(self):
+        path = 'app/branding/app-icon.svg'
+        self.write(path, 'approved robot')
+        with patch.object(guard, 'BRANDING_PATHS', (path,)):
+            self.pins[path] = guard.worktree_entry(self.repo, path)
+            self.write(guard.MANIFEST, manifest(self.pins))
+            current = self.record('reviewed branding')
+            self.write(path, 'different artwork')
+            candidate = self.record('unreviewed branding')
+            self.assertIsNone(self.review(candidate, current=current)['candidate_tree'])
+            self.pins.pop(path)
+            self.write(guard.MANIFEST, manifest(self.pins))
+            with self.assertRaisesRegex(guard.GuardRefused, 'inventory differs'):
+                self.review(current=self.record('remove branding pin'))
 
     def test_literal_identity_check_rejects_ambiguous_declarations(self):
         raw = (f"namespace '{guard.APP_ID}'\napplicationId '{guard.APP_ID}'\n"

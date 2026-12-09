@@ -1,5 +1,18 @@
-<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
-<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@color/ic_launcher_background"/>
-    <item android:drawable="@drawable/ic_launcher_foreground"/>
-</layer-list>
+<!-- Generated from app/branding SVGs; do not hand edit. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="19.8" android:translateY="19.8" android:scaleX=".95" android:scaleY=".95">
+        <path android:pathData="M23 18 17 8 M49 18 55 8" android:fillColor="#000000" android:strokeColor="#9EF5B3" android:strokeWidth="4.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M14 33 A22 22 0 0 1 58 33 Z" android:fillColor="#9EF5B3" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M23.3 25.0 A2.7 2.7 0 1 0 28.7 25.0 A2.7 2.7 0 1 0 23.3 25.0 Z" android:fillColor="#143D2B" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M43.3 25.0 A2.7 2.7 0 1 0 48.7 25.0 A2.7 2.7 0 1 0 43.3 25.0 Z" android:fillColor="#143D2B" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M9.0 37.0 H9.0 A3.0 3.0 0 0 1 12.0 40.0 V52.0 A3.0 3.0 0 0 1 9.0 55.0 H9.0 A3.0 3.0 0 0 1 6.0 52.0 V40.0 A3.0 3.0 0 0 1 9.0 37.0 Z" android:fillColor="#9EF5B3" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M63.0 37.0 H63.0 A3.0 3.0 0 0 1 66.0 40.0 V52.0 A3.0 3.0 0 0 1 63.0 55.0 H63.0 A3.0 3.0 0 0 1 60.0 52.0 V40.0 A3.0 3.0 0 0 1 63.0 37.0 Z" android:fillColor="#9EF5B3" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M25.0 54.0 H25.0 A4.0 4.0 0 0 1 29.0 58.0 V62.0 A4.0 4.0 0 0 1 25.0 66.0 H25.0 A4.0 4.0 0 0 1 21.0 62.0 V58.0 A4.0 4.0 0 0 1 25.0 54.0 Z" android:fillColor="#9EF5B3" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M47.0 54.0 H47.0 A4.0 4.0 0 0 1 51.0 58.0 V62.0 A4.0 4.0 0 0 1 47.0 66.0 H47.0 A4.0 4.0 0 0 1 43.0 62.0 V58.0 A4.0 4.0 0 0 1 47.0 54.0 Z" android:fillColor="#9EF5B3" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M16 37 H56 V52 Q56 59 49 59 H23 Q16 59 16 52 Z" android:fillColor="#9EF5B3" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M28.0 40.0 H32.0 A2.0 2.0 0 0 1 34.0 42.0 V45.0 A2.0 2.0 0 0 1 32.0 47.0 H28.0 A2.0 2.0 0 0 1 26.0 45.0 V42.0 A2.0 2.0 0 0 1 28.0 40.0 Z" android:fillColor="#143D2B" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M40.0 40.0 H44.0 A2.0 2.0 0 0 1 46.0 42.0 V45.0 A2.0 2.0 0 0 1 44.0 47.0 H40.0 A2.0 2.0 0 0 1 38.0 45.0 V42.0 A2.0 2.0 0 0 1 40.0 40.0 Z" android:fillColor="#143D2B" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M28.0 50.0 H32.0 A2.0 2.0 0 0 1 34.0 52.0 V55.0 A2.0 2.0 0 0 1 32.0 57.0 H28.0 A2.0 2.0 0 0 1 26.0 55.0 V52.0 A2.0 2.0 0 0 1 28.0 50.0 Z" android:fillColor="#143D2B" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M40.0 50.0 H44.0 A2.0 2.0 0 0 1 46.0 52.0 V55.0 A2.0 2.0 0 0 1 44.0 57.0 H40.0 A2.0 2.0 0 0 1 38.0 55.0 V52.0 A2.0 2.0 0 0 1 40.0 50.0 Z" android:fillColor="#143D2B" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
+</vector>

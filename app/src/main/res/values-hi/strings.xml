@@ -1024,7 +1024,7 @@
     <string name="added_to_queue">कतार में जोड़ा गया</string>
     <string name="saved_filters">सहेजे गए फ़िल्टर</string>
     <string name="error_with_details">त्रुटि : %s</string>
-    <string name="pref_selected_users_msg">白い熊 応用管理 को केवल चयनित उपयोगकर्ताओं के साथ काम करने के लिए प्रतिबंधित करें।</string>
+    <string name="pref_selected_users_msg">App Manager को केवल चयनित उपयोगकर्ताओं के साथ काम करने के लिए प्रतिबंधित करें।</string>
     <string name="notice_saf">वॉल्यूम के विपरीत, चयनित निर्देशिका का उपयोग ऐप मैनेजर से संबंधित सभी फ़ाइलों को संग्रहीत करने के लिए किया जाएगा, जिसमें सहेजे गए APK और बैकअप शामिल हैं। स्टोरेज एक्सेस फ्रेमवर्क (SAF) बहुत धीमा है इसलिए आपको इस विकल्प का उपयोग केवल तभी करना चाहिए जब अन्य का उपयोग नहीं किया जा सकता है।</string>
     <string name="pref_selected_users">चयनित उपयोगकर्ता</string>
     <string name="files">फ़ाइलें</string>
