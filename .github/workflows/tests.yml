@@ -62,7 +62,23 @@ jobs:
         run: |
           python3 -B tests/probe_appmanagerx_automation.py --root "$GITHUB_WORKSPACE" &&
           python3 -B tests/probe_appmanagerx_automation.py --root "$RUNNER_TEMP/amx-patched"
+      - name: Restore verified Robolectric SDK cache
+        id: robolectric_cache
+        uses: actions/cache/restore@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5.0.3 (Node 24)
+        with:
+          path: ${{ runner.temp }}/amx-robolectric-maven
+          key: amx-robolectric-${{ runner.os }}-${{ hashFiles('versions.gradle', 'tools/appmanagerx_robolectric_cache.py') }}
+      - name: Prepare and verify Robolectric SDK artifacts
+        run: python3 -B tools/appmanagerx_robolectric_cache.py "$RUNNER_TEMP/amx-robolectric-maven"
+      - name: Save verified Robolectric SDK cache
+        if: steps.robolectric_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5.0.3 (Node 24)
+        with:
+          path: ${{ runner.temp }}/amx-robolectric-maven
+          key: ${{ steps.robolectric_cache.outputs.cache-primary-key }}
       - name: Full upstream JVM tests and unpatched preview APK
+        env:
+          JAVA_TOOL_OPTIONS: '-Dmaven.repo.local=${{ runner.temp }}/amx-robolectric-maven -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2'
         run: ./gradlew --no-daemon --no-parallel --no-build-cache :app:assembleDebug test :app:assembleRelease
       - name: Verify APK and embedded privileged server payloads
         id: preview
@@ -71,6 +87,8 @@ jobs:
           python3 -B tools/appmanagerx_ci.py preview app/build/outputs/apk/debug "$GITHUB_OUTPUT" "$ANDROID_HOME/build-tools/36.1.0/apksigner"
       - name: Full JVM tests and patched preview APK
         working-directory: ${{ runner.temp }}/amx-patched
+        env:
+          JAVA_TOOL_OPTIONS: '-Dmaven.repo.local=${{ runner.temp }}/amx-robolectric-maven -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2'
         run: ./gradlew --no-daemon --no-parallel --no-build-cache :app:assembleDebug test :app:assembleRelease
       - name: Verify patched APK and embedded privileged server payloads
         id: patched_preview

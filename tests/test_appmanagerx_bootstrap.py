@@ -14,6 +14,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from tools import appmanagerx_ci as ci
+from tools import appmanagerx_robolectric_cache as robo_cache
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -102,6 +103,122 @@ class BootstrapTests(unittest.TestCase):
                 self.assertLess(body.index('Verify Android SDK'), body.index(trigger))
                 self.assertNotIn('continue-on-error:', body)
                 self.assertNotRegex(body, r'uses: (?:actions/[^\s]+@v4|github/codeql-action/[^\s]+@v3)\b')
+
+    def test_robolectric_cache_preserves_exact_runtime_and_compile_sdk_roster(self):
+        sdk_values = set()
+        for name in ('app', 'libcore/compat'):
+            test_root = ROOT / name / 'src/test'
+            for path in test_root.rglob('*.java'):
+                sdk_values.update(int(x) for x in re.findall(r'@Config\(sdk\s*=\s*(\d+)', path.read_text()))
+            for path in test_root.rglob('robolectric.properties'):
+                sdk_values.update(int(x) for x in re.findall(r'(?m)^sdk\s*=\s*(\d+)$', path.read_text()))
+        self.assertEqual(sdk_values, {27, 28, 30, 32, 33, 35})
+        self.assertEqual(set(robo_cache.SDK_VERSIONS), sdk_values | {37})
+        self.assertTrue(all(v.endswith('-i7') for v in robo_cache.SDK_VERSIONS.values()))
+        self.assertEqual(robo_cache.ROBOLECTRIC_VERSION, '4.17')
+        with tempfile.TemporaryDirectory() as tmp, patch.object(robo_cache, 'prepare_artifact') as prepare:
+            robo_cache.prepare(Path(tmp))
+            self.assertEqual([call.args[1] for call in prepare.call_args_list], list(robo_cache.SDK_VERSIONS.values()))
+
+    def test_robolectric_cache_workflows_preserve_full_campaigns(self):
+        tests = (ROOT / '.github/workflows/tests.yml').read_text()
+        ci24 = (ROOT / '.github/workflows/appmanagerx-ci24.yml').read_text()
+        verify = 'python3 -B tools/appmanagerx_robolectric_cache.py "$RUNNER_TEMP/amx-robolectric-maven"'
+        prop = '-Dmaven.repo.local=${{ runner.temp }}/amx-robolectric-maven'
+        self.assertEqual(tests.count('./gradlew --no-daemon --no-parallel --no-build-cache :app:assembleDebug test :app:assembleRelease'), 2)
+        self.assertEqual(tests.count(prop), 2)
+        self.assertLess(tests.index(verify), tests.index('./gradlew'))
+        self.assertIn('needs: [source, robolectric_cache]', ci24)
+        self.assertEqual(ci24.count(verify), 2)
+        self.assertEqual(ci24.count(prop), 1)
+        self.assertIn('fail-on-cache-miss: true', ci24)
+        self.assertLess(ci24.rindex(verify), ci24.index('tools/appmanagerx_ci.py shard'))
+        for body in (tests, ci24):
+            self.assertIn('actions/cache/restore@cdf6c1fa76f9f475f3d7449005a359c84ca0f306', body)
+            self.assertIn('actions/cache/save@cdf6c1fa76f9f475f3d7449005a359c84ca0f306', body)
+            self.assertIn("hashFiles('versions.gradle', 'tools/appmanagerx_robolectric_cache.py')", body)
+            self.assertNotIn('robolectric.offline', body)
+            self.assertNotIn('robolectric.enabledSdks', body)
+
+    def test_robolectric_cache_atomic_population_and_repair(self):
+        version = robo_cache.SDK_VERSIONS[35]
+        prefix = f'android-all-instrumented-{version}'
+        payloads = {f'{prefix}.pom': b'<project/>', f'{prefix}.jar': b'jar content'}
+        def fake_download(relative, destination):
+            name = relative.name
+            if name.endswith('.sha512'):
+                destination.write_text(hashlib.sha512(payloads[name[:-7]]).hexdigest())
+            else:
+                destination.write_bytes(payloads[name])
+        with tempfile.TemporaryDirectory() as tmp, patch.object(robo_cache, 'download', side_effect=fake_download) as download:
+            cache = Path(tmp)
+            target = cache / robo_cache.GROUP_PATH / version
+            robo_cache.prepare_artifact(cache, version)
+            self.assertEqual(download.call_count, 4)
+            self.assertTrue(all(robo_cache.valid(target / name, target / f'{name}.sha512') for name in payloads))
+            robo_cache.prepare_artifact(cache, version)
+            self.assertEqual(download.call_count, 4)
+            (target / f'{prefix}.jar').write_bytes(b'corrupt')
+            robo_cache.prepare_artifact(cache, version)
+            self.assertEqual(download.call_count, 8)
+            self.assertEqual((target / f'{prefix}.jar').read_bytes(), payloads[f'{prefix}.jar'])
+            self.assertEqual(len(list(target.iterdir())), 4)
+
+    def test_robolectric_cache_bad_checksum_refuses_and_never_exposes_jar(self):
+        version = robo_cache.SDK_VERSIONS[35]
+        prefix = f'android-all-instrumented-{version}'
+        def corrupt(relative, destination):
+            if relative.name.endswith('.sha512'):
+                content = b'pom' if '.pom.' in relative.name else b'good-jar'
+                destination.write_text(hashlib.sha512(content).hexdigest())
+            else:
+                destination.write_bytes(b'pom' if relative.name.endswith('.pom') else b'bad-jar')
+        with tempfile.TemporaryDirectory() as tmp, patch.object(robo_cache, 'download', side_effect=corrupt):
+            cache = Path(tmp)
+            target = cache / robo_cache.GROUP_PATH / version
+            with self.assertRaisesRegex(RuntimeError, 'SHA-512 verification failed'):
+                robo_cache.prepare_artifact(cache, version)
+            self.assertFalse((target / f'{prefix}.jar').exists())
+            self.assertEqual(list(target.iterdir()), [])
+
+    def test_robolectric_cache_bounded_mirror_fallback_and_failed_cleanup(self):
+        relative = robo_cache.GROUP_PATH / 'fixture'
+        with tempfile.TemporaryDirectory() as tmp:
+            dest = Path(tmp) / 'fixture'
+            def retry(argv, **kwargs):
+                dest.write_bytes(b'partial')
+                if argv[-1].startswith(robo_cache.REPOSITORIES[0]):
+                    raise subprocess.CalledProcessError(22, argv)
+                self.assertFalse(kwargs.get('shell', False))
+                dest.write_bytes(b'complete')
+            with patch.object(robo_cache.subprocess, 'run', side_effect=retry) as run:
+                robo_cache.download(relative, dest)
+                self.assertEqual(run.call_count, 2)
+                self.assertEqual(dest.read_bytes(), b'complete')
+                for call in run.call_args_list:
+                    self.assertIn('--retry', call.args[0])
+                    self.assertIn('--retry-max-time', call.args[0])
+                    self.assertEqual(call.kwargs['timeout'], 280)
+            def fail(argv, **kwargs):
+                dest.write_bytes(b'partial')
+                raise subprocess.TimeoutExpired(argv, kwargs['timeout'])
+            with patch.object(robo_cache.subprocess, 'run', side_effect=fail) as run:
+                with self.assertRaisesRegex(RuntimeError, 'All Maven repositories failed'):
+                    robo_cache.download(relative, dest)
+                self.assertEqual(run.call_count, 2)
+                self.assertFalse(dest.exists())
+
+    def test_robolectric_cache_rejects_symlink_and_unreviewed_sdk(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            cache = Path(tmp) / 'cache'
+            real = Path(tmp) / 'external'
+            real.mkdir()
+            cache.symlink_to(real, target_is_directory=True)
+            with self.assertRaisesRegex(RuntimeError, 'Unsafe Maven cache directory'):
+                robo_cache.prepare_artifact(cache, robo_cache.SDK_VERSIONS[35])
+            self.assertEqual(list(real.iterdir()), [])
+            with self.assertRaisesRegex(ValueError, 'Unreviewed SDK artifact'):
+                robo_cache.prepare_artifact(cache, '../../bad')
 
     def test_sdk_probe_executes_tools_and_rejects_missing_or_broken_sdk(self):
         with tempfile.TemporaryDirectory() as tmp:
