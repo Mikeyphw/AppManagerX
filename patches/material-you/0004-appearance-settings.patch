@@ -692,14 +692,54 @@ index c34205d1efbafbc8ec1415b08ea93f2ab551ef05..7360d71853e8f2514181fb3f4fc502c6
                  ColorStateList.valueOf((mYellow & 0x00FFFFFF) | 0x33000000), bg, null);
          Button b = new Button(mActivity);
 diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkDialog.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkDialog.java
-index 4cd0bf665f56fa2d088b3ccd88eea9ad11cbe8b2..124ee415aa9b0ce1d3522e59b67bf9816d102840 100644
+index 4cd0bf665f56fa2d088b3ccd88eea9ad11cbe8b2..dd9d12ec19b2e6cd3d5e9b00a46d1afd3880537e 100644
 --- a/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkDialog.java
 +++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkDialog.java
-@@ -44,6 +44,13 @@ public final class ForkDialog {
+@@ -3,13 +3,18 @@
+ package io.github.muntashirakon.AppManager.utils;
+ 
+ import android.content.Context;
++import android.util.TypedValue;
+ 
+ import androidx.annotation.NonNull;
++import androidx.annotation.Nullable;
+ import androidx.appcompat.app.AlertDialog;
+ 
+ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+ 
+ import io.github.muntashirakon.AppManager.R;
++import io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance;
++import io.github.muntashirakon.AppManager.utils.appearance.MaterialPalette;
++import io.github.muntashirakon.dialog.DialogAppearance;
+ import io.github.muntashirakon.util.UiUtils;
+ 
+ /**
+@@ -38,12 +43,31 @@ public final class ForkDialog {
+     }
+ 
+     /**
+-     * A {@link MaterialAlertDialogBuilder} pinned to the yellow-on-black dialog
+-     * overlay. Pair with {@link #present(MaterialAlertDialogBuilder)} to also get
+-     * the yellow window border.
++     * The process palette may be active even when this particular context has the
++     * original theme (for example, a preview or a legacy panel). Respect both the
++     * actual host theme and the independent dialog/menu preference.
       */
++    @Nullable
++    static MaterialPalette materialSurfacePalette(@NonNull Context context) {
++        if (!DialogAppearance.isEnabled(context)) return null;
++        TypedValue theme = new TypedValue();
++        if (!context.getTheme().resolveAttribute(io.github.muntashirakon.ui.R.attr.amxDialogLightTheme,
++                theme, true) || theme.resourceId != R.style.ThemeOverlay_AppManager_Ux08_Dialog_Light) {
++            return null;
++        }
++        return MaterialAppearance.palette(context);
++    }
++
++    /** Explicit fork builder: adapt only when the actual host opted into UX08 dialogs. */
      @NonNull
      public static MaterialAlertDialogBuilder builder(@NonNull Context context) {
-+        io.github.muntashirakon.AppManager.utils.appearance.MaterialPalette palette = io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance.palette(context);
++        MaterialPalette palette = materialSurfacePalette(context);
 +        if (palette != null) {
 +            int theme = !palette.dark ? R.style.ThemeOverlay_AppManager_Ux08_Dialog_Light
 +                    : palette.black ? R.style.ThemeOverlay_AppManager_Ux08_Dialog_Black
@@ -748,20 +788,67 @@ index e22f7b1cb8117378851cf42d4d99399a9c64e936..ec6055986237da7fd03228989d941f8b
                  : Math.round(MaterialAppearance.decorativeWidth(ContextUtils.getContext(), 1f));
      }
  
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/MenuPills.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/MenuPills.java
+index 7e4db4fbabf750ca72e2a16c58f5f03b5e35bdfb..e97e2aa947406c6633c5ab126712798090410841 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/utils/MenuPills.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/MenuPills.java
+@@ -447,10 +447,10 @@ public final class MenuPills {
+     }
+ 
+     public static int popupTheme(@NonNull Context context, int original) {
+-        io.github.muntashirakon.AppManager.utils.appearance.MaterialPalette p = io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance.palette(context);
++        if (!io.github.muntashirakon.dialog.DialogAppearance.isEnabled(context)) return original;
++        io.github.muntashirakon.AppManager.utils.appearance.MaterialPalette p = ForkDialog.materialSurfacePalette(context);
+         if (p != null) return !p.dark ? R.style.ThemeOverlay_AppManager_Ux08_Menu_Light
+                 : p.black ? R.style.ThemeOverlay_AppManager_Ux08_Menu_Black : R.style.ThemeOverlay_AppManager_Ux08_Menu_Dark;
+-        if (!io.github.muntashirakon.dialog.DialogAppearance.isEnabled(context)) return original;
+         return io.github.muntashirakon.dialog.DialogAppearance.isLight(context)
+                 ? R.style.ThemeOverlay_AppManager_Menu_Light : R.style.ThemeOverlay_AppManager_Menu_Dark;
+     }
 diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/UIUtils.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/UIUtils.java
-index c8ded4e14ece2305a2433e3778c24e028b25d3f7..6ee18ae14fb88d4bc57ac36a61b0d0506fcbeb92 100644
+index c8ded4e14ece2305a2433e3778c24e028b25d3f7..080ec8946d1eece2fe6585351ac8137354cac02f 100644
 --- a/app/src/main/java/io/github/muntashirakon/AppManager/utils/UIUtils.java
 +++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/UIUtils.java
-@@ -85,7 +85,7 @@ public class UIUtils {
+@@ -14,7 +14,6 @@ import android.graphics.Rect;
+ import android.graphics.Typeface;
+ import android.graphics.drawable.BitmapDrawable;
+ import android.graphics.drawable.Drawable;
+-import android.graphics.drawable.InsetDrawable;
+ import android.os.Build;
+ import android.text.Spannable;
+ import android.text.SpannableStringBuilder;
+@@ -31,7 +30,6 @@ import android.text.style.TypefaceSpan;
+ import android.text.style.UnderlineSpan;
+ import android.util.TypedValue;
+ import android.view.ContextThemeWrapper;
+-import android.view.Window;
+ import android.view.Gravity;
+ import android.view.LayoutInflater;
+ import android.view.View;
+@@ -50,7 +48,6 @@ import androidx.annotation.StringRes;
+ import androidx.annotation.UiThread;
+ import androidx.appcompat.app.ActionBar;
+ import androidx.appcompat.app.AlertDialog;
+-import androidx.core.content.ContextCompat;
+ import androidx.fragment.app.FragmentActivity;
+ 
+ import com.google.android.material.color.MaterialColors;
+@@ -84,21 +81,14 @@ public class UIUtils {
+                                                       @NonNull MaterialAlertDialogBuilder builder) {
          AlertDialog dialog = builder.create();
          dialog.show();
-         Window window = dialog.getWindow();
+-        Window window = dialog.getWindow();
 -        if (window != null) {
-+        if (window != null && io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance.useOriginal(context)) {
-             Drawable background = ContextCompat.getDrawable(context, R.drawable.alert_dialog_bg_yellow_on_black);
-             if (background != null) {
-                 int inset = Math.round(context.getResources().getDisplayMetrics().density * 16);
-@@ -98,7 +98,7 @@ public class UIUtils {
+-            Drawable background = ContextCompat.getDrawable(context, R.drawable.alert_dialog_bg_yellow_on_black);
+-            if (background != null) {
+-                int inset = Math.round(context.getResources().getDisplayMetrics().density * 16);
+-                window.setBackgroundDrawable(new InsetDrawable(background, inset));
+-            }
+-        }
++        UiUtils.applyForkDialogBorder(dialog);
+         return dialog;
+     }
+ 
      /** A builder carrying the yellow-on-black overlay explicitly — see above. */
      @NonNull
      public static MaterialAlertDialogBuilder yellowOnBlackDialog(@NonNull Context context) {
@@ -1064,7 +1151,7 @@ index 0000000000000000000000000000000000000000..d30936b5cb21e467a96139c3e9184f2b
 +    </string-array>
 +</resources>
 diff --git a/app/src/main/res/values/styles.xml b/app/src/main/res/values/styles.xml
-index f7a85a3d0849fa8d9a065b76128986b1547fafec..b5d8d115579af9acd46ff7e3e4bf44e0bd1100f1 100644
+index f7a85a3d0849fa8d9a065b76128986b1547fafec..ec2e3a3025d6abb0caa12d9065304a31faef5e01 100644
 --- a/app/src/main/res/values/styles.xml
 +++ b/app/src/main/res/values/styles.xml
 @@ -98,6 +98,8 @@
@@ -1076,6 +1163,16 @@ index f7a85a3d0849fa8d9a065b76128986b1547fafec..b5d8d115579af9acd46ff7e3e4bf44e0
          <item name="amxDialogLightTheme">@style/ThemeOverlay.AppManager.Dialog.Light</item>
          <item name="amxDialogDarkTheme">@style/ThemeOverlay.AppManager.Dialog.Dark</item>
          <!-- Fork (+104): every MaterialSwitch inflated here is the theme's outlined switch. -->
+@@ -253,6 +255,9 @@
+          both layers - the dialog now renders as pure black with a yellow
+          hairline stroke. -->
+     <style name="ThemeOverlay.AppTheme.MaterialAlertDialog.YellowOnBlack" parent="ThemeOverlay.Material3.MaterialAlertDialog">
++        <!-- Explicit legacy fallback must override an inherited UX08 surface marker. -->
++        <item name="amxMaterialSurface">false</item>
++        <item name="materialAlertDialogTheme">@style/ThemeOverlay.AppTheme.MaterialAlertDialog.YellowOnBlack</item>
+         <item name="android:windowBackground">@drawable/alert_dialog_bg_yellow_on_black</item>
+         <item name="alertDialogStyle">@style/MaterialAlertDialog.AppTheme.YellowOnBlack</item>
+         <!-- Fork: the SELECTED control state (radio dot/ring, checkbox, switch)
 diff --git a/app/src/main/res/xml/preferences_appearance.xml b/app/src/main/res/xml/preferences_appearance.xml
 index 73e053a3c1e8547f629f2d5da4a5b787ba40fe81..ad87986eee32506f5ad32f1c0ae0839a678fb9d8 100644
 --- a/app/src/main/res/xml/preferences_appearance.xml
@@ -1103,6 +1200,65 @@ index 73e053a3c1e8547f629f2d5da4a5b787ba40fe81..ad87986eee32506f5ad32f1c0ae0839a
          <SwitchPreferenceCompat
              app:iconSpaceReserved="false"
              app:key="app_theme_pure_black"
+diff --git a/app/src/test/java/io/github/muntashirakon/AppManager/main/MaterialDialogsMenusTest.java b/app/src/test/java/io/github/muntashirakon/AppManager/main/MaterialDialogsMenusTest.java
+index 5d675476bb8740272223f5c130dbf80dadd3563e..5405e9afeceff1e2aede0828657982597158e1ac 100644
+--- a/app/src/test/java/io/github/muntashirakon/AppManager/main/MaterialDialogsMenusTest.java
++++ b/app/src/test/java/io/github/muntashirakon/AppManager/main/MaterialDialogsMenusTest.java
+@@ -31,6 +31,8 @@ import java.util.concurrent.atomic.AtomicReference;
+ import io.github.muntashirakon.AppManager.R;
+ import io.github.muntashirakon.AppManager.utils.ForkDialog;
+ import io.github.muntashirakon.AppManager.utils.MenuPills;
++import io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance;
++import io.github.muntashirakon.AppManager.utils.appearance.MaterialPalette;
+ import io.github.muntashirakon.dialog.DialogAppearance;
+ import io.github.muntashirakon.dialog.SearchableSingleChoiceDialogBuilder;
+ import io.github.muntashirakon.dialog.TextInputDialogBuilder;
+@@ -71,6 +73,45 @@ public class MaterialDialogsMenusTest {
+         }
+     }
+ 
++    @Test
++    @org.robolectric.annotation.Config(sdk = 35)
++    public void ux08DialogAndMenuRoutingRequiresActualHostAndOptIn() {
++        Context legacy = themedContext();
++        boolean original = MaterialAppearance.prefersOriginal(legacy);
++        boolean enabled = DialogAppearance.isEnabled(legacy);
++        try {
++            MaterialAppearance.setOriginal(legacy, false);
++            DialogAppearance.setEnabled(legacy, true);
++            MaterialPalette palette = MaterialAppearance.palette(legacy);
++            assertNotNull(palette);
++            assertFalse(DialogAppearance.isMaterialSurface(ForkDialog.builder(legacy).getContext()));
++            assertTrue(DialogAppearance.isMaterialSurface(ForkDialog.standardBuilder(legacy).getContext()));
++            {
++                Context host = new ContextThemeWrapper(legacy, MaterialAppearance.theme(legacy, false, false));
++                assertTrue(DialogAppearance.isMaterialSurface(ForkDialog.builder(host).getContext()));
++                assertTrue(DialogAppearance.isMaterialSurface(ForkDialog.standardBuilder(host).getContext()));
++                int menu = !palette.dark ? R.style.ThemeOverlay_AppManager_Ux08_Menu_Light
++                        : palette.black ? R.style.ThemeOverlay_AppManager_Ux08_Menu_Black
++                        : R.style.ThemeOverlay_AppManager_Ux08_Menu_Dark;
++                assertEquals(menu, MenuPills.popupTheme(host, 123));
++                DialogAppearance.setEnabled(host, false);
++                assertFalse(DialogAppearance.isMaterialSurface(ForkDialog.builder(host).getContext()));
++                assertFalse(DialogAppearance.isMaterialSurface(ForkDialog.standardBuilder(host).getContext()));
++                assertEquals(123, MenuPills.popupTheme(host, 123));
++            }
++            DialogAppearance.setEnabled(legacy, false);
++            assertFalse(DialogAppearance.isMaterialSurface(ForkDialog.builder(legacy).getContext()));
++            assertEquals(123, MenuPills.popupTheme(legacy, 123));
++            MaterialAppearance.setOriginal(legacy, true);
++            DialogAppearance.setEnabled(legacy, true);
++            assertNull(MaterialAppearance.palette(legacy));
++            assertFalse(DialogAppearance.isMaterialSurface(ForkDialog.builder(legacy).getContext()));
++        } finally {
++            MaterialAppearance.setOriginal(legacy, original);
++            DialogAppearance.setEnabled(legacy, enabled);
++        }
++    }
++
+     @Test
+     public void explicitConfirmationOnlyAndOriginalCallbacksSurviveBothSkins() {
+         ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class);
 diff --git a/app/src/test/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialAppearanceTest.java b/app/src/test/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialAppearanceTest.java
 index 7eff19cc774ad7220b29f528550a607540c754cc..715a81841f6d2ed3f502617e08d0a23d5254ceff 100644
 --- a/app/src/test/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialAppearanceTest.java

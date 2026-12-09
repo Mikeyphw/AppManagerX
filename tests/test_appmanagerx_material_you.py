@@ -146,6 +146,26 @@ class MaterialYouPatchTests(unittest.TestCase):
         self.assertIn('MaterialAppearance.invalidatePalette()', self.text(JAVA + 'utils/appearance/AppearanceUtils.java'))
         self.assertIn('--staged "$RUNNER_TEMP/amx-patched"', (ROOT / '.github/workflows/tests.yml').read_text())
 
+    def test_dialog_and_menu_routes_preserve_legacy_and_opt_out(self):
+        dialog = self.text(JAVA + 'utils/ForkDialog.java')
+        policy = dialog.split('static MaterialPalette materialSurfacePalette(', 1)[1].split('public static MaterialAlertDialogBuilder builder(', 1)[0]
+        self.assertIn('if (!DialogAppearance.isEnabled(context)) return null;', policy)
+        self.assertIn('io.github.muntashirakon.ui.R.attr.amxDialogLightTheme', policy)
+        self.assertIn('theme.resourceId != R.style.ThemeOverlay_AppManager_Ux08_Dialog_Light', policy)
+        self.assertIn('MaterialPalette palette = materialSurfacePalette(context);', dialog)
+        menu = self.text(JAVA + 'utils/MenuPills.java').split('public static int popupTheme(', 1)[1]
+        self.assertLess(menu.index('DialogAppearance.isEnabled(context)'), menu.index('ForkDialog.materialSurfacePalette(context)'))
+        legacy = next(el for el in ET.fromstring(self.text(RES + 'values/styles.xml'))
+                      if el.attrib.get('name') == 'ThemeOverlay.AppTheme.MaterialAlertDialog.YellowOnBlack')
+        self.assertEqual(next(el.text for el in legacy if el.attrib.get('name') == 'amxMaterialSurface'), 'false')
+        test = 'app/src/test/java/io/github/muntashirakon/AppManager/main/MaterialDialogsMenusTest.java'
+        before = (ROOT / test).read_text()
+        after = self.text(test)
+        original = before.split('public void appearanceIsOptOutAndDoesNotChangeOtherSkinPreferences()', 1)[1].split('    @Test', 1)[0]
+        self.assertIn(original, after)
+        self.assertIn('ux08DialogAndMenuRoutingRequiresActualHostAndOptIn', after)
+        self.assertIn('UiUtils.applyForkDialogBorder(dialog);', self.text(JAVA + 'utils/UIUtils.java'))
+
     def test_preimage_and_payload_tampering_refuse(self):
         with tempfile.TemporaryDirectory(prefix='amx-material-drift-') as tmp:
             target = Path(tmp)

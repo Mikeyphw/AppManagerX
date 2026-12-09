@@ -718,7 +718,7 @@
             },
             "app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkDialog.java": {
               "after": {
-                "blob": "124ee415aa9b0ce1d3522e59b67bf9816d102840",
+                "blob": "dd9d12ec19b2e6cd3d5e9b00a46d1afd3880537e",
                 "mode": "100644"
               },
               "before": {
@@ -746,9 +746,19 @@
                 "mode": "100644"
               }
             },
+            "app/src/main/java/io/github/muntashirakon/AppManager/utils/MenuPills.java": {
+              "after": {
+                "blob": "e97e2aa947406c6633c5ab126712798090410841",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "7e4db4fbabf750ca72e2a16c58f5f03b5e35bdfb",
+                "mode": "100644"
+              }
+            },
             "app/src/main/java/io/github/muntashirakon/AppManager/utils/UIUtils.java": {
               "after": {
-                "blob": "6ee18ae14fb88d4bc57ac36a61b0d0506fcbeb92",
+                "blob": "080ec8946d1eece2fe6585351ac8137354cac02f",
                 "mode": "100644"
               },
               "before": {
@@ -880,7 +890,7 @@
             },
             "app/src/main/res/values/styles.xml": {
               "after": {
-                "blob": "b5d8d115579af9acd46ff7e3e4bf44e0bd1100f1",
+                "blob": "ec2e3a3025d6abb0caa12d9065304a31faef5e01",
                 "mode": "100644"
               },
               "before": {
@@ -898,6 +908,16 @@
                 "mode": "100644"
               }
             },
+            "app/src/test/java/io/github/muntashirakon/AppManager/main/MaterialDialogsMenusTest.java": {
+              "after": {
+                "blob": "5405e9afeceff1e2aede0828657982597158e1ac",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "5d675476bb8740272223f5c130dbf80dadd3563e",
+                "mode": "100644"
+              }
+            },
             "app/src/test/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialAppearanceTest.java": {
               "after": {
                 "blob": "715a81841f6d2ed3f502617e08d0a23d5254ceff",
@@ -910,7 +930,7 @@
             }
           },
           "file": "patches/material-you/0004-appearance-settings.patch",
-          "sha256": "5ffb9ccdd3b8674b0aa5cd32fac9c8c81d5eef997a331c73f0fd68992929d2ef"
+          "sha256": "d7fece9c600c360ac5b5a7550664c7b866560c4f1bf069416f3c3c53d7b8e7d3"
         }
       ]
     }
