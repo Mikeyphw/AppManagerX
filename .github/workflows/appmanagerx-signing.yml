@@ -1,0 +1,128 @@
+name: AppManagerX signed release candidate
+
+on:
+  workflow_dispatch:
+    inputs:
+      version_code:
+        description: 'Explicit positive Android versionCode (must exceed installed release)'
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: appmanagerx-release-signing
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository_id == '1462782533' && github.ref == 'refs/heads/custom'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6 (Node 24)
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          submodules: recursive
+          persist-credentials: false
+      - name: Require exact successful Tests and Lint on custom
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 -B - <<'PY'
+          import json, os, subprocess
+          from tools.appmanagerx_signing import context
+          from pathlib import Path
+          ctx = context(Path.cwd())
+          for workflow in (422592734, 422592735):
+              endpoint = f'repos/{ctx["repository"]}/actions/workflows/{workflow}/runs?head_sha={ctx["source"]}&event=push&branch=custom&per_page=100'
+              rows = json.loads(subprocess.check_output(['gh', 'api', endpoint]))['workflow_runs']
+              rows = [r for r in rows if r['head_sha'] == ctx['source'] and r['event'] == 'push' and r['head_branch'] == 'custom' and r['workflow_id'] == workflow]
+              if not rows or max(rows, key=lambda r: r['id'])['conclusion'] != 'success':
+                  raise SystemExit('Required exact post-merge CI not successful')
+          PY
+      - name: Preserve upstream version mirror
+        run: |
+          if git show-ref --verify --quiet refs/heads/master; then
+            git rev-parse --verify refs/heads/master
+          else
+            git branch master refs/remotes/origin/master
+          fi
+          git merge-base HEAD master
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5 (Node 24)
+        with:
+          distribution: zulu
+          java-version: '21'
+      - name: Provision Android SDK
+        uses: android-actions/setup-android@138b5fb1cf087fdb4c5f3c621466fe304d0cf2e3 # v4.0.3
+        with:
+          cmdline-tools-version: '14742923'
+          accept-android-sdk-licenses: 'true'
+          packages: 'platforms;android-36 build-tools;36.1.0 platform-tools'
+      - name: Verify SDK and source
+        run: |
+          python3 -B tools/appmanagerx_ci.py sdk &&
+          python3 -B -m unittest tests.test_appmanagerx_bootstrap -v
+      - name: Stage default optional patch
+        run: python3 -B tools/appmanagerx_dual_build.py stage --source "$GITHUB_WORKSPACE" --patched "$RUNNER_TEMP/amx-patched"
+      - name: Assemble unsigned candidate without signing credentials
+        env:
+          AMX_VERSION_CODE: ${{ inputs.version_code }}
+        run: |
+          python3 -B - <<'PY'
+          import os, subprocess
+          from tools.appmanagerx_signing import version
+          base, number = divmod(version(os.environ['AMX_VERSION_CODE']), 10000)
+          subprocess.run(['./gradlew', '--no-daemon', '--no-parallel', '--no-build-cache', ':app:assembleRelease', f'-PcustomBaseVersionCode={base}', f'-PcustomBuildNumber={number}'], cwd=os.path.join(os.environ['RUNNER_TEMP'], 'amx-patched'), check=True)
+          PY
+      - name: Bind actual unsigned APK and patched tree
+        env:
+          AMX_VERSION_CODE: ${{ inputs.version_code }}
+        run: python3 -B -m tools.appmanagerx_signing prepare --source "$GITHUB_WORKSPACE" --input "$RUNNER_TEMP/amx-patched" --output "$RUNNER_TEMP/amx-unsigned" --version-code "$AMX_VERSION_CODE"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6 (Node 24)
+        with:
+          name: AppManagerX-unsigned-internal-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/amx-unsigned/
+          if-no-files-found: error
+          retention-days: 1
+  sign:
+    needs: build
+    if: github.repository_id == '1462782533' && github.ref == 'refs/heads/custom'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: appmanagerx-release
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6 (Node 24)
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5 (Node 24)
+        with:
+          distribution: zulu
+          java-version: '21'
+      - name: Provision signing SDK
+        uses: android-actions/setup-android@138b5fb1cf087fdb4c5f3c621466fe304d0cf2e3 # v4.0.3
+        with:
+          cmdline-tools-version: '14742923'
+          accept-android-sdk-licenses: 'true'
+          packages: 'platforms;android-36 build-tools;36.1.0 platform-tools'
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7 (Node 24)
+        with:
+          name: AppManagerX-unsigned-internal-attempt-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/amx-unsigned
+      - name: Sign and verify pinned certificate, alignment and packaged identity
+        env:
+          AMX_RELEASE_SIGNING_BUNDLE: ${{ secrets.AMX_RELEASE_SIGNING_BUNDLE }}
+          AMX_VERSION_CODE: ${{ inputs.version_code }}
+        run: python3 -B -m tools.appmanagerx_signing sign --source "$GITHUB_WORKSPACE" --input "$RUNNER_TEMP/amx-unsigned" --output "$RUNNER_TEMP/amx-signed" --version-code "$AMX_VERSION_CODE"
+      - uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6 (Node 24)
+        with:
+          name: AppManagerX-signed-candidate-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/amx-signed/
+          if-no-files-found: error

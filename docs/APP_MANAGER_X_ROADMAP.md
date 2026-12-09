@@ -662,3 +662,29 @@ only and are not uploaded as distribution APKs. No new signer, no local Gradle,
 no claim of release/device or external companion acceptance. Existing CI24 and
 required workflow identities are preserved. SDK-free tests use controlled decoded
 XML and real Git fixtures, not a fabricated hosted Android result.
+
+
+### M08A — owner-dispatched release signing candidate
+
+The permanent release identity is the owner-registered PKCS12 certificate with
+SHA-256 `974d5841ac52a3a65b0c6ee544c88dd029ecf58a6350765f2afc8284ae2ac33a`.
+Do not rotate it implicitly. The release key and password stay outside the
+repository, in the protected `appmanagerx-release` environment and the owner's
+private backup. The environment admits only `custom`.
+
+The separate manual workflow `appmanagerx-signing.yml` requires exact successful
+post-merge Tests and Lint runs for its source. It stages the default optional
+patch and assembles an unsigned release on a credential-free runner, with an
+explicit positive versionCode. The one-day unsigned transfer artifact is an
+internal build input, never a GitHub Release asset. The independent signing job
+checks the source/run/attempt, exact reviewed patch tree, APK hash, packaged
+identity and version, the pinned certificate exported from the registered
+keystore, alignment, APK signature and unchanged non-signature payload. The
+secret is exposed only to the signing step and is never a command-line password.
+A failed check must produce no signed artifact or success receipt.
+
+The output is a signed **candidate**, not an automatic public release. Hosted
+signing, device acceptance, monotonic version policy, release publication and
+CI24 acceptance remain separate. The first installation over another signer
+normally requires removal of the original package; do not erase user data
+without a verified backup. Ordinary Tests and Lint remain unsigned and unchanged.
