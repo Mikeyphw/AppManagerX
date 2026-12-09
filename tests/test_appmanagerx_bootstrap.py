@@ -729,6 +729,7 @@ def load_tests(loader, tests, pattern):
         test_appmanagerx_patches,
         test_appmanagerx_reconcile,
         test_appmanagerx_release_identity,
+        test_appmanagerx_signing,
         test_appmanagerx_sync,
         test_appmanagerx_ui_guard,
     )
@@ -741,6 +742,7 @@ def load_tests(loader, tests, pattern):
     tests.addTests(loader.loadTestsFromModule(test_appmanagerx_reconcile))
     tests.addTests(loader.loadTestsFromModule(test_appmanagerx_identity))
     tests.addTests(loader.loadTestsFromModule(test_appmanagerx_release_identity))
+    tests.addTests(loader.loadTestsFromModule(test_appmanagerx_signing))
     return tests
 
 
