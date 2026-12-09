@@ -17,8 +17,30 @@ jobs:
           persist-credentials: false
       - name: Local source contract
         run: python3 -B -m unittest tests.test_appmanagerx_bootstrap -v
-  shards:
+  robolectric_cache:
     needs: source
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6 (Node 24)
+        with:
+          persist-credentials: false
+      - name: Restore verified Robolectric SDK cache
+        id: robolectric_cache
+        uses: actions/cache/restore@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5.0.3 (Node 24)
+        with:
+          path: ${{ runner.temp }}/amx-robolectric-maven
+          key: amx-robolectric-${{ runner.os }}-${{ hashFiles('versions.gradle', 'tools/appmanagerx_robolectric_cache.py') }}
+      - name: Prepare and verify Robolectric SDK artifacts
+        run: python3 -B tools/appmanagerx_robolectric_cache.py "$RUNNER_TEMP/amx-robolectric-maven"
+      - name: Save verified Robolectric SDK cache
+        if: steps.robolectric_cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5.0.3 (Node 24)
+        with:
+          path: ${{ runner.temp }}/amx-robolectric-maven
+          key: ${{ steps.robolectric_cache.outputs.cache-primary-key }}
+  shards:
+    needs: [source, robolectric_cache]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -53,8 +75,18 @@ jobs:
           packages: 'platforms;android-36 build-tools;36.1.0 platform-tools'
       - name: Verify Android SDK
         run: python3 -B tools/appmanagerx_ci.py sdk
+      - name: Restore verified Robolectric SDK cache
+        id: robolectric_cache
+        uses: actions/cache/restore@cdf6c1fa76f9f475f3d7449005a359c84ca0f306 # v5.0.3 (Node 24)
+        with:
+          path: ${{ runner.temp }}/amx-robolectric-maven
+          fail-on-cache-miss: true
+          key: amx-robolectric-${{ runner.os }}-${{ hashFiles('versions.gradle', 'tools/appmanagerx_robolectric_cache.py') }}
+      - name: Prepare and verify Robolectric SDK artifacts
+        run: python3 -B tools/appmanagerx_robolectric_cache.py "$RUNNER_TEMP/amx-robolectric-maven"
       - name: Run exact debug JVM shard
         env:
+          JAVA_TOOL_OPTIONS: '-Dmaven.repo.local=${{ runner.temp }}/amx-robolectric-maven -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2'
           SHARD: ${{ matrix.shard }}
         run: python3 -B tools/appmanagerx_ci.py shard "$SHARD" "$RUNNER_TEMP/ci24-shard"
       - name: Upload shard evidence

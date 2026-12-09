@@ -1,0 +1,592 @@
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/main/CompactRowPalette.java b/app/src/main/java/io/github/muntashirakon/AppManager/main/CompactRowPalette.java
+index 69a8662261a33af03a0ed753530191af981803e0..6556957f182d5224e64d6872883b4187aac5af96 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/main/CompactRowPalette.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/main/CompactRowPalette.java
+@@ -16,6 +16,17 @@ final class CompactRowPalette {
+         selected = light ? 0xFFD6EDEF : 0xFF31454A;
+     }
+ 
++    CompactRowPalette(io.github.muntashirakon.AppManager.utils.appearance.MaterialPalette p) {
++        surface = p.surface;
++        text = p.text;
++        secondary = p.secondary;
++        accent = p.primary;
++        warning = p.error;
++        dormant = p.container;
++        absent = p.absent;
++        selected = p.selected;
++    }
++
+     int background(boolean installed, boolean frozen, boolean checked) {
+         if (checked) return selected;
+         if (!installed) return absent;
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/main/MainRecyclerAdapter.java b/app/src/main/java/io/github/muntashirakon/AppManager/main/MainRecyclerAdapter.java
+index d91fa9a722517aee1f94c5087c3a12f48bd08d59..186f100acc13cc3059d20aaa4e8aff321fc660cf 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/main/MainRecyclerAdapter.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/main/MainRecyclerAdapter.java
+@@ -1302,6 +1302,8 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
+     }
+ 
+     private static CompactRowPalette compactPalette(@NonNull Context context) {
++        io.github.muntashirakon.AppManager.utils.appearance.MaterialPalette p = io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance.palette(context);
++        if (p != null) return new CompactRowPalette(p);
+         return new CompactRowPalette(ColorUtils.calculateLuminance(
+                 io.github.muntashirakon.AppManager.utils.ForkPalette.get(context,
+                         io.github.muntashirakon.AppManager.utils.ForkPalette.GROUND)) > 0.5);
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/main/MainToolbarSkin.java b/app/src/main/java/io/github/muntashirakon/AppManager/main/MainToolbarSkin.java
+index e65132b725d57bec1142a8cc6e2a8e7a1d8ae067..f122e00e96f66c9310f323bfb3296d0f2d87760a 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/main/MainToolbarSkin.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/main/MainToolbarSkin.java
+@@ -113,7 +113,8 @@ final class MainToolbarSkin {
+     void apply(boolean compact) {
+         Context context = host.getContext();
+         boolean light = ColorUtils.calculateLuminance(ForkPalette.get(context, ForkPalette.GROUND)) > 0.5;
+-        palette = new CompactRowPalette(light);
++        io.github.muntashirakon.AppManager.utils.appearance.MaterialPalette p = io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance.palette(context);
++        palette = p == null ? new CompactRowPalette(light) : new CompactRowPalette(p);
+         boolean hadFocus = search.hasFocus();
+         if (!initialized || this.compact != compact) {
+             initialized = true;
+@@ -157,7 +158,14 @@ final class MainToolbarSkin {
+             text.setHighlightColor(palette.selected);
+         } else {
+             toolbar.setBackgroundColor(android.graphics.Color.TRANSPARENT);
+-            search.setBackground(ContextCompat.getDrawable(context, R.drawable.main_search_bar_bg));
++            if (p != null && p.borderMode == 0) {
++                GradientDrawable field = new GradientDrawable();
++                field.setColor(p.container);
++                field.setCornerRadius(dp(24));
++                search.setBackground(field);
++            } else {
++                search.setBackground(ContextCompat.getDrawable(context, R.drawable.main_search_bar_bg));
++            }
+             search.setUnconstrainedWidth(context.getResources().getDimensionPixelSize(R.dimen.main_search_bar_scroll_width));
+             size(mode, modeWidth, modeHeight);
+             size(close, closeWidth, closeHeight);
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/main/MaterialAppPane.java b/app/src/main/java/io/github/muntashirakon/AppManager/main/MaterialAppPane.java
+index 6240e80f3dce5265813bba8acabfecead095bce2..dbc29d12e23046c72a85105d470dcd302f30511f 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/main/MaterialAppPane.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/main/MaterialAppPane.java
+@@ -27,7 +27,8 @@ final class MaterialAppPane {
+ 
+     MaterialAppPane(@NonNull Context context) {
+         this.context = context;
+-        palette = new CompactRowPalette(ColorUtils.calculateLuminance(
++        io.github.muntashirakon.AppManager.utils.appearance.MaterialPalette p = io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance.palette(context);
++        palette = p != null ? new CompactRowPalette(p) : new CompactRowPalette(ColorUtils.calculateLuminance(
+                 ForkPalette.get(context, ForkPalette.GROUND)) > 0.5);
+     }
+ 
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkSwitch.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkSwitch.java
+index 5e16397356115e60678fd3e40d7912bc94f940eb..6d0a844b492b1979989938d64955968a430c1229 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkSwitch.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkSwitch.java
+@@ -40,6 +40,16 @@ public final class ForkSwitch {
+      * again; it goes through here.
+      */
+     public static void tint(@NonNull MaterialSwitch sw, @NonNull ColorStateList tint) {
++        io.github.muntashirakon.AppManager.utils.appearance.MaterialPalette p = io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance.palette(sw.getContext());
++        if (p != null && p.borderMode != 2) {
++            int on = tint.getColorForState(new int[]{android.R.attr.state_enabled, android.R.attr.state_checked}, p.primary);
++            int[][] states = {{-android.R.attr.state_enabled}, {android.R.attr.state_checked}, {}};
++            int checkedThumb = ColorUtils.calculateLuminance(on) > .179 ? Color.BLACK : Color.WHITE;
++            sw.setThumbTintList(new ColorStateList(states, new int[]{ForkPalette.disabled(p.text), checkedThumb, p.outline}));
++            sw.setTrackTintList(new ColorStateList(states, new int[]{ForkPalette.disabled(p.container), on,
++                    p.attribute("colorSurfaceContainerHighest")}));
++            return;
++        }
+         sw.setThumbTintList(tint);
+         sw.setTrackTintList(tint);
+     }
+@@ -56,6 +66,7 @@ public final class ForkSwitch {
+     }
+ 
+     private static void outlineWith(@NonNull MaterialSwitch sw, @ColorInt int on, @ColorInt int off) {
++        if (io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance.borderMode(sw.getContext()) != 2) return;
+         try {
+             ColorStateList tint = new ColorStateList(
+                     new int[][]{{-android.R.attr.state_enabled, android.R.attr.state_checked},
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/MenuPills.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/MenuPills.java
+index 721b899a37a535f936fe4be8835237ee4f608dcb..7e4db4fbabf750ca72e2a16c58f5f03b5e35bdfb 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/utils/MenuPills.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/MenuPills.java
+@@ -447,6 +447,9 @@ public final class MenuPills {
+     }
+ 
+     public static int popupTheme(@NonNull Context context, int original) {
++        io.github.muntashirakon.AppManager.utils.appearance.MaterialPalette p = io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance.palette(context);
++        if (p != null) return !p.dark ? R.style.ThemeOverlay_AppManager_Ux08_Menu_Light
++                : p.black ? R.style.ThemeOverlay_AppManager_Ux08_Menu_Black : R.style.ThemeOverlay_AppManager_Ux08_Menu_Dark;
+         if (!io.github.muntashirakon.dialog.DialogAppearance.isEnabled(context)) return original;
+         return io.github.muntashirakon.dialog.DialogAppearance.isLight(context)
+                 ? R.style.ThemeOverlay_AppManager_Menu_Light : R.style.ThemeOverlay_AppManager_Menu_Dark;
+diff --git a/app/src/main/res/drawable/amx_ux08_popup_black.xml b/app/src/main/res/drawable/amx_ux08_popup_black.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..bcffe197ea6755ca4df4c8455a8e00cc67fbec47
+--- /dev/null
++++ b/app/src/main/res/drawable/amx_ux08_popup_black.xml
+@@ -0,0 +1,6 @@
++<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
++<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
++    <solid android:color="@color/amx_ux08_black_color_surface_container_high" />
++    <corners android:radius="12dp" />
++    <padding android:top="4dp" android:bottom="4dp" />
++</shape>
+diff --git a/app/src/main/res/drawable/amx_ux08_popup_dark.xml b/app/src/main/res/drawable/amx_ux08_popup_dark.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..7be4a4998d0086e072ca80219e7033ce4ed2aa80
+--- /dev/null
++++ b/app/src/main/res/drawable/amx_ux08_popup_dark.xml
+@@ -0,0 +1,6 @@
++<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
++<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
++    <solid android:color="@color/amx_ux08_dark_color_surface_container_high" />
++    <corners android:radius="12dp" />
++    <padding android:top="4dp" android:bottom="4dp" />
++</shape>
+diff --git a/app/src/main/res/drawable/amx_ux08_popup_light.xml b/app/src/main/res/drawable/amx_ux08_popup_light.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..15debcfea4561e3646e655f7ce4091a6d609fc7c
+--- /dev/null
++++ b/app/src/main/res/drawable/amx_ux08_popup_light.xml
+@@ -0,0 +1,6 @@
++<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
++<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
++    <solid android:color="@color/amx_ux08_light_color_surface_container_high" />
++    <corners android:radius="12dp" />
++    <padding android:top="4dp" android:bottom="4dp" />
++</shape>
+diff --git a/app/src/main/res/values/amx_app_theme.xml b/app/src/main/res/values/amx_app_theme.xml
+index 65ee14ee2e241d71eac503b5ac6646eb1c7c76db..6284d7cd738c063292505b6cb4e89981a326671f 100644
+--- a/app/src/main/res/values/amx_app_theme.xml
++++ b/app/src/main/res/values/amx_app_theme.xml
+@@ -7,16 +7,21 @@
+     <string name="amx_material_unavailable">The application-wide Material palette requires Android 11 or newer and a working resource loader. Your original skin and individual Material layout options remain available.</string>
+     <string name="amx_original_colors_notice">Original skin colors (applied when the original skin is enabled)</string>
+     <style name="AppTheme.AmxMaterial.Base" parent="AppTheme">
+-        <item name="amxDialogLightTheme">@style/ThemeOverlay.AppManager.Dialog.Light</item>
+-        <item name="amxDialogDarkTheme">@style/ThemeOverlay.AppManager.Dialog.Dark</item>
++        <item name="amxDialogLightTheme">@style/ThemeOverlay.AppManager.Ux08.Dialog.Light</item>
++        <item name="amxDialogDarkTheme">@style/ThemeOverlay.AppManager.Ux08.Dialog.Dark</item>
+         <item name="viewInflaterClass">com.google.android.material.theme.MaterialComponentsViewInflater</item>
+         <item name="forkBottomSheetBorderDrawable">@null</item>
+         <item name="forkDialogBorderDrawable">@null</item>
+         <item name="elevationOverlayEnabled">false</item>
+-        <item name="materialAlertDialogTheme">@style/ThemeOverlay.AppTheme.MaterialAlertDialog.YellowOnBlack</item>
++        <item name="materialCardViewStyle">@style/Widget.AppManager.Ux08.Card</item>
++        <item name="materialSwitchStyle">@style/Widget.Material3.CompoundButton.MaterialSwitch</item>
++        <item name="textInputStyle">@style/Widget.AppManager.Ux08.Input</item>
++        <item name="materialButtonStyle">@style/Widget.Material3.Button</item>
+     </style>
+     <style name="AppTheme.AmxMaterial.Light" parent="AppTheme.AmxMaterial.Base">
+         <item name="materialFullScreenAlertDialogTheme">@style/AppTheme.AmxMaterial.Light</item>
++        <item name="materialAlertDialogTheme">@style/ThemeOverlay.AppManager.Ux08.Dialog.Light</item>
++        <item name="popupMenuBackground">@drawable/amx_ux08_popup_light</item>
+         <item name="colorPrimary">@color/amx_ux08_light_color_primary</item>
+         <item name="colorSecondary">@color/amx_ux08_light_color_secondary</item>
+         <item name="colorTertiary">@color/amx_ux08_light_color_tertiary</item>
+@@ -82,6 +87,8 @@
+     </style>
+     <style name="AppTheme.AmxMaterial.Dark" parent="AppTheme.AmxMaterial.Base">
+         <item name="materialFullScreenAlertDialogTheme">@style/AppTheme.AmxMaterial.Dark</item>
++        <item name="materialAlertDialogTheme">@style/ThemeOverlay.AppManager.Ux08.Dialog.Dark</item>
++        <item name="popupMenuBackground">@drawable/amx_ux08_popup_dark</item>
+         <item name="colorPrimary">@color/amx_ux08_dark_color_primary</item>
+         <item name="colorSecondary">@color/amx_ux08_dark_color_secondary</item>
+         <item name="colorTertiary">@color/amx_ux08_dark_color_tertiary</item>
+@@ -147,6 +154,9 @@
+     </style>
+     <style name="AppTheme.AmxMaterial.Black" parent="AppTheme.AmxMaterial.Dark">
+         <item name="materialFullScreenAlertDialogTheme">@style/AppTheme.AmxMaterial.Black</item>
++        <item name="materialAlertDialogTheme">@style/ThemeOverlay.AppManager.Ux08.Dialog.Black</item>
++        <item name="popupMenuBackground">@drawable/amx_ux08_popup_black</item>
++        <item name="amxDialogDarkTheme">@style/ThemeOverlay.AppManager.Ux08.Dialog.Black</item>
+         <item name="android:colorBackground">@color/amx_ux08_black_android_color_background</item>
+         <item name="android:windowBackground">@color/amx_ux08_black_android_window_background</item>
+         <item name="colorSurface">@color/amx_ux08_black_color_surface</item>
+@@ -154,57 +164,57 @@
+         <item name="colorSurfaceDim">@color/amx_ux08_black_color_surface_dim</item>
+         <item name="colorSurfaceContainerLowest">@color/amx_ux08_black_color_surface_container_lowest</item>
+         <item name="elevationOverlayColor">@color/amx_ux08_black_elevation_overlay_color</item>
+-            <item name="colorPrimary">@color/amx_ux08_black_color_primary</item>
+-            <item name="colorOnPrimary">@color/amx_ux08_black_color_on_primary</item>
+-            <item name="colorPrimaryContainer">@color/amx_ux08_black_color_primary_container</item>
+-            <item name="colorOnPrimaryContainer">@color/amx_ux08_black_color_on_primary_container</item>
+-            <item name="colorPrimaryFixed">@color/amx_ux08_black_color_primary_fixed</item>
+-            <item name="colorPrimaryFixedDim">@color/amx_ux08_black_color_primary_fixed_dim</item>
+-            <item name="colorOnPrimaryFixed">@color/amx_ux08_black_color_on_primary_fixed</item>
+-            <item name="colorOnPrimaryFixedVariant">@color/amx_ux08_black_color_on_primary_fixed_variant</item>
+-            <item name="colorPrimaryInverse">@color/amx_ux08_black_color_primary_inverse</item>
+-            <item name="colorSecondary">@color/amx_ux08_black_color_secondary</item>
+-            <item name="colorOnSecondary">@color/amx_ux08_black_color_on_secondary</item>
+-            <item name="colorSecondaryContainer">@color/amx_ux08_black_color_secondary_container</item>
+-            <item name="colorOnSecondaryContainer">@color/amx_ux08_black_color_on_secondary_container</item>
+-            <item name="colorSecondaryFixed">@color/amx_ux08_black_color_secondary_fixed</item>
+-            <item name="colorSecondaryFixedDim">@color/amx_ux08_black_color_secondary_fixed_dim</item>
+-            <item name="colorOnSecondaryFixed">@color/amx_ux08_black_color_on_secondary_fixed</item>
+-            <item name="colorOnSecondaryFixedVariant">@color/amx_ux08_black_color_on_secondary_fixed_variant</item>
+-            <item name="colorTertiary">@color/amx_ux08_black_color_tertiary</item>
+-            <item name="colorOnTertiary">@color/amx_ux08_black_color_on_tertiary</item>
+-            <item name="colorTertiaryContainer">@color/amx_ux08_black_color_tertiary_container</item>
+-            <item name="colorOnTertiaryContainer">@color/amx_ux08_black_color_on_tertiary_container</item>
+-            <item name="colorTertiaryFixed">@color/amx_ux08_black_color_tertiary_fixed</item>
+-            <item name="colorTertiaryFixedDim">@color/amx_ux08_black_color_tertiary_fixed_dim</item>
+-            <item name="colorOnTertiaryFixed">@color/amx_ux08_black_color_on_tertiary_fixed</item>
+-            <item name="colorOnTertiaryFixedVariant">@color/amx_ux08_black_color_on_tertiary_fixed_variant</item>
+-            <item name="colorOnSurface">@color/amx_ux08_black_color_on_surface</item>
+-            <item name="colorOnSurfaceVariant">@color/amx_ux08_black_color_on_surface_variant</item>
+-            <item name="colorSurfaceVariant">@color/amx_ux08_black_color_surface_variant</item>
+-            <item name="colorSurfaceContainerLow">@color/amx_ux08_black_color_surface_container_low</item>
+-            <item name="colorSurfaceContainer">@color/amx_ux08_black_color_surface_container</item>
+-            <item name="colorSurfaceContainerHigh">@color/amx_ux08_black_color_surface_container_high</item>
+-            <item name="colorSurfaceContainerHighest">@color/amx_ux08_black_color_surface_container_highest</item>
+-            <item name="colorOutline">@color/amx_ux08_black_color_outline</item>
+-            <item name="colorOutlineVariant">@color/amx_ux08_black_color_outline_variant</item>
+-            <item name="colorSurfaceInverse">@color/amx_ux08_black_color_surface_inverse</item>
+-            <item name="colorOnSurfaceInverse">@color/amx_ux08_black_color_on_surface_inverse</item>
+-            <item name="colorError">@color/amx_ux08_black_color_error</item>
+-            <item name="colorOnError">@color/amx_ux08_black_color_on_error</item>
+-            <item name="colorErrorContainer">@color/amx_ux08_black_color_error_container</item>
+-            <item name="colorOnErrorContainer">@color/amx_ux08_black_color_on_error_container</item>
+-            <item name="colorAccent">@color/amx_ux08_black_color_accent</item>
+-            <item name="colorControlActivated">@color/amx_ux08_black_color_control_activated</item>
+-            <item name="android:colorControlActivated">@color/amx_ux08_black_android_color_control_activated</item>
+-            <item name="android:textColorLink">@color/amx_ux08_black_android_text_color_link</item>
+-            <item name="colorOnBackground">@color/amx_ux08_black_color_on_background</item>
+-            <item name="android:textColorPrimary">@color/amx_ux08_black_android_text_color_primary</item>
+-            <item name="colorControlNormal">@color/amx_ux08_black_color_control_normal</item>
+-            <item name="android:textColorSecondary">@color/amx_ux08_black_android_text_color_secondary</item>
+-            <item name="android:textColorTertiary">@color/amx_ux08_black_android_text_color_tertiary</item>
+-            <item name="android:textColorHint">@color/amx_ux08_black_android_text_color_hint</item>
+-            <item name="android:textColorHighlight">@color/amx_ux08_black_android_text_color_highlight</item>
++        <item name="colorPrimary">@color/amx_ux08_black_color_primary</item>
++        <item name="colorOnPrimary">@color/amx_ux08_black_color_on_primary</item>
++        <item name="colorPrimaryContainer">@color/amx_ux08_black_color_primary_container</item>
++        <item name="colorOnPrimaryContainer">@color/amx_ux08_black_color_on_primary_container</item>
++        <item name="colorPrimaryFixed">@color/amx_ux08_black_color_primary_fixed</item>
++        <item name="colorPrimaryFixedDim">@color/amx_ux08_black_color_primary_fixed_dim</item>
++        <item name="colorOnPrimaryFixed">@color/amx_ux08_black_color_on_primary_fixed</item>
++        <item name="colorOnPrimaryFixedVariant">@color/amx_ux08_black_color_on_primary_fixed_variant</item>
++        <item name="colorPrimaryInverse">@color/amx_ux08_black_color_primary_inverse</item>
++        <item name="colorSecondary">@color/amx_ux08_black_color_secondary</item>
++        <item name="colorOnSecondary">@color/amx_ux08_black_color_on_secondary</item>
++        <item name="colorSecondaryContainer">@color/amx_ux08_black_color_secondary_container</item>
++        <item name="colorOnSecondaryContainer">@color/amx_ux08_black_color_on_secondary_container</item>
++        <item name="colorSecondaryFixed">@color/amx_ux08_black_color_secondary_fixed</item>
++        <item name="colorSecondaryFixedDim">@color/amx_ux08_black_color_secondary_fixed_dim</item>
++        <item name="colorOnSecondaryFixed">@color/amx_ux08_black_color_on_secondary_fixed</item>
++        <item name="colorOnSecondaryFixedVariant">@color/amx_ux08_black_color_on_secondary_fixed_variant</item>
++        <item name="colorTertiary">@color/amx_ux08_black_color_tertiary</item>
++        <item name="colorOnTertiary">@color/amx_ux08_black_color_on_tertiary</item>
++        <item name="colorTertiaryContainer">@color/amx_ux08_black_color_tertiary_container</item>
++        <item name="colorOnTertiaryContainer">@color/amx_ux08_black_color_on_tertiary_container</item>
++        <item name="colorTertiaryFixed">@color/amx_ux08_black_color_tertiary_fixed</item>
++        <item name="colorTertiaryFixedDim">@color/amx_ux08_black_color_tertiary_fixed_dim</item>
++        <item name="colorOnTertiaryFixed">@color/amx_ux08_black_color_on_tertiary_fixed</item>
++        <item name="colorOnTertiaryFixedVariant">@color/amx_ux08_black_color_on_tertiary_fixed_variant</item>
++        <item name="colorOnSurface">@color/amx_ux08_black_color_on_surface</item>
++        <item name="colorOnSurfaceVariant">@color/amx_ux08_black_color_on_surface_variant</item>
++        <item name="colorSurfaceVariant">@color/amx_ux08_black_color_surface_variant</item>
++        <item name="colorSurfaceContainerLow">@color/amx_ux08_black_color_surface_container_low</item>
++        <item name="colorSurfaceContainer">@color/amx_ux08_black_color_surface_container</item>
++        <item name="colorSurfaceContainerHigh">@color/amx_ux08_black_color_surface_container_high</item>
++        <item name="colorSurfaceContainerHighest">@color/amx_ux08_black_color_surface_container_highest</item>
++        <item name="colorOutline">@color/amx_ux08_black_color_outline</item>
++        <item name="colorOutlineVariant">@color/amx_ux08_black_color_outline_variant</item>
++        <item name="colorSurfaceInverse">@color/amx_ux08_black_color_surface_inverse</item>
++        <item name="colorOnSurfaceInverse">@color/amx_ux08_black_color_on_surface_inverse</item>
++        <item name="colorError">@color/amx_ux08_black_color_error</item>
++        <item name="colorOnError">@color/amx_ux08_black_color_on_error</item>
++        <item name="colorErrorContainer">@color/amx_ux08_black_color_error_container</item>
++        <item name="colorOnErrorContainer">@color/amx_ux08_black_color_on_error_container</item>
++        <item name="colorAccent">@color/amx_ux08_black_color_accent</item>
++        <item name="colorControlActivated">@color/amx_ux08_black_color_control_activated</item>
++        <item name="android:colorControlActivated">@color/amx_ux08_black_android_color_control_activated</item>
++        <item name="android:textColorLink">@color/amx_ux08_black_android_text_color_link</item>
++        <item name="colorOnBackground">@color/amx_ux08_black_color_on_background</item>
++        <item name="android:textColorPrimary">@color/amx_ux08_black_android_text_color_primary</item>
++        <item name="colorControlNormal">@color/amx_ux08_black_color_control_normal</item>
++        <item name="android:textColorSecondary">@color/amx_ux08_black_android_text_color_secondary</item>
++        <item name="android:textColorTertiary">@color/amx_ux08_black_android_text_color_tertiary</item>
++        <item name="android:textColorHint">@color/amx_ux08_black_android_text_color_hint</item>
++        <item name="android:textColorHighlight">@color/amx_ux08_black_android_text_color_highlight</item>
+     </style>
+     <style name="AppTheme.AmxMaterial.Light.Transparent" parent="AppTheme.AmxMaterial.Light">
+         <item name="android:background">@null</item>
+diff --git a/app/src/main/res/values/amx_ux08_components.xml b/app/src/main/res/values/amx_ux08_components.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..4f03abc68607f7d4c3dbecf5993427101edafac1
+--- /dev/null
++++ b/app/src/main/res/values/amx_ux08_components.xml
+@@ -0,0 +1,271 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
++<resources>
++    <style name="ThemeOverlay.AppManager.Ux08.Dialog.Light" parent="ThemeOverlay.Material3.MaterialAlertDialog">
++        <item name="amxMaterialSurface">true</item>
++        <item name="forkDialogBorderDrawable">@null</item>
++        <item name="forkBottomSheetBorderDrawable">@null</item>
++        <item name="viewInflaterClass">com.google.android.material.theme.MaterialComponentsViewInflater</item>
++        <item name="buttonBarPositiveButtonStyle">@style/Widget.Material3.Button.TextButton.Dialog</item>
++        <item name="buttonBarNegativeButtonStyle">@style/Widget.Material3.Button.TextButton.Dialog</item>
++        <item name="buttonBarNeutralButtonStyle">@style/Widget.Material3.Button.TextButton.Dialog</item>
++        <item name="alertDialogStyle">@style/MaterialAlertDialog.Material3</item>
++        <item name="elevationOverlayEnabled">false</item>
++        <item name="materialAlertDialogTheme">@style/ThemeOverlay.AppManager.Ux08.Dialog.Light</item>
++        <item name="popupMenuBackground">@drawable/amx_ux08_popup_light</item>
++        <item name="colorSurface">@color/amx_ux08_light_color_surface</item>
++        <item name="colorSurfaceContainerLow">@color/amx_ux08_light_color_surface_container_low</item>
++        <item name="colorSurfaceContainer">@color/amx_ux08_light_color_surface_container</item>
++        <item name="colorSurfaceContainerHigh">@color/amx_ux08_light_color_surface_container_high</item>
++        <item name="colorSurfaceContainerHighest">@color/amx_ux08_light_color_surface_container_highest</item>
++        <item name="colorSurfaceVariant">@color/amx_ux08_light_color_surface_variant</item>
++        <item name="colorOnSurface">@color/amx_ux08_light_color_on_surface</item>
++        <item name="colorOnSurfaceVariant">@color/amx_ux08_light_color_on_surface_variant</item>
++        <item name="colorPrimary">@color/amx_ux08_light_color_primary</item>
++        <item name="colorOnPrimary">@color/amx_ux08_light_color_on_primary</item>
++        <item name="colorPrimaryContainer">@color/amx_ux08_light_color_primary_container</item>
++        <item name="colorOnPrimaryContainer">@color/amx_ux08_light_color_on_primary_container</item>
++        <item name="colorSecondary">@color/amx_ux08_light_color_secondary</item>
++        <item name="colorOnSecondary">@color/amx_ux08_light_color_on_secondary</item>
++        <item name="colorSecondaryContainer">@color/amx_ux08_light_color_secondary_container</item>
++        <item name="colorOnSecondaryContainer">@color/amx_ux08_light_color_on_secondary_container</item>
++        <item name="colorTertiary">@color/amx_ux08_light_color_tertiary</item>
++        <item name="colorOnTertiary">@color/amx_ux08_light_color_on_tertiary</item>
++        <item name="colorTertiaryContainer">@color/amx_ux08_light_color_tertiary_container</item>
++        <item name="colorOnTertiaryContainer">@color/amx_ux08_light_color_on_tertiary_container</item>
++        <item name="colorControlNormal">@color/amx_ux08_light_color_control_normal</item>
++        <item name="colorControlActivated">@color/amx_ux08_light_color_control_activated</item>
++        <item name="android:colorControlActivated">@color/amx_ux08_light_android_color_control_activated</item>
++        <item name="colorAccent">@color/amx_ux08_light_color_accent</item>
++        <item name="colorOutline">@color/amx_ux08_light_color_outline</item>
++        <item name="colorOutlineVariant">@color/amx_ux08_light_color_outline_variant</item>
++        <item name="colorError">@color/amx_ux08_light_color_error</item>
++        <item name="colorOnError">@color/amx_ux08_light_color_on_error</item>
++        <item name="colorErrorContainer">@color/amx_ux08_light_color_error_container</item>
++        <item name="colorOnErrorContainer">@color/amx_ux08_light_color_on_error_container</item>
++        <item name="android:textColorPrimary">@color/amx_ux08_light_android_text_color_primary</item>
++        <item name="android:textColorSecondary">@color/amx_ux08_light_android_text_color_secondary</item>
++        <item name="android:textColorHint">@color/amx_ux08_light_android_text_color_hint</item>
++        <item name="android:colorBackground">@color/amx_ux08_light_android_color_background</item>
++    </style>
++    <style name="ThemeOverlay.AppManager.Ux08.Menu.Light" parent="ThemeOverlay.Material3">
++        <item name="amxMaterialSurface">true</item>
++        <item name="popupMenuBackground">@drawable/amx_ux08_popup_light</item>
++        <item name="colorSurface">@color/amx_ux08_light_color_surface</item>
++        <item name="colorSurfaceContainerLow">@color/amx_ux08_light_color_surface_container_low</item>
++        <item name="colorSurfaceContainer">@color/amx_ux08_light_color_surface_container</item>
++        <item name="colorSurfaceContainerHigh">@color/amx_ux08_light_color_surface_container_high</item>
++        <item name="colorSurfaceContainerHighest">@color/amx_ux08_light_color_surface_container_highest</item>
++        <item name="colorSurfaceVariant">@color/amx_ux08_light_color_surface_variant</item>
++        <item name="colorOnSurface">@color/amx_ux08_light_color_on_surface</item>
++        <item name="colorOnSurfaceVariant">@color/amx_ux08_light_color_on_surface_variant</item>
++        <item name="colorPrimary">@color/amx_ux08_light_color_primary</item>
++        <item name="colorOnPrimary">@color/amx_ux08_light_color_on_primary</item>
++        <item name="colorPrimaryContainer">@color/amx_ux08_light_color_primary_container</item>
++        <item name="colorOnPrimaryContainer">@color/amx_ux08_light_color_on_primary_container</item>
++        <item name="colorSecondary">@color/amx_ux08_light_color_secondary</item>
++        <item name="colorOnSecondary">@color/amx_ux08_light_color_on_secondary</item>
++        <item name="colorSecondaryContainer">@color/amx_ux08_light_color_secondary_container</item>
++        <item name="colorOnSecondaryContainer">@color/amx_ux08_light_color_on_secondary_container</item>
++        <item name="colorTertiary">@color/amx_ux08_light_color_tertiary</item>
++        <item name="colorOnTertiary">@color/amx_ux08_light_color_on_tertiary</item>
++        <item name="colorTertiaryContainer">@color/amx_ux08_light_color_tertiary_container</item>
++        <item name="colorOnTertiaryContainer">@color/amx_ux08_light_color_on_tertiary_container</item>
++        <item name="colorControlNormal">@color/amx_ux08_light_color_control_normal</item>
++        <item name="colorControlActivated">@color/amx_ux08_light_color_control_activated</item>
++        <item name="android:colorControlActivated">@color/amx_ux08_light_android_color_control_activated</item>
++        <item name="colorAccent">@color/amx_ux08_light_color_accent</item>
++        <item name="colorOutline">@color/amx_ux08_light_color_outline</item>
++        <item name="colorOutlineVariant">@color/amx_ux08_light_color_outline_variant</item>
++        <item name="colorError">@color/amx_ux08_light_color_error</item>
++        <item name="colorOnError">@color/amx_ux08_light_color_on_error</item>
++        <item name="colorErrorContainer">@color/amx_ux08_light_color_error_container</item>
++        <item name="colorOnErrorContainer">@color/amx_ux08_light_color_on_error_container</item>
++        <item name="android:textColorPrimary">@color/amx_ux08_light_android_text_color_primary</item>
++        <item name="android:textColorSecondary">@color/amx_ux08_light_android_text_color_secondary</item>
++        <item name="android:textColorHint">@color/amx_ux08_light_android_text_color_hint</item>
++        <item name="android:colorBackground">@color/amx_ux08_light_android_color_background</item>
++        <item name="actionMenuTextColor">@color/amx_ux08_light_color_on_surface</item>
++    </style>
++    <style name="ThemeOverlay.AppManager.Ux08.Dialog.Dark" parent="ThemeOverlay.Material3.MaterialAlertDialog">
++        <item name="amxMaterialSurface">true</item>
++        <item name="forkDialogBorderDrawable">@null</item>
++        <item name="forkBottomSheetBorderDrawable">@null</item>
++        <item name="viewInflaterClass">com.google.android.material.theme.MaterialComponentsViewInflater</item>
++        <item name="buttonBarPositiveButtonStyle">@style/Widget.Material3.Button.TextButton.Dialog</item>
++        <item name="buttonBarNegativeButtonStyle">@style/Widget.Material3.Button.TextButton.Dialog</item>
++        <item name="buttonBarNeutralButtonStyle">@style/Widget.Material3.Button.TextButton.Dialog</item>
++        <item name="alertDialogStyle">@style/MaterialAlertDialog.Material3</item>
++        <item name="elevationOverlayEnabled">false</item>
++        <item name="materialAlertDialogTheme">@style/ThemeOverlay.AppManager.Ux08.Dialog.Dark</item>
++        <item name="popupMenuBackground">@drawable/amx_ux08_popup_dark</item>
++        <item name="colorSurface">@color/amx_ux08_dark_color_surface</item>
++        <item name="colorSurfaceContainerLow">@color/amx_ux08_dark_color_surface_container_low</item>
++        <item name="colorSurfaceContainer">@color/amx_ux08_dark_color_surface_container</item>
++        <item name="colorSurfaceContainerHigh">@color/amx_ux08_dark_color_surface_container_high</item>
++        <item name="colorSurfaceContainerHighest">@color/amx_ux08_dark_color_surface_container_highest</item>
++        <item name="colorSurfaceVariant">@color/amx_ux08_dark_color_surface_variant</item>
++        <item name="colorOnSurface">@color/amx_ux08_dark_color_on_surface</item>
++        <item name="colorOnSurfaceVariant">@color/amx_ux08_dark_color_on_surface_variant</item>
++        <item name="colorPrimary">@color/amx_ux08_dark_color_primary</item>
++        <item name="colorOnPrimary">@color/amx_ux08_dark_color_on_primary</item>
++        <item name="colorPrimaryContainer">@color/amx_ux08_dark_color_primary_container</item>
++        <item name="colorOnPrimaryContainer">@color/amx_ux08_dark_color_on_primary_container</item>
++        <item name="colorSecondary">@color/amx_ux08_dark_color_secondary</item>
++        <item name="colorOnSecondary">@color/amx_ux08_dark_color_on_secondary</item>
++        <item name="colorSecondaryContainer">@color/amx_ux08_dark_color_secondary_container</item>
++        <item name="colorOnSecondaryContainer">@color/amx_ux08_dark_color_on_secondary_container</item>
++        <item name="colorTertiary">@color/amx_ux08_dark_color_tertiary</item>
++        <item name="colorOnTertiary">@color/amx_ux08_dark_color_on_tertiary</item>
++        <item name="colorTertiaryContainer">@color/amx_ux08_dark_color_tertiary_container</item>
++        <item name="colorOnTertiaryContainer">@color/amx_ux08_dark_color_on_tertiary_container</item>
++        <item name="colorControlNormal">@color/amx_ux08_dark_color_control_normal</item>
++        <item name="colorControlActivated">@color/amx_ux08_dark_color_control_activated</item>
++        <item name="android:colorControlActivated">@color/amx_ux08_dark_android_color_control_activated</item>
++        <item name="colorAccent">@color/amx_ux08_dark_color_accent</item>
++        <item name="colorOutline">@color/amx_ux08_dark_color_outline</item>
++        <item name="colorOutlineVariant">@color/amx_ux08_dark_color_outline_variant</item>
++        <item name="colorError">@color/amx_ux08_dark_color_error</item>
++        <item name="colorOnError">@color/amx_ux08_dark_color_on_error</item>
++        <item name="colorErrorContainer">@color/amx_ux08_dark_color_error_container</item>
++        <item name="colorOnErrorContainer">@color/amx_ux08_dark_color_on_error_container</item>
++        <item name="android:textColorPrimary">@color/amx_ux08_dark_android_text_color_primary</item>
++        <item name="android:textColorSecondary">@color/amx_ux08_dark_android_text_color_secondary</item>
++        <item name="android:textColorHint">@color/amx_ux08_dark_android_text_color_hint</item>
++        <item name="android:colorBackground">@color/amx_ux08_dark_android_color_background</item>
++    </style>
++    <style name="ThemeOverlay.AppManager.Ux08.Menu.Dark" parent="ThemeOverlay.Material3">
++        <item name="amxMaterialSurface">true</item>
++        <item name="popupMenuBackground">@drawable/amx_ux08_popup_dark</item>
++        <item name="colorSurface">@color/amx_ux08_dark_color_surface</item>
++        <item name="colorSurfaceContainerLow">@color/amx_ux08_dark_color_surface_container_low</item>
++        <item name="colorSurfaceContainer">@color/amx_ux08_dark_color_surface_container</item>
++        <item name="colorSurfaceContainerHigh">@color/amx_ux08_dark_color_surface_container_high</item>
++        <item name="colorSurfaceContainerHighest">@color/amx_ux08_dark_color_surface_container_highest</item>
++        <item name="colorSurfaceVariant">@color/amx_ux08_dark_color_surface_variant</item>
++        <item name="colorOnSurface">@color/amx_ux08_dark_color_on_surface</item>
++        <item name="colorOnSurfaceVariant">@color/amx_ux08_dark_color_on_surface_variant</item>
++        <item name="colorPrimary">@color/amx_ux08_dark_color_primary</item>
++        <item name="colorOnPrimary">@color/amx_ux08_dark_color_on_primary</item>
++        <item name="colorPrimaryContainer">@color/amx_ux08_dark_color_primary_container</item>
++        <item name="colorOnPrimaryContainer">@color/amx_ux08_dark_color_on_primary_container</item>
++        <item name="colorSecondary">@color/amx_ux08_dark_color_secondary</item>
++        <item name="colorOnSecondary">@color/amx_ux08_dark_color_on_secondary</item>
++        <item name="colorSecondaryContainer">@color/amx_ux08_dark_color_secondary_container</item>
++        <item name="colorOnSecondaryContainer">@color/amx_ux08_dark_color_on_secondary_container</item>
++        <item name="colorTertiary">@color/amx_ux08_dark_color_tertiary</item>
++        <item name="colorOnTertiary">@color/amx_ux08_dark_color_on_tertiary</item>
++        <item name="colorTertiaryContainer">@color/amx_ux08_dark_color_tertiary_container</item>
++        <item name="colorOnTertiaryContainer">@color/amx_ux08_dark_color_on_tertiary_container</item>
++        <item name="colorControlNormal">@color/amx_ux08_dark_color_control_normal</item>
++        <item name="colorControlActivated">@color/amx_ux08_dark_color_control_activated</item>
++        <item name="android:colorControlActivated">@color/amx_ux08_dark_android_color_control_activated</item>
++        <item name="colorAccent">@color/amx_ux08_dark_color_accent</item>
++        <item name="colorOutline">@color/amx_ux08_dark_color_outline</item>
++        <item name="colorOutlineVariant">@color/amx_ux08_dark_color_outline_variant</item>
++        <item name="colorError">@color/amx_ux08_dark_color_error</item>
++        <item name="colorOnError">@color/amx_ux08_dark_color_on_error</item>
++        <item name="colorErrorContainer">@color/amx_ux08_dark_color_error_container</item>
++        <item name="colorOnErrorContainer">@color/amx_ux08_dark_color_on_error_container</item>
++        <item name="android:textColorPrimary">@color/amx_ux08_dark_android_text_color_primary</item>
++        <item name="android:textColorSecondary">@color/amx_ux08_dark_android_text_color_secondary</item>
++        <item name="android:textColorHint">@color/amx_ux08_dark_android_text_color_hint</item>
++        <item name="android:colorBackground">@color/amx_ux08_dark_android_color_background</item>
++        <item name="actionMenuTextColor">@color/amx_ux08_dark_color_on_surface</item>
++    </style>
++    <style name="ThemeOverlay.AppManager.Ux08.Dialog.Black" parent="ThemeOverlay.Material3.MaterialAlertDialog">
++        <item name="amxMaterialSurface">true</item>
++        <item name="forkDialogBorderDrawable">@null</item>
++        <item name="forkBottomSheetBorderDrawable">@null</item>
++        <item name="viewInflaterClass">com.google.android.material.theme.MaterialComponentsViewInflater</item>
++        <item name="buttonBarPositiveButtonStyle">@style/Widget.Material3.Button.TextButton.Dialog</item>
++        <item name="buttonBarNegativeButtonStyle">@style/Widget.Material3.Button.TextButton.Dialog</item>
++        <item name="buttonBarNeutralButtonStyle">@style/Widget.Material3.Button.TextButton.Dialog</item>
++        <item name="alertDialogStyle">@style/MaterialAlertDialog.Material3</item>
++        <item name="elevationOverlayEnabled">false</item>
++        <item name="materialAlertDialogTheme">@style/ThemeOverlay.AppManager.Ux08.Dialog.Black</item>
++        <item name="popupMenuBackground">@drawable/amx_ux08_popup_black</item>
++        <item name="colorSurface">@color/amx_ux08_black_color_surface</item>
++        <item name="colorSurfaceContainerLow">@color/amx_ux08_black_color_surface_container_low</item>
++        <item name="colorSurfaceContainer">@color/amx_ux08_black_color_surface_container</item>
++        <item name="colorSurfaceContainerHigh">@color/amx_ux08_black_color_surface_container_high</item>
++        <item name="colorSurfaceContainerHighest">@color/amx_ux08_black_color_surface_container_highest</item>
++        <item name="colorSurfaceVariant">@color/amx_ux08_black_color_surface_variant</item>
++        <item name="colorOnSurface">@color/amx_ux08_black_color_on_surface</item>
++        <item name="colorOnSurfaceVariant">@color/amx_ux08_black_color_on_surface_variant</item>
++        <item name="colorPrimary">@color/amx_ux08_black_color_primary</item>
++        <item name="colorOnPrimary">@color/amx_ux08_black_color_on_primary</item>
++        <item name="colorPrimaryContainer">@color/amx_ux08_black_color_primary_container</item>
++        <item name="colorOnPrimaryContainer">@color/amx_ux08_black_color_on_primary_container</item>
++        <item name="colorSecondary">@color/amx_ux08_black_color_secondary</item>
++        <item name="colorOnSecondary">@color/amx_ux08_black_color_on_secondary</item>
++        <item name="colorSecondaryContainer">@color/amx_ux08_black_color_secondary_container</item>
++        <item name="colorOnSecondaryContainer">@color/amx_ux08_black_color_on_secondary_container</item>
++        <item name="colorTertiary">@color/amx_ux08_black_color_tertiary</item>
++        <item name="colorOnTertiary">@color/amx_ux08_black_color_on_tertiary</item>
++        <item name="colorTertiaryContainer">@color/amx_ux08_black_color_tertiary_container</item>
++        <item name="colorOnTertiaryContainer">@color/amx_ux08_black_color_on_tertiary_container</item>
++        <item name="colorControlNormal">@color/amx_ux08_black_color_control_normal</item>
++        <item name="colorControlActivated">@color/amx_ux08_black_color_control_activated</item>
++        <item name="android:colorControlActivated">@color/amx_ux08_black_android_color_control_activated</item>
++        <item name="colorAccent">@color/amx_ux08_black_color_accent</item>
++        <item name="colorOutline">@color/amx_ux08_black_color_outline</item>
++        <item name="colorOutlineVariant">@color/amx_ux08_black_color_outline_variant</item>
++        <item name="colorError">@color/amx_ux08_black_color_error</item>
++        <item name="colorOnError">@color/amx_ux08_black_color_on_error</item>
++        <item name="colorErrorContainer">@color/amx_ux08_black_color_error_container</item>
++        <item name="colorOnErrorContainer">@color/amx_ux08_black_color_on_error_container</item>
++        <item name="android:textColorPrimary">@color/amx_ux08_black_android_text_color_primary</item>
++        <item name="android:textColorSecondary">@color/amx_ux08_black_android_text_color_secondary</item>
++        <item name="android:textColorHint">@color/amx_ux08_black_android_text_color_hint</item>
++        <item name="android:colorBackground">@color/amx_ux08_black_android_color_background</item>
++    </style>
++    <style name="ThemeOverlay.AppManager.Ux08.Menu.Black" parent="ThemeOverlay.Material3">
++        <item name="amxMaterialSurface">true</item>
++        <item name="popupMenuBackground">@drawable/amx_ux08_popup_black</item>
++        <item name="colorSurface">@color/amx_ux08_black_color_surface</item>
++        <item name="colorSurfaceContainerLow">@color/amx_ux08_black_color_surface_container_low</item>
++        <item name="colorSurfaceContainer">@color/amx_ux08_black_color_surface_container</item>
++        <item name="colorSurfaceContainerHigh">@color/amx_ux08_black_color_surface_container_high</item>
++        <item name="colorSurfaceContainerHighest">@color/amx_ux08_black_color_surface_container_highest</item>
++        <item name="colorSurfaceVariant">@color/amx_ux08_black_color_surface_variant</item>
++        <item name="colorOnSurface">@color/amx_ux08_black_color_on_surface</item>
++        <item name="colorOnSurfaceVariant">@color/amx_ux08_black_color_on_surface_variant</item>
++        <item name="colorPrimary">@color/amx_ux08_black_color_primary</item>
++        <item name="colorOnPrimary">@color/amx_ux08_black_color_on_primary</item>
++        <item name="colorPrimaryContainer">@color/amx_ux08_black_color_primary_container</item>
++        <item name="colorOnPrimaryContainer">@color/amx_ux08_black_color_on_primary_container</item>
++        <item name="colorSecondary">@color/amx_ux08_black_color_secondary</item>
++        <item name="colorOnSecondary">@color/amx_ux08_black_color_on_secondary</item>
++        <item name="colorSecondaryContainer">@color/amx_ux08_black_color_secondary_container</item>
++        <item name="colorOnSecondaryContainer">@color/amx_ux08_black_color_on_secondary_container</item>
++        <item name="colorTertiary">@color/amx_ux08_black_color_tertiary</item>
++        <item name="colorOnTertiary">@color/amx_ux08_black_color_on_tertiary</item>
++        <item name="colorTertiaryContainer">@color/amx_ux08_black_color_tertiary_container</item>
++        <item name="colorOnTertiaryContainer">@color/amx_ux08_black_color_on_tertiary_container</item>
++        <item name="colorControlNormal">@color/amx_ux08_black_color_control_normal</item>
++        <item name="colorControlActivated">@color/amx_ux08_black_color_control_activated</item>
++        <item name="android:colorControlActivated">@color/amx_ux08_black_android_color_control_activated</item>
++        <item name="colorAccent">@color/amx_ux08_black_color_accent</item>
++        <item name="colorOutline">@color/amx_ux08_black_color_outline</item>
++        <item name="colorOutlineVariant">@color/amx_ux08_black_color_outline_variant</item>
++        <item name="colorError">@color/amx_ux08_black_color_error</item>
++        <item name="colorOnError">@color/amx_ux08_black_color_on_error</item>
++        <item name="colorErrorContainer">@color/amx_ux08_black_color_error_container</item>
++        <item name="colorOnErrorContainer">@color/amx_ux08_black_color_on_error_container</item>
++        <item name="android:textColorPrimary">@color/amx_ux08_black_android_text_color_primary</item>
++        <item name="android:textColorSecondary">@color/amx_ux08_black_android_text_color_secondary</item>
++        <item name="android:textColorHint">@color/amx_ux08_black_android_text_color_hint</item>
++        <item name="android:colorBackground">@color/amx_ux08_black_android_color_background</item>
++        <item name="actionMenuTextColor">@color/amx_ux08_black_color_on_surface</item>
++    </style>
++    <style name="Widget.AppManager.Ux08.Card" parent="Widget.Material3.CardView.Filled">
++        <item name="strokeWidth">0dp</item>
++        <item name="cardElevation">0dp</item>
++        <item name="cardBackgroundColor">?attr/colorSurfaceContainerLow</item>
++    </style>
++    <style name="Widget.AppManager.Ux08.Input" parent="Widget.Material3.TextInputLayout.FilledBox.Dense">
++        <item name="boxBackgroundColor">?attr/colorSurfaceContainerHighest</item>
++        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.AppTheme.LargeComponent</item>
++    </style>
++</resources>

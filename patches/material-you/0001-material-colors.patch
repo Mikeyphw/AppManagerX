@@ -1,0 +1,1171 @@
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkPalette.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkPalette.java
+index 1d6eea0cd6d13a9ae06d2cd49a3ff3b2c6574e60..749651bbeba8aff2172665154fc4b48b76010ae8 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkPalette.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkPalette.java
+@@ -289,22 +289,16 @@ public final class ForkPalette {
+     // ---- laying the roles over the resources ----
+ 
+     private static int sEpoch = 1;
+-    private static final Map<Integer, Object> sLoaders = new HashMap<>();
++    private static final Map<MaterialPalette, Object> sLoaders = new HashMap<>();
+     private static final WeakHashMap<Resources, Object> sApplied = new WeakHashMap<>();
+-    private static final WeakHashMap<Activity, Long> sActivityEpoch = new WeakHashMap<>();
++    private static final WeakHashMap<Activity, Integer> sActivityEpoch = new WeakHashMap<>();
++    private static final WeakHashMap<Activity, MaterialPalette> sActivityPalette = new WeakHashMap<>();
+ 
+-    private static int profile(@Nullable MaterialPalette palette) {
+-        return palette == null ? 0 : palette == MaterialPalette.LIGHT ? 1
+-                : palette == MaterialPalette.BLACK ? 3 : 2;
+-    }
+-
+-    private static long generation(@Nullable MaterialPalette palette) {
+-        return ((long) sEpoch << 2) | profile(palette);
+-    }
+ 
+     /** A role changed: every screen is rebuilt with the new colors when it next comes forward. */
+     public static synchronized void invalidate() {
+         ++sEpoch;
++        MaterialAppearance.invalidatePalette();
+         sLoaders.clear();
+         try {
+             apply(ContextUtils.getContext());
+@@ -335,12 +329,16 @@ public final class ForkPalette {
+                 }
+             }
+         }
+-        if (context instanceof Activity) sActivityEpoch.put((Activity) context, generation(palette));
++        if (context instanceof Activity) {
++            sActivityEpoch.put((Activity) context, sEpoch);
++            sActivityPalette.put((Activity) context, palette);
++        }
+     }
+ 
+     public static synchronized boolean isStale(@NonNull Activity activity) {
+-        Long epoch = sActivityEpoch.get(activity);
+-        return epoch != null && epoch != generation(MaterialAppearance.palette(activity));
++        Integer epoch = sActivityEpoch.get(activity);
++        return epoch != null && (epoch != sEpoch || !java.util.Objects.equals(
++                sActivityPalette.get(activity), MaterialAppearance.palette(activity)));
+     }
+ 
+     @NonNull
+@@ -356,6 +354,7 @@ public final class ForkPalette {
+                 ? ColorPrefs.getStoredColor(context, ColorPrefs.SETTINGS_DESCRIPTION, 0xFFC8C800) : palette.secondary);
+         for (Item i : ITEMS) map.put(i.colorRes, palette == null ? getOriginal(context, i.key) : materialColor(palette, i.key));
+         if (palette != null) {
++            io.github.muntashirakon.AppManager.utils.appearance.MaterialYouResources.apply(map, palette);
+             // Existing screen resources outside the generated role graph also carry semantic colors.
+             map.put(R.color.theme_bright_orange, palette.error);
+             map.put(R.color.theme_muted_yellow, palette.secondary);
+@@ -380,13 +379,13 @@ public final class ForkPalette {
+ 
+     private static final class Api30 {
+         static void apply(@NonNull Context context, @Nullable MaterialPalette palette) {
+-            int key = profile(palette);
+-            Object loader = sLoaders.get(key);
++            Object loader = sLoaders.get(palette);
+             if (loader == null) {
+                 Context app = context.getApplicationContext() != null ? context.getApplicationContext() : context;
+                 loader = ForkColorLoader.create(app, colors(context, palette));
+                 if (loader == null) throw new IllegalStateException("Could not create palette resource loader");
+-                sLoaders.put(key, loader);
++                if (sLoaders.size() >= 12) sLoaders.clear();
++                sLoaders.put(palette, loader);
+             }
+             Resources res = context.getResources();
+             Object old = sApplied.get(res);
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/AppearanceUtils.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/AppearanceUtils.java
+index ac12f81314c5f098b64ed962fbbf496e2931f108..a561b80eee0e0c566cb9835238bf0f9da010d853 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/AppearanceUtils.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/AppearanceUtils.java
+@@ -271,6 +271,7 @@ public final class AppearanceUtils {
+ 
+         @Override
+         public void onConfigurationChanged(@NonNull Configuration newConfig) {
++            MaterialAppearance.invalidatePalette();
+             applyOnlyLocale(mApplication);
+             io.github.muntashirakon.AppManager.utils.ForkPalette.apply(mApplication);
+         }
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialAppearance.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialAppearance.java
+index a168e10cede90791f238d9fdc7b70736d189ef41..b4f34cdbe3e19d03a28b3f818814925766e2bd94 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialAppearance.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialAppearance.java
+@@ -24,6 +24,57 @@ public final class MaterialAppearance {
+     public static final String NIGHT = "appmanagerx_night_mode";
+     public static final String BLACK = "appmanagerx_pure_black";
+     private static volatile boolean sLoaderUnavailable;
++    public static final String SCHEME = "appmanagerx_color_scheme";
++    public static final String BORDERS = "appmanagerx_border_style";
++    private static final java.util.Map<String, MaterialPalette> PALETTES = new java.util.HashMap<>();
++
++    public static synchronized void invalidatePalette() { PALETTES.clear(); }
++
++    private static String choice(Context context, String key, String fallback, String... allowed) {
++        try {
++            String value = prefs(context).getString(key, fallback);
++            for (String candidate : allowed) if (candidate.equals(value)) return value;
++        } catch (ClassCastException ignored) { }
++        return fallback;
++    }
++
++    public static String scheme(Context context) {
++        return choice(context, SCHEME, "dynamic", "dynamic", "green", "blue", "neutral");
++    }
++
++    public static String borders(Context context) {
++        return choice(context, BORDERS, "minimal", "minimal", "standard", "original");
++    }
++
++    public static void setScheme(Context context, String value) {
++        if (!java.util.Arrays.asList("dynamic", "green", "blue", "neutral").contains(value))
++            throw new IllegalArgumentException("Unknown color scheme");
++        prefs(context).edit().putString(SCHEME, value).apply();
++        invalidatePalette();
++    }
++
++    public static void setBorders(Context context, String value) {
++        if (!java.util.Arrays.asList("minimal", "standard", "original").contains(value))
++            throw new IllegalArgumentException("Unknown border style");
++        prefs(context).edit().putString(BORDERS, value).apply();
++        invalidatePalette();
++    }
++
++    public static int borderMode(Context context) {
++        if (useOriginal(context)) return 2;
++        switch (borders(context)) {
++            case "original": return 2;
++            case "standard": return 1;
++            default: return 0;
++        }
++    }
++
++    public static float decorativeWidth(Context context, float original) {
++        int mode = borderMode(context);
++        return mode == 0 ? 0f : mode == 1 ? Math.min(1f, original) : original;
++    }
++
++    public static boolean minimalBorders(Context context) { return borderMode(context) == 0; }
+ 
+     private MaterialAppearance() {}
+ 
+@@ -143,9 +194,31 @@ public final class MaterialAppearance {
+     }
+ 
+     @Nullable
+-    public static MaterialPalette palette(@NonNull Context context) {
++    public static synchronized MaterialPalette palette(@NonNull Context context) {
+         if (useOriginal(context)) return null;
+-        return MaterialPalette.forMode(isDark(context), prefersBlack(context));
++        boolean dark = isDark(context), black = dark && prefersBlack(context);
++        String scheme = scheme(context);
++        int border = borderMode(context);
++        String key = scheme + ":" + dark + ":" + black + ":" + border;
++        MaterialPalette cached = PALETTES.get(key);
++        if (cached != null) return cached;
++        java.util.Map<String, Integer> colors = MaterialYouColors.fixed(dark, black, scheme);
++        if (scheme.equals("dynamic") && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
++            try {
++                Resources system = context.getResources();
++                java.util.Map<String, Integer> dynamic = MaterialYouColors.dynamic(dark, black, (family, tone) -> {
++                    int id = system.getIdentifier("system_" + family + "_" + tone, "color", "android");
++                    if (id == 0) throw new Resources.NotFoundException("Missing system tonal color");
++                    return system.getColor(id, null);
++                });
++                if (MaterialYouColors.readable(dynamic)) colors = dynamic;
++            } catch (Resources.NotFoundException | IllegalArgumentException ignored) {
++                // Older OEM palettes or missing public resources retain the verified green fallback.
++            }
++        }
++        MaterialPalette result = new MaterialPalette(dark, black, colors, border);
++        PALETTES.put(key, result);
++        return result;
+     }
+ 
+     /** Exact theme selection for regular, transparent and floating app windows. */
+@@ -153,9 +226,9 @@ public final class MaterialAppearance {
+         MaterialPalette palette = palette(context);
+         if (palette == null) return floating ? R.style.AppTheme_YellowOnBlack_Floating
+                 : transparent ? R.style.AppTheme_YellowOnBlack_Transparent : R.style.AppTheme_YellowOnBlack;
+-        if (palette == MaterialPalette.LIGHT) return floating ? R.style.AppTheme_AmxMaterial_Light_Floating
++        if (!palette.dark) return floating ? R.style.AppTheme_AmxMaterial_Light_Floating
+                 : transparent ? R.style.AppTheme_AmxMaterial_Light_Transparent : R.style.AppTheme_AmxMaterial_Light;
+-        if (palette == MaterialPalette.BLACK) return floating ? R.style.AppTheme_AmxMaterial_Black_Floating
++        if (palette.black) return floating ? R.style.AppTheme_AmxMaterial_Black_Floating
+                 : transparent ? R.style.AppTheme_AmxMaterial_Black_Transparent : R.style.AppTheme_AmxMaterial_Black;
+         return floating ? R.style.AppTheme_AmxMaterial_Dark_Floating
+                 : transparent ? R.style.AppTheme_AmxMaterial_Dark_Transparent : R.style.AppTheme_AmxMaterial_Dark;
+@@ -164,8 +237,8 @@ public final class MaterialAppearance {
+     public static int splashTheme(@NonNull Context context) {
+         MaterialPalette palette = palette(context);
+         if (palette == null) return Prefs.Appearance.isPureBlackTheme() ? R.style.AppTheme_Splash_Black : R.style.AppTheme_Splash;
+-        if (palette == MaterialPalette.LIGHT) return R.style.AppTheme_AmxSplash_Light;
+-        if (palette == MaterialPalette.BLACK) return R.style.AppTheme_AmxSplash_Black;
++        if (!palette.dark) return R.style.AppTheme_AmxSplash_Light;
++        if (palette.black) return R.style.AppTheme_AmxSplash_Black;
+         return R.style.AppTheme_AmxSplash_Dark;
+     }
+ }
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialPalette.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialPalette.java
+index 5c714b1f28ab6ff049b8df20220d95f4dcea72ae..1a7e7e808c24f8915f70c42fdb07082ffaf8e961 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialPalette.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialPalette.java
+@@ -10,22 +10,31 @@ public final class MaterialPalette {
+     public final int surface, container, text, secondary, primary, onPrimary, selected, outline;
+     public final int error, onError, errorContainer, onErrorContainer, green, blue, purple, rose;
+     public final int frozen, absent, suspended, freeze2, freeze3, freeze4, inverse, onInverse;
+-    public final boolean dark;
++    public final boolean dark, black;
++    private final java.util.Map<String, Integer> scheme;
++    public final int borderMode;
+ 
+     private MaterialPalette(boolean dark, boolean black) {
++        this(dark, black, MaterialYouColors.fixed(dark, black, "green"), 0);
++    }
++
++    MaterialPalette(boolean dark, boolean black, java.util.Map<String, Integer> colors, int borderMode) {
+         this.dark = dark;
+-        surface = dark ? (black ? 0xFF000000 : 0xFF202428) : 0xFFF8FAFC;
+-        container = dark ? 0xFF2C3237 : 0xFFEFF3F6;
+-        text = dark ? 0xFFE8EEF2 : 0xFF202428;
+-        secondary = dark ? 0xFFBDC9D0 : 0xFF48545C;
+-        primary = dark ? 0xFFA1D6DA : 0xFF005C62;
+-        onPrimary = dark ? 0xFF00363A : 0xFFFFFFFF;
+-        selected = dark ? 0xFF31454A : 0xFFD6EDEF;
+-        outline = dark ? 0xFF89969E : 0xFF65747D;
+-        error = dark ? 0xFFFFC08C : 0xFF8B4010;
+-        onError = dark ? 0xFF502500 : 0xFFFFFFFF;
+-        errorContainer = dark ? 0xFF633514 : 0xFFFFDCC4;
+-        onErrorContainer = dark ? 0xFFFFDCC4 : 0xFF582900;
++        this.black = black;
++        this.scheme = java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(colors));
++        this.borderMode = borderMode;
++        surface = colors.get("colorSurface");
++        container = colors.get("colorSurfaceContainer");
++        text = colors.get("colorOnSurface");
++        secondary = colors.get("colorOnSurfaceVariant");
++        primary = colors.get("colorPrimary");
++        onPrimary = colors.get("colorOnPrimary");
++        selected = colors.get("colorPrimaryContainer");
++        outline = colors.get("colorOutline");
++        error = colors.get("colorError");
++        onError = colors.get("colorOnError");
++        errorContainer = colors.get("colorErrorContainer");
++        onErrorContainer = colors.get("colorOnErrorContainer");
+         green = dark ? 0xFF96D6AB : 0xFF24643C;
+         blue = dark ? 0xFFA8D8F5 : 0xFF225F90;
+         purple = dark ? 0xFFD7B9FF : 0xFF684397;
+@@ -36,19 +45,32 @@ public final class MaterialPalette {
+         freeze2 = dark ? 0xFF233950 : 0xFFE2EBFA;
+         freeze3 = dark ? 0xFF352F50 : 0xFFECE8F9;
+         freeze4 = dark ? 0xFF4A2D49 : 0xFFF6E4F3;
+-        inverse = dark ? 0xFFE8EEF2 : 0xFF30373C;
+-        onInverse = dark ? 0xFF202428 : 0xFFF8FAFC;
++        inverse = colors.get("colorSurfaceInverse");
++        onInverse = colors.get("colorOnSurfaceInverse");
+     }
+ 
+     public static MaterialPalette forMode(boolean dark, boolean black) {
+         return dark ? (black ? BLACK : DARK) : LIGHT;
+     }
+ 
++    @Override
++    public boolean equals(Object other) {
++        if (!(other instanceof MaterialPalette)) return false;
++        MaterialPalette p = (MaterialPalette) other;
++        return dark == p.dark && black == p.black && borderMode == p.borderMode && scheme.equals(p.scheme);
++    }
++
++    @Override
++    public int hashCode() {
++        return java.util.Objects.hash(dark, black, borderMode, scheme);
++    }
++
+     /** Actual roles, not user preference values; unknown text roles have a readable default. */
+     public int role(String key) {
+         switch (key) {
+-            case "base_ground": case "topbar_bg": case "dialog_bg": case "menu_bg":
+-            case "sheet_bg": case "tooltip_bg": return surface;
++            case "base_ground": case "topbar_bg": return surface;
++            case "dialog_bg": case "menu_bg": return container;
++            case "sheet_bg": case "tooltip_bg": return container;
+             case "bar_track": return container;
+             case "selection_fill": return selected;
+             case "settings_description": case "monitor_detail_id": case "monitor_detail_row_label":
+@@ -57,10 +79,11 @@ public final class MaterialPalette {
+             case "apptype_normal": case "date_normal": case "uid_normal": case "sdk_normal":
+             case "signature": case "detail_label": case "detail_package": case "detail_version":
+             case "oplog_item": return secondary;
+-            case "ui_divider": case "menu_divider": case "switch_off": case "oplog_guide":
++            case "ui_divider": case "menu_divider": case "oplog_guide":
+             case "separator_h": case "separator_v": case "monitor_separator_h":
+             case "monitor_separator_v": case "dialog_frame": case "menu_frame":
+-            case "sheet_frame": case "tooltip_frame": return outline;
++            case "sheet_frame": case "tooltip_frame": return scheme.get("colorOutlineVariant");
++            case "switch_off": return outline;
+             case "button_frame": case "button_text": case "switch_on": case "ui_heading":
+             case "icon_view": case "section_base": case "selected_frame": case "stroke_user":
+             case "chip": case "addpill": case "freeze_thawed": case "freeze_level_1":
+@@ -92,6 +115,8 @@ public final class MaterialPalette {
+     /** Generated style roles preserve semantic foreground/background pairings in Material mode. */
+     public Integer attribute(String name) {
+         if (name == null) return null;
++        Integer exact = scheme.get(name);
++        if (exact != null) return exact;
+         switch (name) {
+             case "colorPrimary": case "colorSecondary": case "colorTertiary":
+             case "colorPrimaryFixed": case "colorPrimaryFixedDim": case "colorSecondaryFixed":
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialYouColors.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialYouColors.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..2a7a231f27ccd11e7c39ec1b2a4a3126f179ed19
+--- /dev/null
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialYouColors.java
+@@ -0,0 +1,147 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++package io.github.muntashirakon.AppManager.utils.appearance;
++
++import java.util.LinkedHashMap;
++import java.util.Map;
++
++/** Material 3 roles. The same map feeds native theme resources and generated fork roles. */
++final class MaterialYouColors {
++    private MaterialYouColors() {}
++
++    interface Tones { int color(String family, int suffix); }
++
++    static Map<String, Integer> fixed(boolean dark, boolean black, String scheme) {
++        int[][] accents;
++        switch (scheme) {
++            case "blue": accents = new int[][]{
++                    {0xD7E3FF, 0xADC6FF, 0x435E91, 0x2A4678, 0x102F60, 0x001B3F},
++                    {0xDDE3F3, 0xC1C7D8, 0x555F71, 0x3E4758, 0x273141, 0x131C2B},
++                    {0xF9D8F9, 0xD9BBDB, 0x735572, 0x5A3D59, 0x422641, 0x2B132C}}; break;
++            case "neutral": accents = new int[][]{
++                    {0xE3E2E6, 0xC6C5CA, 0x5E5E65, 0x46464D, 0x303037, 0x1B1B22},
++                    {0xE0E3E2, 0xC4C7C6, 0x5A605F, 0x424847, 0x2C3231, 0x171D1C},
++                    {0xDFE3EB, 0xC2C7CF, 0x585F68, 0x404750, 0x292F38, 0x151C23}}; break;
++            default: accents = new int[][]{
++                    {0xBCECC7, 0xA0D3AC, 0x386A46, 0x205131, 0x00391A, 0x00210C},
++                    {0xD5E8D3, 0xBACCB8, 0x526452, 0x3B4B3B, 0x253525, 0x102011},
++                    {0xC1E9F0, 0xA5CDD4, 0x38656B, 0x204D53, 0x00363B, 0x001F24}};
++        }
++        Map<String, Integer> out = new LinkedHashMap<>();
++        for (int i = 0; i < 3; i++) {
++            int[] a = accents[i];
++            accent(out, new String[]{"Primary", "Secondary", "Tertiary"}[i], dark,
++                    a[0], a[1], a[2], a[3], a[4], a[5]);
++        }
++        surface(out, dark, black, 0xF8FAF7, 0x111511, 0x191D19, 0xE1E4DE,
++                0x414942, 0xC1C9C0, 0x717970, 0x8B938A, 0xC4CDC3, 0x414942,
++                0xFFFFFF, 0xF0F4EE, 0xE9EEE8, 0xE3E8E2, 0xDDE3DC,
++                0x0C100D, 0x191D19, 0x1D221E, 0x272C27, 0x323732);
++        errors(out, dark);
++        return out;
++    }
++
++    static Map<String, Integer> dynamic(boolean dark, boolean black, Tones tones) {
++        Map<String, Integer> out = new LinkedHashMap<>();
++        for (int i = 1; i <= 3; i++) {
++            String f = "accent" + i;
++            accent(out, new String[]{"Primary", "Secondary", "Tertiary"}[i - 1], dark,
++                    tones.color(f, 100), tones.color(f, 200), tones.color(f, 600),
++                    tones.color(f, 700), tones.color(f, 800), tones.color(f, 900));
++        }
++        int n10 = tones.color("neutral1", 900), n20 = tones.color("neutral1", 800);
++        int n90 = tones.color("neutral1", 100), n95 = tones.color("neutral1", 50);
++        int n99 = tones.color("neutral1", 10), n100 = tones.color("neutral1", 0);
++        surface(out, dark, black, n99, n10, n10, n90,
++                tones.color("neutral2", 700), tones.color("neutral2", 200),
++                tones.color("neutral2", 500), tones.color("neutral2", 400),
++                tones.color("neutral2", 200), tones.color("neutral2", 700),
++                n100, n95, mix(n95, n90, 1, 3), mix(n95, n90, 2, 3), n90,
++                mix(0, n10, 3, 4), mix(n10, n20, 1, 5), mix(n10, n20, 2, 5),
++                mix(n10, n20, 3, 5), n20);
++        errors(out, dark);
++        return out;
++    }
++
++    private static int mix(int a, int b, int n, int d) {
++        int value = 0;
++        for (int shift : new int[]{0, 8, 16}) {
++            value |= (((a >> shift & 255) * (d - n) + (b >> shift & 255) * n) / d) << shift;
++        }
++        return value;
++    }
++
++    private static void put(Map<String, Integer> map, String name, int rgb) {
++        map.put(name, rgb | 0xff000000);
++    }
++
++    private static void accent(Map<String, Integer> m, String name, boolean dark,
++                               int c90, int c80, int c40, int c30, int c20, int c10) {
++        put(m, "color" + name, dark ? c80 : c40);
++        put(m, "colorOn" + name, dark ? c20 : 0xffffff);
++        put(m, "color" + name + "Container", dark ? c30 : c90);
++        put(m, "colorOn" + name + "Container", dark ? c90 : c10);
++        put(m, "color" + name + "Fixed", c90);
++        put(m, "color" + name + "FixedDim", c80);
++        put(m, "colorOn" + name + "Fixed", c10);
++        put(m, "colorOn" + name + "FixedVariant", c30);
++        if (name.equals("Primary")) put(m, "colorPrimaryInverse", dark ? c40 : c80);
++    }
++
++    private static void surface(Map<String, Integer> m, boolean dark, boolean black,
++                                int light, int darkSurface, int inkLight, int inkDark,
++                                int secondaryLight, int secondaryDark, int outlineLight, int outlineDark,
++                                int dividerLight, int dividerDark, int l0, int l1, int l2, int l3, int l4,
++                                int d0, int d1, int d2, int d3, int d4) {
++        int surface = dark ? (black ? 0 : darkSurface) : light;
++        put(m, "colorSurface", surface);
++        put(m, "colorOnSurface", dark ? inkDark : inkLight);
++        put(m, "colorOnSurfaceVariant", dark ? secondaryDark : secondaryLight);
++        put(m, "colorSurfaceVariant", dark ? d4 : l4);
++        put(m, "colorSurfaceContainerLowest", dark ? (black ? 0 : d0) : l0);
++        put(m, "colorSurfaceContainerLow", dark ? d1 : l1);
++        put(m, "colorSurfaceContainer", dark ? d2 : l2);
++        put(m, "colorSurfaceContainerHigh", dark ? d3 : l3);
++        put(m, "colorSurfaceContainerHighest", dark ? d4 : l4);
++        put(m, "colorSurfaceBright", dark ? d4 : light);
++        put(m, "colorSurfaceDim", dark ? surface : l4);
++        put(m, "colorOutline", dark ? outlineDark : outlineLight);
++        put(m, "colorOutlineVariant", dark ? dividerDark : dividerLight);
++        put(m, "colorSurfaceInverse", dark ? inkDark : inkLight);
++        put(m, "colorOnSurfaceInverse", dark ? inkLight : light);
++    }
++
++    private static void errors(Map<String, Integer> m, boolean dark) {
++        put(m, "colorError", dark ? 0xffb4ab : 0xba1a1a);
++        put(m, "colorOnError", dark ? 0x690005 : 0xffffff);
++        put(m, "colorErrorContainer", dark ? 0x93000a : 0xffdad6);
++        put(m, "colorOnErrorContainer", dark ? 0xffdad6 : 0x410002);
++        int p = m.get("colorPrimary"), ink = m.get("colorOnSurface"), second = m.get("colorOnSurfaceVariant");
++        int surf = m.get("colorSurface");
++        for (String key : new String[]{"colorAccent", "colorControlActivated", "android:colorControlActivated", "android:textColorLink"}) m.put(key, p);
++        for (String key : new String[]{"colorOnBackground", "android:textColorPrimary"}) m.put(key, ink);
++        for (String key : new String[]{"colorControlNormal", "android:textColorSecondary", "android:textColorTertiary", "android:textColorHint"}) m.put(key, second);
++        for (String key : new String[]{"android:colorBackground", "android:windowBackground", "elevationOverlayColor"}) m.put(key, surf);
++        m.put("android:textColorHighlight", m.get("colorPrimaryContainer"));
++    }
++
++    static boolean readable(Map<String, Integer> m) {
++        for (String[] pair : new String[][]{{"colorOnSurface", "colorSurface"}, {"colorOnSurface", "colorSurfaceContainerHighest"},
++                {"colorOnSurfaceVariant", "colorSurfaceContainerHighest"}, {"colorPrimary", "colorSurface"},
++                {"colorOnPrimary", "colorPrimary"}, {"colorOnPrimaryContainer", "colorPrimaryContainer"},
++                {"colorOnSecondary", "colorSecondary"}, {"colorOnSecondaryContainer", "colorSecondaryContainer"},
++                {"colorOnTertiary", "colorTertiary"}, {"colorOnTertiaryContainer", "colorTertiaryContainer"}}) {
++            double a = luminance(m.get(pair[0])), b = luminance(m.get(pair[1]));
++            if ((Math.max(a, b) + .05) / (Math.min(a, b) + .05) < 4.5) return false;
++        }
++        return true;
++    }
++
++    private static double luminance(int rgb) {
++        double total = 0; double[] weights = {.2126, .7152, .0722};
++        for (int i = 0; i < 3; i++) {
++            double v = (rgb >> (16 - i * 8) & 255) / 255.0;
++            total += weights[i] * (v <= .04045 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4));
++        }
++        return total;
++    }
++}
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialYouResources.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialYouResources.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..064fd1d523a93151871639538586e8e22cefd328
+--- /dev/null
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialYouResources.java
+@@ -0,0 +1,190 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++package io.github.muntashirakon.AppManager.utils.appearance;
++
++import java.util.Map;
++import io.github.muntashirakon.AppManager.R;
++
++/** Resource bridge for the native theme, using the same palette as the fork roles. */
++public final class MaterialYouResources {
++    private MaterialYouResources() {}
++    public static void apply(Map<Integer, Integer> map, MaterialPalette p) {
++        if (!p.dark) {
++            map.put(R.color.amx_ux08_light_color_primary, p.attribute("colorPrimary"));
++            map.put(R.color.amx_ux08_light_color_on_primary, p.attribute("colorOnPrimary"));
++            map.put(R.color.amx_ux08_light_color_primary_container, p.attribute("colorPrimaryContainer"));
++            map.put(R.color.amx_ux08_light_color_on_primary_container, p.attribute("colorOnPrimaryContainer"));
++            map.put(R.color.amx_ux08_light_color_primary_fixed, p.attribute("colorPrimaryFixed"));
++            map.put(R.color.amx_ux08_light_color_primary_fixed_dim, p.attribute("colorPrimaryFixedDim"));
++            map.put(R.color.amx_ux08_light_color_on_primary_fixed, p.attribute("colorOnPrimaryFixed"));
++            map.put(R.color.amx_ux08_light_color_on_primary_fixed_variant, p.attribute("colorOnPrimaryFixedVariant"));
++            map.put(R.color.amx_ux08_light_color_primary_inverse, p.attribute("colorPrimaryInverse"));
++            map.put(R.color.amx_ux08_light_color_secondary, p.attribute("colorSecondary"));
++            map.put(R.color.amx_ux08_light_color_on_secondary, p.attribute("colorOnSecondary"));
++            map.put(R.color.amx_ux08_light_color_secondary_container, p.attribute("colorSecondaryContainer"));
++            map.put(R.color.amx_ux08_light_color_on_secondary_container, p.attribute("colorOnSecondaryContainer"));
++            map.put(R.color.amx_ux08_light_color_secondary_fixed, p.attribute("colorSecondaryFixed"));
++            map.put(R.color.amx_ux08_light_color_secondary_fixed_dim, p.attribute("colorSecondaryFixedDim"));
++            map.put(R.color.amx_ux08_light_color_on_secondary_fixed, p.attribute("colorOnSecondaryFixed"));
++            map.put(R.color.amx_ux08_light_color_on_secondary_fixed_variant, p.attribute("colorOnSecondaryFixedVariant"));
++            map.put(R.color.amx_ux08_light_color_tertiary, p.attribute("colorTertiary"));
++            map.put(R.color.amx_ux08_light_color_on_tertiary, p.attribute("colorOnTertiary"));
++            map.put(R.color.amx_ux08_light_color_tertiary_container, p.attribute("colorTertiaryContainer"));
++            map.put(R.color.amx_ux08_light_color_on_tertiary_container, p.attribute("colorOnTertiaryContainer"));
++            map.put(R.color.amx_ux08_light_color_tertiary_fixed, p.attribute("colorTertiaryFixed"));
++            map.put(R.color.amx_ux08_light_color_tertiary_fixed_dim, p.attribute("colorTertiaryFixedDim"));
++            map.put(R.color.amx_ux08_light_color_on_tertiary_fixed, p.attribute("colorOnTertiaryFixed"));
++            map.put(R.color.amx_ux08_light_color_on_tertiary_fixed_variant, p.attribute("colorOnTertiaryFixedVariant"));
++            map.put(R.color.amx_ux08_light_color_surface, p.attribute("colorSurface"));
++            map.put(R.color.amx_ux08_light_color_on_surface, p.attribute("colorOnSurface"));
++            map.put(R.color.amx_ux08_light_color_on_surface_variant, p.attribute("colorOnSurfaceVariant"));
++            map.put(R.color.amx_ux08_light_color_surface_variant, p.attribute("colorSurfaceVariant"));
++            map.put(R.color.amx_ux08_light_color_surface_container_lowest, p.attribute("colorSurfaceContainerLowest"));
++            map.put(R.color.amx_ux08_light_color_surface_container_low, p.attribute("colorSurfaceContainerLow"));
++            map.put(R.color.amx_ux08_light_color_surface_container, p.attribute("colorSurfaceContainer"));
++            map.put(R.color.amx_ux08_light_color_surface_container_high, p.attribute("colorSurfaceContainerHigh"));
++            map.put(R.color.amx_ux08_light_color_surface_container_highest, p.attribute("colorSurfaceContainerHighest"));
++            map.put(R.color.amx_ux08_light_color_surface_bright, p.attribute("colorSurfaceBright"));
++            map.put(R.color.amx_ux08_light_color_surface_dim, p.attribute("colorSurfaceDim"));
++            map.put(R.color.amx_ux08_light_color_outline, p.attribute("colorOutline"));
++            map.put(R.color.amx_ux08_light_color_outline_variant, p.attribute("colorOutlineVariant"));
++            map.put(R.color.amx_ux08_light_color_surface_inverse, p.attribute("colorSurfaceInverse"));
++            map.put(R.color.amx_ux08_light_color_on_surface_inverse, p.attribute("colorOnSurfaceInverse"));
++            map.put(R.color.amx_ux08_light_color_error, p.attribute("colorError"));
++            map.put(R.color.amx_ux08_light_color_on_error, p.attribute("colorOnError"));
++            map.put(R.color.amx_ux08_light_color_error_container, p.attribute("colorErrorContainer"));
++            map.put(R.color.amx_ux08_light_color_on_error_container, p.attribute("colorOnErrorContainer"));
++            map.put(R.color.amx_ux08_light_color_accent, p.attribute("colorAccent"));
++            map.put(R.color.amx_ux08_light_color_control_activated, p.attribute("colorControlActivated"));
++            map.put(R.color.amx_ux08_light_android_color_control_activated, p.attribute("android:colorControlActivated"));
++            map.put(R.color.amx_ux08_light_android_text_color_link, p.attribute("android:textColorLink"));
++            map.put(R.color.amx_ux08_light_color_on_background, p.attribute("colorOnBackground"));
++            map.put(R.color.amx_ux08_light_android_text_color_primary, p.attribute("android:textColorPrimary"));
++            map.put(R.color.amx_ux08_light_color_control_normal, p.attribute("colorControlNormal"));
++            map.put(R.color.amx_ux08_light_android_text_color_secondary, p.attribute("android:textColorSecondary"));
++            map.put(R.color.amx_ux08_light_android_text_color_tertiary, p.attribute("android:textColorTertiary"));
++            map.put(R.color.amx_ux08_light_android_text_color_hint, p.attribute("android:textColorHint"));
++            map.put(R.color.amx_ux08_light_android_color_background, p.attribute("android:colorBackground"));
++            map.put(R.color.amx_ux08_light_android_window_background, p.attribute("android:windowBackground"));
++            map.put(R.color.amx_ux08_light_elevation_overlay_color, p.attribute("elevationOverlayColor"));
++            map.put(R.color.amx_ux08_light_android_text_color_highlight, p.attribute("android:textColorHighlight"));
++        } else if (!p.black) {
++            map.put(R.color.amx_ux08_dark_color_primary, p.attribute("colorPrimary"));
++            map.put(R.color.amx_ux08_dark_color_on_primary, p.attribute("colorOnPrimary"));
++            map.put(R.color.amx_ux08_dark_color_primary_container, p.attribute("colorPrimaryContainer"));
++            map.put(R.color.amx_ux08_dark_color_on_primary_container, p.attribute("colorOnPrimaryContainer"));
++            map.put(R.color.amx_ux08_dark_color_primary_fixed, p.attribute("colorPrimaryFixed"));
++            map.put(R.color.amx_ux08_dark_color_primary_fixed_dim, p.attribute("colorPrimaryFixedDim"));
++            map.put(R.color.amx_ux08_dark_color_on_primary_fixed, p.attribute("colorOnPrimaryFixed"));
++            map.put(R.color.amx_ux08_dark_color_on_primary_fixed_variant, p.attribute("colorOnPrimaryFixedVariant"));
++            map.put(R.color.amx_ux08_dark_color_primary_inverse, p.attribute("colorPrimaryInverse"));
++            map.put(R.color.amx_ux08_dark_color_secondary, p.attribute("colorSecondary"));
++            map.put(R.color.amx_ux08_dark_color_on_secondary, p.attribute("colorOnSecondary"));
++            map.put(R.color.amx_ux08_dark_color_secondary_container, p.attribute("colorSecondaryContainer"));
++            map.put(R.color.amx_ux08_dark_color_on_secondary_container, p.attribute("colorOnSecondaryContainer"));
++            map.put(R.color.amx_ux08_dark_color_secondary_fixed, p.attribute("colorSecondaryFixed"));
++            map.put(R.color.amx_ux08_dark_color_secondary_fixed_dim, p.attribute("colorSecondaryFixedDim"));
++            map.put(R.color.amx_ux08_dark_color_on_secondary_fixed, p.attribute("colorOnSecondaryFixed"));
++            map.put(R.color.amx_ux08_dark_color_on_secondary_fixed_variant, p.attribute("colorOnSecondaryFixedVariant"));
++            map.put(R.color.amx_ux08_dark_color_tertiary, p.attribute("colorTertiary"));
++            map.put(R.color.amx_ux08_dark_color_on_tertiary, p.attribute("colorOnTertiary"));
++            map.put(R.color.amx_ux08_dark_color_tertiary_container, p.attribute("colorTertiaryContainer"));
++            map.put(R.color.amx_ux08_dark_color_on_tertiary_container, p.attribute("colorOnTertiaryContainer"));
++            map.put(R.color.amx_ux08_dark_color_tertiary_fixed, p.attribute("colorTertiaryFixed"));
++            map.put(R.color.amx_ux08_dark_color_tertiary_fixed_dim, p.attribute("colorTertiaryFixedDim"));
++            map.put(R.color.amx_ux08_dark_color_on_tertiary_fixed, p.attribute("colorOnTertiaryFixed"));
++            map.put(R.color.amx_ux08_dark_color_on_tertiary_fixed_variant, p.attribute("colorOnTertiaryFixedVariant"));
++            map.put(R.color.amx_ux08_dark_color_surface, p.attribute("colorSurface"));
++            map.put(R.color.amx_ux08_dark_color_on_surface, p.attribute("colorOnSurface"));
++            map.put(R.color.amx_ux08_dark_color_on_surface_variant, p.attribute("colorOnSurfaceVariant"));
++            map.put(R.color.amx_ux08_dark_color_surface_variant, p.attribute("colorSurfaceVariant"));
++            map.put(R.color.amx_ux08_dark_color_surface_container_lowest, p.attribute("colorSurfaceContainerLowest"));
++            map.put(R.color.amx_ux08_dark_color_surface_container_low, p.attribute("colorSurfaceContainerLow"));
++            map.put(R.color.amx_ux08_dark_color_surface_container, p.attribute("colorSurfaceContainer"));
++            map.put(R.color.amx_ux08_dark_color_surface_container_high, p.attribute("colorSurfaceContainerHigh"));
++            map.put(R.color.amx_ux08_dark_color_surface_container_highest, p.attribute("colorSurfaceContainerHighest"));
++            map.put(R.color.amx_ux08_dark_color_surface_bright, p.attribute("colorSurfaceBright"));
++            map.put(R.color.amx_ux08_dark_color_surface_dim, p.attribute("colorSurfaceDim"));
++            map.put(R.color.amx_ux08_dark_color_outline, p.attribute("colorOutline"));
++            map.put(R.color.amx_ux08_dark_color_outline_variant, p.attribute("colorOutlineVariant"));
++            map.put(R.color.amx_ux08_dark_color_surface_inverse, p.attribute("colorSurfaceInverse"));
++            map.put(R.color.amx_ux08_dark_color_on_surface_inverse, p.attribute("colorOnSurfaceInverse"));
++            map.put(R.color.amx_ux08_dark_color_error, p.attribute("colorError"));
++            map.put(R.color.amx_ux08_dark_color_on_error, p.attribute("colorOnError"));
++            map.put(R.color.amx_ux08_dark_color_error_container, p.attribute("colorErrorContainer"));
++            map.put(R.color.amx_ux08_dark_color_on_error_container, p.attribute("colorOnErrorContainer"));
++            map.put(R.color.amx_ux08_dark_color_accent, p.attribute("colorAccent"));
++            map.put(R.color.amx_ux08_dark_color_control_activated, p.attribute("colorControlActivated"));
++            map.put(R.color.amx_ux08_dark_android_color_control_activated, p.attribute("android:colorControlActivated"));
++            map.put(R.color.amx_ux08_dark_android_text_color_link, p.attribute("android:textColorLink"));
++            map.put(R.color.amx_ux08_dark_color_on_background, p.attribute("colorOnBackground"));
++            map.put(R.color.amx_ux08_dark_android_text_color_primary, p.attribute("android:textColorPrimary"));
++            map.put(R.color.amx_ux08_dark_color_control_normal, p.attribute("colorControlNormal"));
++            map.put(R.color.amx_ux08_dark_android_text_color_secondary, p.attribute("android:textColorSecondary"));
++            map.put(R.color.amx_ux08_dark_android_text_color_tertiary, p.attribute("android:textColorTertiary"));
++            map.put(R.color.amx_ux08_dark_android_text_color_hint, p.attribute("android:textColorHint"));
++            map.put(R.color.amx_ux08_dark_android_color_background, p.attribute("android:colorBackground"));
++            map.put(R.color.amx_ux08_dark_android_window_background, p.attribute("android:windowBackground"));
++            map.put(R.color.amx_ux08_dark_elevation_overlay_color, p.attribute("elevationOverlayColor"));
++            map.put(R.color.amx_ux08_dark_android_text_color_highlight, p.attribute("android:textColorHighlight"));
++        } else {
++            map.put(R.color.amx_ux08_black_color_primary, p.attribute("colorPrimary"));
++            map.put(R.color.amx_ux08_black_color_on_primary, p.attribute("colorOnPrimary"));
++            map.put(R.color.amx_ux08_black_color_primary_container, p.attribute("colorPrimaryContainer"));
++            map.put(R.color.amx_ux08_black_color_on_primary_container, p.attribute("colorOnPrimaryContainer"));
++            map.put(R.color.amx_ux08_black_color_primary_fixed, p.attribute("colorPrimaryFixed"));
++            map.put(R.color.amx_ux08_black_color_primary_fixed_dim, p.attribute("colorPrimaryFixedDim"));
++            map.put(R.color.amx_ux08_black_color_on_primary_fixed, p.attribute("colorOnPrimaryFixed"));
++            map.put(R.color.amx_ux08_black_color_on_primary_fixed_variant, p.attribute("colorOnPrimaryFixedVariant"));
++            map.put(R.color.amx_ux08_black_color_primary_inverse, p.attribute("colorPrimaryInverse"));
++            map.put(R.color.amx_ux08_black_color_secondary, p.attribute("colorSecondary"));
++            map.put(R.color.amx_ux08_black_color_on_secondary, p.attribute("colorOnSecondary"));
++            map.put(R.color.amx_ux08_black_color_secondary_container, p.attribute("colorSecondaryContainer"));
++            map.put(R.color.amx_ux08_black_color_on_secondary_container, p.attribute("colorOnSecondaryContainer"));
++            map.put(R.color.amx_ux08_black_color_secondary_fixed, p.attribute("colorSecondaryFixed"));
++            map.put(R.color.amx_ux08_black_color_secondary_fixed_dim, p.attribute("colorSecondaryFixedDim"));
++            map.put(R.color.amx_ux08_black_color_on_secondary_fixed, p.attribute("colorOnSecondaryFixed"));
++            map.put(R.color.amx_ux08_black_color_on_secondary_fixed_variant, p.attribute("colorOnSecondaryFixedVariant"));
++            map.put(R.color.amx_ux08_black_color_tertiary, p.attribute("colorTertiary"));
++            map.put(R.color.amx_ux08_black_color_on_tertiary, p.attribute("colorOnTertiary"));
++            map.put(R.color.amx_ux08_black_color_tertiary_container, p.attribute("colorTertiaryContainer"));
++            map.put(R.color.amx_ux08_black_color_on_tertiary_container, p.attribute("colorOnTertiaryContainer"));
++            map.put(R.color.amx_ux08_black_color_tertiary_fixed, p.attribute("colorTertiaryFixed"));
++            map.put(R.color.amx_ux08_black_color_tertiary_fixed_dim, p.attribute("colorTertiaryFixedDim"));
++            map.put(R.color.amx_ux08_black_color_on_tertiary_fixed, p.attribute("colorOnTertiaryFixed"));
++            map.put(R.color.amx_ux08_black_color_on_tertiary_fixed_variant, p.attribute("colorOnTertiaryFixedVariant"));
++            map.put(R.color.amx_ux08_black_color_surface, p.attribute("colorSurface"));
++            map.put(R.color.amx_ux08_black_color_on_surface, p.attribute("colorOnSurface"));
++            map.put(R.color.amx_ux08_black_color_on_surface_variant, p.attribute("colorOnSurfaceVariant"));
++            map.put(R.color.amx_ux08_black_color_surface_variant, p.attribute("colorSurfaceVariant"));
++            map.put(R.color.amx_ux08_black_color_surface_container_lowest, p.attribute("colorSurfaceContainerLowest"));
++            map.put(R.color.amx_ux08_black_color_surface_container_low, p.attribute("colorSurfaceContainerLow"));
++            map.put(R.color.amx_ux08_black_color_surface_container, p.attribute("colorSurfaceContainer"));
++            map.put(R.color.amx_ux08_black_color_surface_container_high, p.attribute("colorSurfaceContainerHigh"));
++            map.put(R.color.amx_ux08_black_color_surface_container_highest, p.attribute("colorSurfaceContainerHighest"));
++            map.put(R.color.amx_ux08_black_color_surface_bright, p.attribute("colorSurfaceBright"));
++            map.put(R.color.amx_ux08_black_color_surface_dim, p.attribute("colorSurfaceDim"));
++            map.put(R.color.amx_ux08_black_color_outline, p.attribute("colorOutline"));
++            map.put(R.color.amx_ux08_black_color_outline_variant, p.attribute("colorOutlineVariant"));
++            map.put(R.color.amx_ux08_black_color_surface_inverse, p.attribute("colorSurfaceInverse"));
++            map.put(R.color.amx_ux08_black_color_on_surface_inverse, p.attribute("colorOnSurfaceInverse"));
++            map.put(R.color.amx_ux08_black_color_error, p.attribute("colorError"));
++            map.put(R.color.amx_ux08_black_color_on_error, p.attribute("colorOnError"));
++            map.put(R.color.amx_ux08_black_color_error_container, p.attribute("colorErrorContainer"));
++            map.put(R.color.amx_ux08_black_color_on_error_container, p.attribute("colorOnErrorContainer"));
++            map.put(R.color.amx_ux08_black_color_accent, p.attribute("colorAccent"));
++            map.put(R.color.amx_ux08_black_color_control_activated, p.attribute("colorControlActivated"));
++            map.put(R.color.amx_ux08_black_android_color_control_activated, p.attribute("android:colorControlActivated"));
++            map.put(R.color.amx_ux08_black_android_text_color_link, p.attribute("android:textColorLink"));
++            map.put(R.color.amx_ux08_black_color_on_background, p.attribute("colorOnBackground"));
++            map.put(R.color.amx_ux08_black_android_text_color_primary, p.attribute("android:textColorPrimary"));
++            map.put(R.color.amx_ux08_black_color_control_normal, p.attribute("colorControlNormal"));
++            map.put(R.color.amx_ux08_black_android_text_color_secondary, p.attribute("android:textColorSecondary"));
++            map.put(R.color.amx_ux08_black_android_text_color_tertiary, p.attribute("android:textColorTertiary"));
++            map.put(R.color.amx_ux08_black_android_text_color_hint, p.attribute("android:textColorHint"));
++            map.put(R.color.amx_ux08_black_android_color_background, p.attribute("android:colorBackground"));
++            map.put(R.color.amx_ux08_black_android_window_background, p.attribute("android:windowBackground"));
++            map.put(R.color.amx_ux08_black_elevation_overlay_color, p.attribute("elevationOverlayColor"));
++            map.put(R.color.amx_ux08_black_android_text_color_highlight, p.attribute("android:textColorHighlight"));
++        }
++    }
++}
+diff --git a/app/src/main/res/values/amx_app_theme.xml b/app/src/main/res/values/amx_app_theme.xml
+index dc13bd7e14a6c8631973efd0e3162d580dd258ee..65ee14ee2e241d71eac503b5ac6646eb1c7c76db 100644
+--- a/app/src/main/res/values/amx_app_theme.xml
++++ b/app/src/main/res/values/amx_app_theme.xml
+@@ -17,64 +17,64 @@
+     </style>
+     <style name="AppTheme.AmxMaterial.Light" parent="AppTheme.AmxMaterial.Base">
+         <item name="materialFullScreenAlertDialogTheme">@style/AppTheme.AmxMaterial.Light</item>
+-        <item name="colorPrimary">#005C62</item>
+-        <item name="colorSecondary">#005C62</item>
+-        <item name="colorTertiary">#005C62</item>
+-        <item name="colorPrimaryFixed">#005C62</item>
+-        <item name="colorPrimaryFixedDim">#005C62</item>
+-        <item name="colorSecondaryFixed">#005C62</item>
+-        <item name="colorSecondaryFixedDim">#005C62</item>
+-        <item name="colorTertiaryFixed">#005C62</item>
+-        <item name="colorTertiaryFixedDim">#005C62</item>
+-        <item name="colorAccent">#005C62</item>
+-        <item name="colorControlActivated">#005C62</item>
+-        <item name="android:colorControlActivated">#005C62</item>
+-        <item name="android:textColorLink">#005C62</item>
+-        <item name="colorOnPrimary">#FFFFFF</item>
+-        <item name="colorOnSecondary">#FFFFFF</item>
+-        <item name="colorOnTertiary">#FFFFFF</item>
+-        <item name="colorOnPrimaryFixed">#FFFFFF</item>
+-        <item name="colorOnPrimaryFixedVariant">#FFFFFF</item>
+-        <item name="colorOnSecondaryFixed">#FFFFFF</item>
+-        <item name="colorOnSecondaryFixedVariant">#FFFFFF</item>
+-        <item name="colorOnTertiaryFixed">#FFFFFF</item>
+-        <item name="colorOnTertiaryFixedVariant">#FFFFFF</item>
+-        <item name="colorPrimaryContainer">#D6EDEF</item>
+-        <item name="colorSecondaryContainer">#D6EDEF</item>
+-        <item name="colorTertiaryContainer">#D6EDEF</item>
+-        <item name="colorSurfaceVariant">#D6EDEF</item>
+-        <item name="android:textColorHighlight">#D6EDEF</item>
+-        <item name="colorOnPrimaryContainer">#202428</item>
+-        <item name="colorOnSecondaryContainer">#202428</item>
+-        <item name="colorOnTertiaryContainer">#202428</item>
+-        <item name="colorOnSurface">#202428</item>
+-        <item name="colorOnBackground">#202428</item>
+-        <item name="android:textColorPrimary">#202428</item>
+-        <item name="colorOnSurfaceVariant">#48545C</item>
+-        <item name="colorControlNormal">#48545C</item>
+-        <item name="android:textColorSecondary">#48545C</item>
+-        <item name="android:textColorTertiary">#48545C</item>
+-        <item name="android:textColorHint">#48545C</item>
+-        <item name="colorSurfaceContainer">#EFF3F6</item>
+-        <item name="colorSurfaceContainerLow">#EFF3F6</item>
+-        <item name="colorSurfaceContainerHigh">#EFF3F6</item>
+-        <item name="colorSurfaceContainerHighest">#EFF3F6</item>
+-        <item name="colorSurface">#F8FAFC</item>
+-        <item name="colorSurfaceBright">#F8FAFC</item>
+-        <item name="colorSurfaceDim">#F8FAFC</item>
+-        <item name="colorSurfaceContainerLowest">#F8FAFC</item>
+-        <item name="android:colorBackground">#F8FAFC</item>
+-        <item name="android:windowBackground">#F8FAFC</item>
+-        <item name="elevationOverlayColor">#F8FAFC</item>
+-        <item name="colorOutline">#65747D</item>
+-        <item name="colorOutlineVariant">#65747D</item>
+-        <item name="colorError">#8B4010</item>
+-        <item name="colorOnError">#FFFFFF</item>
+-        <item name="colorErrorContainer">#FFDCC4</item>
+-        <item name="colorOnErrorContainer">#582900</item>
+-        <item name="colorSurfaceInverse">#30373C</item>
+-        <item name="colorOnSurfaceInverse">#F8FAFC</item>
+-        <item name="colorPrimaryInverse">#A1D6DA</item>
++        <item name="colorPrimary">@color/amx_ux08_light_color_primary</item>
++        <item name="colorSecondary">@color/amx_ux08_light_color_secondary</item>
++        <item name="colorTertiary">@color/amx_ux08_light_color_tertiary</item>
++        <item name="colorPrimaryFixed">@color/amx_ux08_light_color_primary_fixed</item>
++        <item name="colorPrimaryFixedDim">@color/amx_ux08_light_color_primary_fixed_dim</item>
++        <item name="colorSecondaryFixed">@color/amx_ux08_light_color_secondary_fixed</item>
++        <item name="colorSecondaryFixedDim">@color/amx_ux08_light_color_secondary_fixed_dim</item>
++        <item name="colorTertiaryFixed">@color/amx_ux08_light_color_tertiary_fixed</item>
++        <item name="colorTertiaryFixedDim">@color/amx_ux08_light_color_tertiary_fixed_dim</item>
++        <item name="colorAccent">@color/amx_ux08_light_color_accent</item>
++        <item name="colorControlActivated">@color/amx_ux08_light_color_control_activated</item>
++        <item name="android:colorControlActivated">@color/amx_ux08_light_android_color_control_activated</item>
++        <item name="android:textColorLink">@color/amx_ux08_light_android_text_color_link</item>
++        <item name="colorOnPrimary">@color/amx_ux08_light_color_on_primary</item>
++        <item name="colorOnSecondary">@color/amx_ux08_light_color_on_secondary</item>
++        <item name="colorOnTertiary">@color/amx_ux08_light_color_on_tertiary</item>
++        <item name="colorOnPrimaryFixed">@color/amx_ux08_light_color_on_primary_fixed</item>
++        <item name="colorOnPrimaryFixedVariant">@color/amx_ux08_light_color_on_primary_fixed_variant</item>
++        <item name="colorOnSecondaryFixed">@color/amx_ux08_light_color_on_secondary_fixed</item>
++        <item name="colorOnSecondaryFixedVariant">@color/amx_ux08_light_color_on_secondary_fixed_variant</item>
++        <item name="colorOnTertiaryFixed">@color/amx_ux08_light_color_on_tertiary_fixed</item>
++        <item name="colorOnTertiaryFixedVariant">@color/amx_ux08_light_color_on_tertiary_fixed_variant</item>
++        <item name="colorPrimaryContainer">@color/amx_ux08_light_color_primary_container</item>
++        <item name="colorSecondaryContainer">@color/amx_ux08_light_color_secondary_container</item>
++        <item name="colorTertiaryContainer">@color/amx_ux08_light_color_tertiary_container</item>
++        <item name="colorSurfaceVariant">@color/amx_ux08_light_color_surface_variant</item>
++        <item name="android:textColorHighlight">@color/amx_ux08_light_android_text_color_highlight</item>
++        <item name="colorOnPrimaryContainer">@color/amx_ux08_light_color_on_primary_container</item>
++        <item name="colorOnSecondaryContainer">@color/amx_ux08_light_color_on_secondary_container</item>
++        <item name="colorOnTertiaryContainer">@color/amx_ux08_light_color_on_tertiary_container</item>
++        <item name="colorOnSurface">@color/amx_ux08_light_color_on_surface</item>
++        <item name="colorOnBackground">@color/amx_ux08_light_color_on_background</item>
++        <item name="android:textColorPrimary">@color/amx_ux08_light_android_text_color_primary</item>
++        <item name="colorOnSurfaceVariant">@color/amx_ux08_light_color_on_surface_variant</item>
++        <item name="colorControlNormal">@color/amx_ux08_light_color_control_normal</item>
++        <item name="android:textColorSecondary">@color/amx_ux08_light_android_text_color_secondary</item>
++        <item name="android:textColorTertiary">@color/amx_ux08_light_android_text_color_tertiary</item>
++        <item name="android:textColorHint">@color/amx_ux08_light_android_text_color_hint</item>
++        <item name="colorSurfaceContainer">@color/amx_ux08_light_color_surface_container</item>
++        <item name="colorSurfaceContainerLow">@color/amx_ux08_light_color_surface_container_low</item>
++        <item name="colorSurfaceContainerHigh">@color/amx_ux08_light_color_surface_container_high</item>
++        <item name="colorSurfaceContainerHighest">@color/amx_ux08_light_color_surface_container_highest</item>
++        <item name="colorSurface">@color/amx_ux08_light_color_surface</item>
++        <item name="colorSurfaceBright">@color/amx_ux08_light_color_surface_bright</item>
++        <item name="colorSurfaceDim">@color/amx_ux08_light_color_surface_dim</item>
++        <item name="colorSurfaceContainerLowest">@color/amx_ux08_light_color_surface_container_lowest</item>
++        <item name="android:colorBackground">@color/amx_ux08_light_android_color_background</item>
++        <item name="android:windowBackground">@color/amx_ux08_light_android_window_background</item>
++        <item name="elevationOverlayColor">@color/amx_ux08_light_elevation_overlay_color</item>
++        <item name="colorOutline">@color/amx_ux08_light_color_outline</item>
++        <item name="colorOutlineVariant">@color/amx_ux08_light_color_outline_variant</item>
++        <item name="colorError">@color/amx_ux08_light_color_error</item>
++        <item name="colorOnError">@color/amx_ux08_light_color_on_error</item>
++        <item name="colorErrorContainer">@color/amx_ux08_light_color_error_container</item>
++        <item name="colorOnErrorContainer">@color/amx_ux08_light_color_on_error_container</item>
++        <item name="colorSurfaceInverse">@color/amx_ux08_light_color_surface_inverse</item>
++        <item name="colorOnSurfaceInverse">@color/amx_ux08_light_color_on_surface_inverse</item>
++        <item name="colorPrimaryInverse">@color/amx_ux08_light_color_primary_inverse</item>
+         <item name="android:statusBarColor">@android:color/transparent</item>
+         <item name="android:navigationBarColor">@android:color/transparent</item>
+         <item name="android:windowLightStatusBar" tools:targetApi="m">true</item>
+@@ -82,64 +82,64 @@
+     </style>
+     <style name="AppTheme.AmxMaterial.Dark" parent="AppTheme.AmxMaterial.Base">
+         <item name="materialFullScreenAlertDialogTheme">@style/AppTheme.AmxMaterial.Dark</item>
+-        <item name="colorPrimary">#A1D6DA</item>
+-        <item name="colorSecondary">#A1D6DA</item>
+-        <item name="colorTertiary">#A1D6DA</item>
+-        <item name="colorPrimaryFixed">#A1D6DA</item>
+-        <item name="colorPrimaryFixedDim">#A1D6DA</item>
+-        <item name="colorSecondaryFixed">#A1D6DA</item>
+-        <item name="colorSecondaryFixedDim">#A1D6DA</item>
+-        <item name="colorTertiaryFixed">#A1D6DA</item>
+-        <item name="colorTertiaryFixedDim">#A1D6DA</item>
+-        <item name="colorAccent">#A1D6DA</item>
+-        <item name="colorControlActivated">#A1D6DA</item>
+-        <item name="android:colorControlActivated">#A1D6DA</item>
+-        <item name="android:textColorLink">#A1D6DA</item>
+-        <item name="colorOnPrimary">#00363A</item>
+-        <item name="colorOnSecondary">#00363A</item>
+-        <item name="colorOnTertiary">#00363A</item>
+-        <item name="colorOnPrimaryFixed">#00363A</item>
+-        <item name="colorOnPrimaryFixedVariant">#00363A</item>
+-        <item name="colorOnSecondaryFixed">#00363A</item>
+-        <item name="colorOnSecondaryFixedVariant">#00363A</item>
+-        <item name="colorOnTertiaryFixed">#00363A</item>
+-        <item name="colorOnTertiaryFixedVariant">#00363A</item>
+-        <item name="colorPrimaryContainer">#31454A</item>
+-        <item name="colorSecondaryContainer">#31454A</item>
+-        <item name="colorTertiaryContainer">#31454A</item>
+-        <item name="colorSurfaceVariant">#31454A</item>
+-        <item name="android:textColorHighlight">#31454A</item>
+-        <item name="colorOnPrimaryContainer">#E8EEF2</item>
+-        <item name="colorOnSecondaryContainer">#E8EEF2</item>
+-        <item name="colorOnTertiaryContainer">#E8EEF2</item>
+-        <item name="colorOnSurface">#E8EEF2</item>
+-        <item name="colorOnBackground">#E8EEF2</item>
+-        <item name="android:textColorPrimary">#E8EEF2</item>
+-        <item name="colorOnSurfaceVariant">#BDC9D0</item>
+-        <item name="colorControlNormal">#BDC9D0</item>
+-        <item name="android:textColorSecondary">#BDC9D0</item>
+-        <item name="android:textColorTertiary">#BDC9D0</item>
+-        <item name="android:textColorHint">#BDC9D0</item>
+-        <item name="colorSurfaceContainer">#2C3237</item>
+-        <item name="colorSurfaceContainerLow">#2C3237</item>
+-        <item name="colorSurfaceContainerHigh">#2C3237</item>
+-        <item name="colorSurfaceContainerHighest">#2C3237</item>
+-        <item name="colorSurface">#202428</item>
+-        <item name="colorSurfaceBright">#202428</item>
+-        <item name="colorSurfaceDim">#202428</item>
+-        <item name="colorSurfaceContainerLowest">#202428</item>
+-        <item name="android:colorBackground">#202428</item>
+-        <item name="android:windowBackground">#202428</item>
+-        <item name="elevationOverlayColor">#202428</item>
+-        <item name="colorOutline">#89969E</item>
+-        <item name="colorOutlineVariant">#89969E</item>
+-        <item name="colorError">#FFC08C</item>
+-        <item name="colorOnError">#502500</item>
+-        <item name="colorErrorContainer">#633514</item>
+-        <item name="colorOnErrorContainer">#FFDCC4</item>
+-        <item name="colorSurfaceInverse">#E8EEF2</item>
+-        <item name="colorOnSurfaceInverse">#202428</item>
+-        <item name="colorPrimaryInverse">#005C62</item>
++        <item name="colorPrimary">@color/amx_ux08_dark_color_primary</item>
++        <item name="colorSecondary">@color/amx_ux08_dark_color_secondary</item>
++        <item name="colorTertiary">@color/amx_ux08_dark_color_tertiary</item>
++        <item name="colorPrimaryFixed">@color/amx_ux08_dark_color_primary_fixed</item>
++        <item name="colorPrimaryFixedDim">@color/amx_ux08_dark_color_primary_fixed_dim</item>
++        <item name="colorSecondaryFixed">@color/amx_ux08_dark_color_secondary_fixed</item>
++        <item name="colorSecondaryFixedDim">@color/amx_ux08_dark_color_secondary_fixed_dim</item>
++        <item name="colorTertiaryFixed">@color/amx_ux08_dark_color_tertiary_fixed</item>
++        <item name="colorTertiaryFixedDim">@color/amx_ux08_dark_color_tertiary_fixed_dim</item>
++        <item name="colorAccent">@color/amx_ux08_dark_color_accent</item>
++        <item name="colorControlActivated">@color/amx_ux08_dark_color_control_activated</item>
++        <item name="android:colorControlActivated">@color/amx_ux08_dark_android_color_control_activated</item>
++        <item name="android:textColorLink">@color/amx_ux08_dark_android_text_color_link</item>
++        <item name="colorOnPrimary">@color/amx_ux08_dark_color_on_primary</item>
++        <item name="colorOnSecondary">@color/amx_ux08_dark_color_on_secondary</item>
++        <item name="colorOnTertiary">@color/amx_ux08_dark_color_on_tertiary</item>
++        <item name="colorOnPrimaryFixed">@color/amx_ux08_dark_color_on_primary_fixed</item>
++        <item name="colorOnPrimaryFixedVariant">@color/amx_ux08_dark_color_on_primary_fixed_variant</item>
++        <item name="colorOnSecondaryFixed">@color/amx_ux08_dark_color_on_secondary_fixed</item>
++        <item name="colorOnSecondaryFixedVariant">@color/amx_ux08_dark_color_on_secondary_fixed_variant</item>
++        <item name="colorOnTertiaryFixed">@color/amx_ux08_dark_color_on_tertiary_fixed</item>
++        <item name="colorOnTertiaryFixedVariant">@color/amx_ux08_dark_color_on_tertiary_fixed_variant</item>
++        <item name="colorPrimaryContainer">@color/amx_ux08_dark_color_primary_container</item>
++        <item name="colorSecondaryContainer">@color/amx_ux08_dark_color_secondary_container</item>
++        <item name="colorTertiaryContainer">@color/amx_ux08_dark_color_tertiary_container</item>
++        <item name="colorSurfaceVariant">@color/amx_ux08_dark_color_surface_variant</item>
++        <item name="android:textColorHighlight">@color/amx_ux08_dark_android_text_color_highlight</item>
++        <item name="colorOnPrimaryContainer">@color/amx_ux08_dark_color_on_primary_container</item>
++        <item name="colorOnSecondaryContainer">@color/amx_ux08_dark_color_on_secondary_container</item>
++        <item name="colorOnTertiaryContainer">@color/amx_ux08_dark_color_on_tertiary_container</item>
++        <item name="colorOnSurface">@color/amx_ux08_dark_color_on_surface</item>
++        <item name="colorOnBackground">@color/amx_ux08_dark_color_on_background</item>
++        <item name="android:textColorPrimary">@color/amx_ux08_dark_android_text_color_primary</item>
++        <item name="colorOnSurfaceVariant">@color/amx_ux08_dark_color_on_surface_variant</item>
++        <item name="colorControlNormal">@color/amx_ux08_dark_color_control_normal</item>
++        <item name="android:textColorSecondary">@color/amx_ux08_dark_android_text_color_secondary</item>
++        <item name="android:textColorTertiary">@color/amx_ux08_dark_android_text_color_tertiary</item>
++        <item name="android:textColorHint">@color/amx_ux08_dark_android_text_color_hint</item>
++        <item name="colorSurfaceContainer">@color/amx_ux08_dark_color_surface_container</item>
++        <item name="colorSurfaceContainerLow">@color/amx_ux08_dark_color_surface_container_low</item>
++        <item name="colorSurfaceContainerHigh">@color/amx_ux08_dark_color_surface_container_high</item>
++        <item name="colorSurfaceContainerHighest">@color/amx_ux08_dark_color_surface_container_highest</item>
++        <item name="colorSurface">@color/amx_ux08_dark_color_surface</item>
++        <item name="colorSurfaceBright">@color/amx_ux08_dark_color_surface_bright</item>
++        <item name="colorSurfaceDim">@color/amx_ux08_dark_color_surface_dim</item>
++        <item name="colorSurfaceContainerLowest">@color/amx_ux08_dark_color_surface_container_lowest</item>
++        <item name="android:colorBackground">@color/amx_ux08_dark_android_color_background</item>
++        <item name="android:windowBackground">@color/amx_ux08_dark_android_window_background</item>
++        <item name="elevationOverlayColor">@color/amx_ux08_dark_elevation_overlay_color</item>
++        <item name="colorOutline">@color/amx_ux08_dark_color_outline</item>
++        <item name="colorOutlineVariant">@color/amx_ux08_dark_color_outline_variant</item>
++        <item name="colorError">@color/amx_ux08_dark_color_error</item>
++        <item name="colorOnError">@color/amx_ux08_dark_color_on_error</item>
++        <item name="colorErrorContainer">@color/amx_ux08_dark_color_error_container</item>
++        <item name="colorOnErrorContainer">@color/amx_ux08_dark_color_on_error_container</item>
++        <item name="colorSurfaceInverse">@color/amx_ux08_dark_color_surface_inverse</item>
++        <item name="colorOnSurfaceInverse">@color/amx_ux08_dark_color_on_surface_inverse</item>
++        <item name="colorPrimaryInverse">@color/amx_ux08_dark_color_primary_inverse</item>
+         <item name="android:statusBarColor">@android:color/transparent</item>
+         <item name="android:navigationBarColor">@android:color/transparent</item>
+         <item name="android:windowLightStatusBar" tools:targetApi="m">false</item>
+@@ -147,13 +147,64 @@
+     </style>
+     <style name="AppTheme.AmxMaterial.Black" parent="AppTheme.AmxMaterial.Dark">
+         <item name="materialFullScreenAlertDialogTheme">@style/AppTheme.AmxMaterial.Black</item>
+-        <item name="android:colorBackground">#000000</item>
+-        <item name="android:windowBackground">#000000</item>
+-        <item name="colorSurface">#000000</item>
+-        <item name="colorSurfaceBright">#000000</item>
+-        <item name="colorSurfaceDim">#000000</item>
+-        <item name="colorSurfaceContainerLowest">#000000</item>
+-        <item name="elevationOverlayColor">#000000</item>
++        <item name="android:colorBackground">@color/amx_ux08_black_android_color_background</item>
++        <item name="android:windowBackground">@color/amx_ux08_black_android_window_background</item>
++        <item name="colorSurface">@color/amx_ux08_black_color_surface</item>
++        <item name="colorSurfaceBright">@color/amx_ux08_black_color_surface_bright</item>
++        <item name="colorSurfaceDim">@color/amx_ux08_black_color_surface_dim</item>
++        <item name="colorSurfaceContainerLowest">@color/amx_ux08_black_color_surface_container_lowest</item>
++        <item name="elevationOverlayColor">@color/amx_ux08_black_elevation_overlay_color</item>
++            <item name="colorPrimary">@color/amx_ux08_black_color_primary</item>
++            <item name="colorOnPrimary">@color/amx_ux08_black_color_on_primary</item>
++            <item name="colorPrimaryContainer">@color/amx_ux08_black_color_primary_container</item>
++            <item name="colorOnPrimaryContainer">@color/amx_ux08_black_color_on_primary_container</item>
++            <item name="colorPrimaryFixed">@color/amx_ux08_black_color_primary_fixed</item>
++            <item name="colorPrimaryFixedDim">@color/amx_ux08_black_color_primary_fixed_dim</item>
++            <item name="colorOnPrimaryFixed">@color/amx_ux08_black_color_on_primary_fixed</item>
++            <item name="colorOnPrimaryFixedVariant">@color/amx_ux08_black_color_on_primary_fixed_variant</item>
++            <item name="colorPrimaryInverse">@color/amx_ux08_black_color_primary_inverse</item>
++            <item name="colorSecondary">@color/amx_ux08_black_color_secondary</item>
++            <item name="colorOnSecondary">@color/amx_ux08_black_color_on_secondary</item>
++            <item name="colorSecondaryContainer">@color/amx_ux08_black_color_secondary_container</item>
++            <item name="colorOnSecondaryContainer">@color/amx_ux08_black_color_on_secondary_container</item>
++            <item name="colorSecondaryFixed">@color/amx_ux08_black_color_secondary_fixed</item>
++            <item name="colorSecondaryFixedDim">@color/amx_ux08_black_color_secondary_fixed_dim</item>
++            <item name="colorOnSecondaryFixed">@color/amx_ux08_black_color_on_secondary_fixed</item>
++            <item name="colorOnSecondaryFixedVariant">@color/amx_ux08_black_color_on_secondary_fixed_variant</item>
++            <item name="colorTertiary">@color/amx_ux08_black_color_tertiary</item>
++            <item name="colorOnTertiary">@color/amx_ux08_black_color_on_tertiary</item>
++            <item name="colorTertiaryContainer">@color/amx_ux08_black_color_tertiary_container</item>
++            <item name="colorOnTertiaryContainer">@color/amx_ux08_black_color_on_tertiary_container</item>
++            <item name="colorTertiaryFixed">@color/amx_ux08_black_color_tertiary_fixed</item>
++            <item name="colorTertiaryFixedDim">@color/amx_ux08_black_color_tertiary_fixed_dim</item>
++            <item name="colorOnTertiaryFixed">@color/amx_ux08_black_color_on_tertiary_fixed</item>
++            <item name="colorOnTertiaryFixedVariant">@color/amx_ux08_black_color_on_tertiary_fixed_variant</item>
++            <item name="colorOnSurface">@color/amx_ux08_black_color_on_surface</item>
++            <item name="colorOnSurfaceVariant">@color/amx_ux08_black_color_on_surface_variant</item>
++            <item name="colorSurfaceVariant">@color/amx_ux08_black_color_surface_variant</item>
++            <item name="colorSurfaceContainerLow">@color/amx_ux08_black_color_surface_container_low</item>
++            <item name="colorSurfaceContainer">@color/amx_ux08_black_color_surface_container</item>
++            <item name="colorSurfaceContainerHigh">@color/amx_ux08_black_color_surface_container_high</item>
++            <item name="colorSurfaceContainerHighest">@color/amx_ux08_black_color_surface_container_highest</item>
++            <item name="colorOutline">@color/amx_ux08_black_color_outline</item>
++            <item name="colorOutlineVariant">@color/amx_ux08_black_color_outline_variant</item>
++            <item name="colorSurfaceInverse">@color/amx_ux08_black_color_surface_inverse</item>
++            <item name="colorOnSurfaceInverse">@color/amx_ux08_black_color_on_surface_inverse</item>
++            <item name="colorError">@color/amx_ux08_black_color_error</item>
++            <item name="colorOnError">@color/amx_ux08_black_color_on_error</item>
++            <item name="colorErrorContainer">@color/amx_ux08_black_color_error_container</item>
++            <item name="colorOnErrorContainer">@color/amx_ux08_black_color_on_error_container</item>
++            <item name="colorAccent">@color/amx_ux08_black_color_accent</item>
++            <item name="colorControlActivated">@color/amx_ux08_black_color_control_activated</item>
++            <item name="android:colorControlActivated">@color/amx_ux08_black_android_color_control_activated</item>
++            <item name="android:textColorLink">@color/amx_ux08_black_android_text_color_link</item>
++            <item name="colorOnBackground">@color/amx_ux08_black_color_on_background</item>
++            <item name="android:textColorPrimary">@color/amx_ux08_black_android_text_color_primary</item>
++            <item name="colorControlNormal">@color/amx_ux08_black_color_control_normal</item>
++            <item name="android:textColorSecondary">@color/amx_ux08_black_android_text_color_secondary</item>
++            <item name="android:textColorTertiary">@color/amx_ux08_black_android_text_color_tertiary</item>
++            <item name="android:textColorHint">@color/amx_ux08_black_android_text_color_hint</item>
++            <item name="android:textColorHighlight">@color/amx_ux08_black_android_text_color_highlight</item>
+     </style>
+     <style name="AppTheme.AmxMaterial.Light.Transparent" parent="AppTheme.AmxMaterial.Light">
+         <item name="android:background">@null</item>
+diff --git a/app/src/main/res/values/amx_ux08_colors.xml b/app/src/main/res/values/amx_ux08_colors.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..7d58f8e0f047b824e6ebedaac65dc18eff63c15f
+--- /dev/null
++++ b/app/src/main/res/values/amx_ux08_colors.xml
+@@ -0,0 +1,178 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
++<resources>
++    <color name="amx_ux08_light_color_primary">#386A46</color>
++    <color name="amx_ux08_light_color_on_primary">#FFFFFF</color>
++    <color name="amx_ux08_light_color_primary_container">#BCECC7</color>
++    <color name="amx_ux08_light_color_on_primary_container">#00210C</color>
++    <color name="amx_ux08_light_color_primary_fixed">#BCECC7</color>
++    <color name="amx_ux08_light_color_primary_fixed_dim">#A0D3AC</color>
++    <color name="amx_ux08_light_color_on_primary_fixed">#00210C</color>
++    <color name="amx_ux08_light_color_on_primary_fixed_variant">#205131</color>
++    <color name="amx_ux08_light_color_primary_inverse">#A0D3AC</color>
++    <color name="amx_ux08_light_color_secondary">#526452</color>
++    <color name="amx_ux08_light_color_on_secondary">#FFFFFF</color>
++    <color name="amx_ux08_light_color_secondary_container">#D5E8D3</color>
++    <color name="amx_ux08_light_color_on_secondary_container">#102011</color>
++    <color name="amx_ux08_light_color_secondary_fixed">#D5E8D3</color>
++    <color name="amx_ux08_light_color_secondary_fixed_dim">#BACCB8</color>
++    <color name="amx_ux08_light_color_on_secondary_fixed">#102011</color>
++    <color name="amx_ux08_light_color_on_secondary_fixed_variant">#3B4B3B</color>
++    <color name="amx_ux08_light_color_tertiary">#38656B</color>
++    <color name="amx_ux08_light_color_on_tertiary">#FFFFFF</color>
++    <color name="amx_ux08_light_color_tertiary_container">#C1E9F0</color>
++    <color name="amx_ux08_light_color_on_tertiary_container">#001F24</color>
++    <color name="amx_ux08_light_color_tertiary_fixed">#C1E9F0</color>
++    <color name="amx_ux08_light_color_tertiary_fixed_dim">#A5CDD4</color>
++    <color name="amx_ux08_light_color_on_tertiary_fixed">#001F24</color>
++    <color name="amx_ux08_light_color_on_tertiary_fixed_variant">#204D53</color>
++    <color name="amx_ux08_light_color_surface">#F8FAF7</color>
++    <color name="amx_ux08_light_color_on_surface">#191D19</color>
++    <color name="amx_ux08_light_color_on_surface_variant">#414942</color>
++    <color name="amx_ux08_light_color_surface_variant">#DDE3DC</color>
++    <color name="amx_ux08_light_color_surface_container_lowest">#FFFFFF</color>
++    <color name="amx_ux08_light_color_surface_container_low">#F0F4EE</color>
++    <color name="amx_ux08_light_color_surface_container">#E9EEE8</color>
++    <color name="amx_ux08_light_color_surface_container_high">#E3E8E2</color>
++    <color name="amx_ux08_light_color_surface_container_highest">#DDE3DC</color>
++    <color name="amx_ux08_light_color_surface_bright">#F8FAF7</color>
++    <color name="amx_ux08_light_color_surface_dim">#DDE3DC</color>
++    <color name="amx_ux08_light_color_outline">#717970</color>
++    <color name="amx_ux08_light_color_outline_variant">#C4CDC3</color>
++    <color name="amx_ux08_light_color_surface_inverse">#191D19</color>
++    <color name="amx_ux08_light_color_on_surface_inverse">#F8FAF7</color>
++    <color name="amx_ux08_light_color_error">#BA1A1A</color>
++    <color name="amx_ux08_light_color_on_error">#FFFFFF</color>
++    <color name="amx_ux08_light_color_error_container">#FFDAD6</color>
++    <color name="amx_ux08_light_color_on_error_container">#410002</color>
++    <color name="amx_ux08_light_color_accent">#386A46</color>
++    <color name="amx_ux08_light_color_control_activated">#386A46</color>
++    <color name="amx_ux08_light_android_color_control_activated">#386A46</color>
++    <color name="amx_ux08_light_android_text_color_link">#386A46</color>
++    <color name="amx_ux08_light_color_on_background">#191D19</color>
++    <color name="amx_ux08_light_android_text_color_primary">#191D19</color>
++    <color name="amx_ux08_light_color_control_normal">#414942</color>
++    <color name="amx_ux08_light_android_text_color_secondary">#414942</color>
++    <color name="amx_ux08_light_android_text_color_tertiary">#414942</color>
++    <color name="amx_ux08_light_android_text_color_hint">#414942</color>
++    <color name="amx_ux08_light_android_color_background">#F8FAF7</color>
++    <color name="amx_ux08_light_android_window_background">#F8FAF7</color>
++    <color name="amx_ux08_light_elevation_overlay_color">#F8FAF7</color>
++    <color name="amx_ux08_light_android_text_color_highlight">#BCECC7</color>
++    <color name="amx_ux08_dark_color_primary">#A0D3AC</color>
++    <color name="amx_ux08_dark_color_on_primary">#00391A</color>
++    <color name="amx_ux08_dark_color_primary_container">#205131</color>
++    <color name="amx_ux08_dark_color_on_primary_container">#BCECC7</color>
++    <color name="amx_ux08_dark_color_primary_fixed">#BCECC7</color>
++    <color name="amx_ux08_dark_color_primary_fixed_dim">#A0D3AC</color>
++    <color name="amx_ux08_dark_color_on_primary_fixed">#00210C</color>
++    <color name="amx_ux08_dark_color_on_primary_fixed_variant">#205131</color>
++    <color name="amx_ux08_dark_color_primary_inverse">#386A46</color>
++    <color name="amx_ux08_dark_color_secondary">#BACCB8</color>
++    <color name="amx_ux08_dark_color_on_secondary">#253525</color>
++    <color name="amx_ux08_dark_color_secondary_container">#3B4B3B</color>
++    <color name="amx_ux08_dark_color_on_secondary_container">#D5E8D3</color>
++    <color name="amx_ux08_dark_color_secondary_fixed">#D5E8D3</color>
++    <color name="amx_ux08_dark_color_secondary_fixed_dim">#BACCB8</color>
++    <color name="amx_ux08_dark_color_on_secondary_fixed">#102011</color>
++    <color name="amx_ux08_dark_color_on_secondary_fixed_variant">#3B4B3B</color>
++    <color name="amx_ux08_dark_color_tertiary">#A5CDD4</color>
++    <color name="amx_ux08_dark_color_on_tertiary">#00363B</color>
++    <color name="amx_ux08_dark_color_tertiary_container">#204D53</color>
++    <color name="amx_ux08_dark_color_on_tertiary_container">#C1E9F0</color>
++    <color name="amx_ux08_dark_color_tertiary_fixed">#C1E9F0</color>
++    <color name="amx_ux08_dark_color_tertiary_fixed_dim">#A5CDD4</color>
++    <color name="amx_ux08_dark_color_on_tertiary_fixed">#001F24</color>
++    <color name="amx_ux08_dark_color_on_tertiary_fixed_variant">#204D53</color>
++    <color name="amx_ux08_dark_color_surface">#111511</color>
++    <color name="amx_ux08_dark_color_on_surface">#E1E4DE</color>
++    <color name="amx_ux08_dark_color_on_surface_variant">#C1C9C0</color>
++    <color name="amx_ux08_dark_color_surface_variant">#323732</color>
++    <color name="amx_ux08_dark_color_surface_container_lowest">#0C100D</color>
++    <color name="amx_ux08_dark_color_surface_container_low">#191D19</color>
++    <color name="amx_ux08_dark_color_surface_container">#1D221E</color>
++    <color name="amx_ux08_dark_color_surface_container_high">#272C27</color>
++    <color name="amx_ux08_dark_color_surface_container_highest">#323732</color>
++    <color name="amx_ux08_dark_color_surface_bright">#323732</color>
++    <color name="amx_ux08_dark_color_surface_dim">#111511</color>
++    <color name="amx_ux08_dark_color_outline">#8B938A</color>
++    <color name="amx_ux08_dark_color_outline_variant">#414942</color>
++    <color name="amx_ux08_dark_color_surface_inverse">#E1E4DE</color>
++    <color name="amx_ux08_dark_color_on_surface_inverse">#191D19</color>
++    <color name="amx_ux08_dark_color_error">#FFB4AB</color>
++    <color name="amx_ux08_dark_color_on_error">#690005</color>
++    <color name="amx_ux08_dark_color_error_container">#93000A</color>
++    <color name="amx_ux08_dark_color_on_error_container">#FFDAD6</color>
++    <color name="amx_ux08_dark_color_accent">#A0D3AC</color>
++    <color name="amx_ux08_dark_color_control_activated">#A0D3AC</color>
++    <color name="amx_ux08_dark_android_color_control_activated">#A0D3AC</color>
++    <color name="amx_ux08_dark_android_text_color_link">#A0D3AC</color>
++    <color name="amx_ux08_dark_color_on_background">#E1E4DE</color>
++    <color name="amx_ux08_dark_android_text_color_primary">#E1E4DE</color>
++    <color name="amx_ux08_dark_color_control_normal">#C1C9C0</color>
++    <color name="amx_ux08_dark_android_text_color_secondary">#C1C9C0</color>
++    <color name="amx_ux08_dark_android_text_color_tertiary">#C1C9C0</color>
++    <color name="amx_ux08_dark_android_text_color_hint">#C1C9C0</color>
++    <color name="amx_ux08_dark_android_color_background">#111511</color>
++    <color name="amx_ux08_dark_android_window_background">#111511</color>
++    <color name="amx_ux08_dark_elevation_overlay_color">#111511</color>
++    <color name="amx_ux08_dark_android_text_color_highlight">#205131</color>
++    <color name="amx_ux08_black_color_primary">#A0D3AC</color>
++    <color name="amx_ux08_black_color_on_primary">#00391A</color>
++    <color name="amx_ux08_black_color_primary_container">#205131</color>
++    <color name="amx_ux08_black_color_on_primary_container">#BCECC7</color>
++    <color name="amx_ux08_black_color_primary_fixed">#BCECC7</color>
++    <color name="amx_ux08_black_color_primary_fixed_dim">#A0D3AC</color>
++    <color name="amx_ux08_black_color_on_primary_fixed">#00210C</color>
++    <color name="amx_ux08_black_color_on_primary_fixed_variant">#205131</color>
++    <color name="amx_ux08_black_color_primary_inverse">#386A46</color>
++    <color name="amx_ux08_black_color_secondary">#BACCB8</color>
++    <color name="amx_ux08_black_color_on_secondary">#253525</color>
++    <color name="amx_ux08_black_color_secondary_container">#3B4B3B</color>
++    <color name="amx_ux08_black_color_on_secondary_container">#D5E8D3</color>
++    <color name="amx_ux08_black_color_secondary_fixed">#D5E8D3</color>
++    <color name="amx_ux08_black_color_secondary_fixed_dim">#BACCB8</color>
++    <color name="amx_ux08_black_color_on_secondary_fixed">#102011</color>
++    <color name="amx_ux08_black_color_on_secondary_fixed_variant">#3B4B3B</color>
++    <color name="amx_ux08_black_color_tertiary">#A5CDD4</color>
++    <color name="amx_ux08_black_color_on_tertiary">#00363B</color>
++    <color name="amx_ux08_black_color_tertiary_container">#204D53</color>
++    <color name="amx_ux08_black_color_on_tertiary_container">#C1E9F0</color>
++    <color name="amx_ux08_black_color_tertiary_fixed">#C1E9F0</color>
++    <color name="amx_ux08_black_color_tertiary_fixed_dim">#A5CDD4</color>
++    <color name="amx_ux08_black_color_on_tertiary_fixed">#001F24</color>
++    <color name="amx_ux08_black_color_on_tertiary_fixed_variant">#204D53</color>
++    <color name="amx_ux08_black_color_surface">#000000</color>
++    <color name="amx_ux08_black_color_on_surface">#E1E4DE</color>
++    <color name="amx_ux08_black_color_on_surface_variant">#C1C9C0</color>
++    <color name="amx_ux08_black_color_surface_variant">#323732</color>
++    <color name="amx_ux08_black_color_surface_container_lowest">#000000</color>
++    <color name="amx_ux08_black_color_surface_container_low">#191D19</color>
++    <color name="amx_ux08_black_color_surface_container">#1D221E</color>
++    <color name="amx_ux08_black_color_surface_container_high">#272C27</color>
++    <color name="amx_ux08_black_color_surface_container_highest">#323732</color>
++    <color name="amx_ux08_black_color_surface_bright">#323732</color>
++    <color name="amx_ux08_black_color_surface_dim">#000000</color>
++    <color name="amx_ux08_black_color_outline">#8B938A</color>
++    <color name="amx_ux08_black_color_outline_variant">#414942</color>
++    <color name="amx_ux08_black_color_surface_inverse">#E1E4DE</color>
++    <color name="amx_ux08_black_color_on_surface_inverse">#191D19</color>
++    <color name="amx_ux08_black_color_error">#FFB4AB</color>
++    <color name="amx_ux08_black_color_on_error">#690005</color>
++    <color name="amx_ux08_black_color_error_container">#93000A</color>
++    <color name="amx_ux08_black_color_on_error_container">#FFDAD6</color>
++    <color name="amx_ux08_black_color_accent">#A0D3AC</color>
++    <color name="amx_ux08_black_color_control_activated">#A0D3AC</color>
++    <color name="amx_ux08_black_android_color_control_activated">#A0D3AC</color>
++    <color name="amx_ux08_black_android_text_color_link">#A0D3AC</color>
++    <color name="amx_ux08_black_color_on_background">#E1E4DE</color>
++    <color name="amx_ux08_black_android_text_color_primary">#E1E4DE</color>
++    <color name="amx_ux08_black_color_control_normal">#C1C9C0</color>
++    <color name="amx_ux08_black_android_text_color_secondary">#C1C9C0</color>
++    <color name="amx_ux08_black_android_text_color_tertiary">#C1C9C0</color>
++    <color name="amx_ux08_black_android_text_color_hint">#C1C9C0</color>
++    <color name="amx_ux08_black_android_color_background">#000000</color>
++    <color name="amx_ux08_black_android_window_background">#000000</color>
++    <color name="amx_ux08_black_elevation_overlay_color">#000000</color>
++    <color name="amx_ux08_black_android_text_color_highlight">#205131</color>
++</resources>

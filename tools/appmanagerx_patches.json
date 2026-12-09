@@ -175,6 +175,764 @@
           "sha256": "3d21dab97e2d9cf7bddf424f7282a8a5aab4b809429ea370af1fae4a87484aac"
         }
       ]
+    },
+    {
+      "default": true,
+      "id": "material-you",
+      "patches": [
+        {
+          "changes": {
+            "app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkPalette.java": {
+              "after": {
+                "blob": "749651bbeba8aff2172665154fc4b48b76010ae8",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "1d6eea0cd6d13a9ae06d2cd49a3ff3b2c6574e60",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/AppearanceUtils.java": {
+              "after": {
+                "blob": "a561b80eee0e0c566cb9835238bf0f9da010d853",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "ac12f81314c5f098b64ed962fbbf496e2931f108",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialAppearance.java": {
+              "after": {
+                "blob": "b4f34cdbe3e19d03a28b3f818814925766e2bd94",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "a168e10cede90791f238d9fdc7b70736d189ef41",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialPalette.java": {
+              "after": {
+                "blob": "1a7e7e808c24f8915f70c42fdb07082ffaf8e961",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "5c714b1f28ab6ff049b8df20220d95f4dcea72ae",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialYouColors.java": {
+              "after": {
+                "blob": "2a7a231f27ccd11e7c39ec1b2a4a3126f179ed19",
+                "mode": "100644"
+              },
+              "before": null
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialYouResources.java": {
+              "after": {
+                "blob": "064fd1d523a93151871639538586e8e22cefd328",
+                "mode": "100644"
+              },
+              "before": null
+            },
+            "app/src/main/res/values/amx_app_theme.xml": {
+              "after": {
+                "blob": "65ee14ee2e241d71eac503b5ac6646eb1c7c76db",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "dc13bd7e14a6c8631973efd0e3162d580dd258ee",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/res/values/amx_ux08_colors.xml": {
+              "after": {
+                "blob": "7d58f8e0f047b824e6ebedaac65dc18eff63c15f",
+                "mode": "100644"
+              },
+              "before": null
+            }
+          },
+          "file": "patches/material-you/0001-material-colors.patch",
+          "sha256": "e2e229e7a1f9ed95b65f28bd6f6ed8632ffd661194fca01a269c35c81ba04770"
+        },
+        {
+          "changes": {
+            "app/src/main/java/io/github/muntashirakon/AppManager/battery/MainCardBinder.java": {
+              "after": {
+                "blob": "f41a0a7be5111877ab503f23bf86ebf75b9970ca",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "0176ba47303f706a5fa9a437087feb80300f0ae1",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/details/info/ActionItem.java": {
+              "after": {
+                "blob": "57ef8f222de136d55482c072ffdcb8a2b50a1db7",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "d3bd569359db1b967c11e65eb23a01420142b6e7",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/details/info/AppInfoGroupDecoration.java": {
+              "after": {
+                "blob": "bdb93106f39769c878c563b33858a3aec28520f0",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "dc2fa7b93e2ed6194f4965f1a0632ac0df7cff59",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/fonts/UiLanguage.java": {
+              "after": {
+                "blob": "6b60cc748b82bccaeaa625e7a2699f6997a0fdd9",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "b414b9538b2fd4889bf86e0253bf7a7d5cecc1ef",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/main/MainRecyclerAdapter.java": {
+              "after": {
+                "blob": "d91fa9a722517aee1f94c5087c3a12f48bd08d59",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "79ca9a94944d2baecfdbd5eabe5b0bd7571f8cbd",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/main/MaterialAppPane.java": {
+              "after": {
+                "blob": "6240e80f3dce5265813bba8acabfecead095bce2",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "917f906c3f0f297a287d043433e779a685cc914e",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/main/RowPills.java": {
+              "after": {
+                "blob": "0b064b0702807167af68623b0cf14c28575a0bd7",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "06c90caaa025effd9f4eeeab8d8ea20695cf051a",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkCardFrame.java": {
+              "after": {
+                "blob": "f8d133da62d57c704423e3580f5e8db02da63431",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "e7295c9b9a5b518657ee37f3b6ee07b22a532c98",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkPalette.java": {
+              "after": {
+                "blob": "7fed98a9cb8bc02d3d2a74f827c55e3159d1254c",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "749651bbeba8aff2172665154fc4b48b76010ae8",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkThemeUtils.java": {
+              "after": {
+                "blob": "e22f7b1cb8117378851cf42d4d99399a9c64e936",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "18b7f0f3b1f8fb7b10f53d55f3307d185e0c59e5",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkTooltips.java": {
+              "after": {
+                "blob": "b61ba6697cec98afef9d37118dbe9c8fe39c24a2",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "87afc54bb7ded6fdfc9d811077e15e508fa9b404",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/utils/MaterialBorders.java": {
+              "after": {
+                "blob": "2d0b791f3ae6ed8e633395c23610679c81b99290",
+                "mode": "100644"
+              },
+              "before": null
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/utils/MenuPills.java": {
+              "after": {
+                "blob": "721b899a37a535f936fe4be8835237ee4f608dcb",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "3b3b3d32048568db2aff7ff51e0e03655de13066",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/utils/PillMenuItemView.java": {
+              "after": {
+                "blob": "2fa9aaee55a9fe6e4bd05fbe0345411d7ac50077",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "ba1ca753427501be29e4d8bfbf029509dbeb7750",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/utils/Pills.java": {
+              "after": {
+                "blob": "d825f61531076ddcaf2d02cb25047643bb8ebc6e",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "ae6585c5694ee0ca94788715f033e0003833c8bc",
+                "mode": "100644"
+              }
+            }
+          },
+          "file": "patches/material-you/0002-minimal-borders.patch",
+          "sha256": "7577e54dabcbd299de15ce5ea29513d3915766eeba150176ece83fade6b4660c"
+        },
+        {
+          "changes": {
+            "app/src/main/java/io/github/muntashirakon/AppManager/main/CompactRowPalette.java": {
+              "after": {
+                "blob": "6556957f182d5224e64d6872883b4187aac5af96",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "69a8662261a33af03a0ed753530191af981803e0",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/main/MainRecyclerAdapter.java": {
+              "after": {
+                "blob": "186f100acc13cc3059d20aaa4e8aff321fc660cf",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "d91fa9a722517aee1f94c5087c3a12f48bd08d59",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/main/MainToolbarSkin.java": {
+              "after": {
+                "blob": "f122e00e96f66c9310f323bfb3296d0f2d87760a",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "e65132b725d57bec1142a8cc6e2a8e7a1d8ae067",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/main/MaterialAppPane.java": {
+              "after": {
+                "blob": "dbc29d12e23046c72a85105d470dcd302f30511f",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "6240e80f3dce5265813bba8acabfecead095bce2",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkSwitch.java": {
+              "after": {
+                "blob": "6d0a844b492b1979989938d64955968a430c1229",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "5e16397356115e60678fd3e40d7912bc94f940eb",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/utils/MenuPills.java": {
+              "after": {
+                "blob": "7e4db4fbabf750ca72e2a16c58f5f03b5e35bdfb",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "721b899a37a535f936fe4be8835237ee4f608dcb",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/res/drawable/amx_ux08_popup_black.xml": {
+              "after": {
+                "blob": "bcffe197ea6755ca4df4c8455a8e00cc67fbec47",
+                "mode": "100644"
+              },
+              "before": null
+            },
+            "app/src/main/res/drawable/amx_ux08_popup_dark.xml": {
+              "after": {
+                "blob": "7be4a4998d0086e072ca80219e7033ce4ed2aa80",
+                "mode": "100644"
+              },
+              "before": null
+            },
+            "app/src/main/res/drawable/amx_ux08_popup_light.xml": {
+              "after": {
+                "blob": "15debcfea4561e3646e655f7ce4091a6d609fc7c",
+                "mode": "100644"
+              },
+              "before": null
+            },
+            "app/src/main/res/values/amx_app_theme.xml": {
+              "after": {
+                "blob": "6284d7cd738c063292505b6cb4e89981a326671f",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "65ee14ee2e241d71eac503b5ac6646eb1c7c76db",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/res/values/amx_ux08_components.xml": {
+              "after": {
+                "blob": "4f03abc68607f7d4c3dbecf5993427101edafac1",
+                "mode": "100644"
+              },
+              "before": null
+            }
+          },
+          "file": "patches/material-you/0003-native-component-styles.patch",
+          "sha256": "20f9fcb64e97775d2c693e5382974a9d1b79c3bb95bc3cd0e66113965ea7f48a"
+        },
+        {
+          "changes": {
+            "app/src/main/java/io/github/muntashirakon/AppManager/details/AppDetailsComponentsFragment.java": {
+              "after": {
+                "blob": "aa2f7b8b4f00e662fefd4f8fc6eb5f674845ed45",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "a687fc628bcca85863a8266673e48754c99dd6be",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/details/AppDetailsOtherFragment.java": {
+              "after": {
+                "blob": "55beec15ac086cc7aea5ac78833bd9244e90e3aa",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "1b9b3ba8a7b9d9e66789e8930cde67e9c1477dd7",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/details/AppDetailsPermissionsFragment.java": {
+              "after": {
+                "blob": "fe6fef4971c374287b39a50afaa6bd3ed70f3292",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "677b94ec598503d0db569f0f24c750ff6c2e59ae",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/details/AppDetailsSnoopingFragment.java": {
+              "after": {
+                "blob": "486d7b4ba905c7b9a920c8437dfa95be453e3777",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "a626b2bee7a82015a4e456b1f6a5b9bd15d36d85",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/details/FolderTabBar.java": {
+              "after": {
+                "blob": "b37b5f0435d9cd7f0fedc4c1174c7f3eb809b163",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "dd7c6e8fbf0af0c7cf11e9cefd3d8accd84f2e8a",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/details/info/AppInfoFragment.java": {
+              "after": {
+                "blob": "8013ef61ca1c108e7de9d13bac96369ef9ce7950",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "4fd20319dd3cc7eb2d3d3802f5679d5fc0259b3e",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/main/CompactRowPalette.java": {
+              "after": {
+                "blob": "dd0bedbc1aedb6de4b3ba7f9144eda9d4e8cdd26",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "6556957f182d5224e64d6872883b4187aac5af96",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/main/MainActivity.java": {
+              "after": {
+                "blob": "28ef3284c30dadb2bd02df9d03a7ebeff615f3ac",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "21051af02bafa093815276fea0404b975e00c4ad",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/main/MainSeparatorDecoration.java": {
+              "after": {
+                "blob": "a49f0295809e76fbca3627ee3e227c1b3a0618c6",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "9695784d81cd505858859f6bc074e5742ec2342c",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/main/MainToolbarSkin.java": {
+              "after": {
+                "blob": "617881dfd05e23a0558129daeb6e3df0dd3d7e89",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "f122e00e96f66c9310f323bfb3296d0f2d87760a",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/main/ProfileFilterPicker.java": {
+              "after": {
+                "blob": "8feb9533ca17262e1a72cc84c372789c4704193b",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "0a454e1988ab17603f0627d4f440c1b6ba851f62",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/processreaper/MonitorSeparatorDecoration.java": {
+              "after": {
+                "blob": "556dccebe7b08645df7748b54b39fc857f2572df",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "5b5897518c67bc3f285489a04077a3722c4f97e1",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/processreaper/PanelViews.java": {
+              "after": {
+                "blob": "cab9016ce629d639ffe644eace2a397eda81513f",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "5fd5ad7c9433c26be6535fe165aa5dd4e490f67b",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/processreaper/ProcessMonitorActivity.java": {
+              "after": {
+                "blob": "2b96515b3a6c6cadbd9c9d33217fd0ac836e63d8",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "c393421154e309d0444493af58fe257748b68fd4",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/scanner/vt/VtReportActivity.java": {
+              "after": {
+                "blob": "81c201b033e2d2f4d1850f62a10bf0543aef77c4",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "e2a8c22f113911a670ac2defb3e005bbd4585ef4",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/screens/ScreenAdapter.java": {
+              "after": {
+                "blob": "7c0208ff191b7856d009dd7acc91d6c3f89e36f5",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "7f7ac0fb51986bfb0924ba3813b6087643a1dccf",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/settings/AppearancePreferences.java": {
+              "after": {
+                "blob": "834b268119915eea73fa33c3056ef056f5185a0d",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "0f4592a9186bf18d537feab04c9deaabb338447c",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/settings/DirectoryChooserDialog.java": {
+              "after": {
+                "blob": "d42208b1eb03c02fef912fddeaff6e7c5d90d1aa",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "59ccca5acc6078feeab60eb4d9c98efbfa40167d",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/settings/ModeOfOpsPreference.java": {
+              "after": {
+                "blob": "fd449f80a48316332f3348bd0f0469c2f1955afc",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "5b8724094837b0cef2f7b65af2acc1fcf14263f2",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/settings/SettingsExportImportPanel.java": {
+              "after": {
+                "blob": "7360d71853e8f2514181fb3f4fc502c62ec1c112",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "c34205d1efbafbc8ec1415b08ea93f2ab551ef05",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkDialog.java": {
+              "after": {
+                "blob": "dd9d12ec19b2e6cd3d5e9b00a46d1afd3880537e",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "4cd0bf665f56fa2d088b3ccd88eea9ad11cbe8b2",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkPalette.java": {
+              "after": {
+                "blob": "7be68f65c49294bce8893729945bb428c8edf6b1",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "7fed98a9cb8bc02d3d2a74f827c55e3159d1254c",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkThemeUtils.java": {
+              "after": {
+                "blob": "ec6055986237da7fd03228989d941f8ba547f7e7",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "e22f7b1cb8117378851cf42d4d99399a9c64e936",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/utils/MenuPills.java": {
+              "after": {
+                "blob": "e97e2aa947406c6633c5ab126712798090410841",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "7e4db4fbabf750ca72e2a16c58f5f03b5e35bdfb",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/utils/UIUtils.java": {
+              "after": {
+                "blob": "080ec8946d1eece2fe6585351ac8137354cac02f",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "c8ded4e14ece2305a2433e3778c24e028b25d3f7",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/AppearanceUtils.java": {
+              "after": {
+                "blob": "f329e838f21fc551bf30e887f9cfdab3da41ee8c",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "a561b80eee0e0c566cb9835238bf0f9da010d853",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialPalette.java": {
+              "after": {
+                "blob": "c01ad0e0302c51a63d5ebb8940214afb15182ca6",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "1a7e7e808c24f8915f70c42fdb07082ffaf8e961",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialYouColors.java": {
+              "after": {
+                "blob": "40907faba1e30a3cb74e84c70d3e81b03b96af45",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "2a7a231f27ccd11e7c39ec1b2a4a3126f179ed19",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialYouResources.java": {
+              "after": {
+                "blob": "2c6447ffde2fb36ded62be17ad922afebab42903",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "064fd1d523a93151871639538586e8e22cefd328",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/res/layout/m3_preference_top_switch.xml": {
+              "after": {
+                "blob": "ae97a9d23fb373db8735592670402bcd28776890",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "fc1194d0eb1c7026f0ad95598c82d4ce65a1136f",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/res/values-night/amx_ux08_input_defaults.xml": {
+              "after": {
+                "blob": "76929188a60ae56184900d9dc9ff5ba76576fe8d",
+                "mode": "100644"
+              },
+              "before": null
+            },
+            "app/src/main/res/values-v23/amx_ux08_input_defaults.xml": {
+              "after": {
+                "blob": "c159cbb79e41af0d36316146231b27bf2d67a5cb",
+                "mode": "100644"
+              },
+              "before": null
+            },
+            "app/src/main/res/values-v27/amx_ux08_input_defaults.xml": {
+              "after": {
+                "blob": "f54637e464a5d6ff762fb5242bf114a13e3efc71",
+                "mode": "100644"
+              },
+              "before": null
+            },
+            "app/src/main/res/values-v29/amx_ux08_input_defaults.xml": {
+              "after": {
+                "blob": "00661ab2f401878d422c8c49f51b43fc47d6c6f4",
+                "mode": "100644"
+              },
+              "before": null
+            },
+            "app/src/main/res/values/amx_app_theme.xml": {
+              "after": {
+                "blob": "4b24f561c7f1bfed9687b654ffe45b84dc2fa514",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "6284d7cd738c063292505b6cb4e89981a326671f",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/res/values/amx_ux08_colors.xml": {
+              "after": {
+                "blob": "bf842fd119aafa73830ea0f773a9c91f5ca38a60",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "7d58f8e0f047b824e6ebedaac65dc18eff63c15f",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/res/values/amx_ux08_components.xml": {
+              "after": {
+                "blob": "cbfeb6bf37fcf8f9e7d73c1d67d1868b71e9e59d",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "4f03abc68607f7d4c3dbecf5993427101edafac1",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/res/values/amx_ux08_input_defaults.xml": {
+              "after": {
+                "blob": "39d86e68eb4dcb3fead4558863102b884190d9bf",
+                "mode": "100644"
+              },
+              "before": null
+            },
+            "app/src/main/res/values/amx_ux08_preferences.xml": {
+              "after": {
+                "blob": "d30936b5cb21e467a96139c3e9184f2be5c52333",
+                "mode": "100644"
+              },
+              "before": null
+            },
+            "app/src/main/res/values/styles.xml": {
+              "after": {
+                "blob": "ec2e3a3025d6abb0caa12d9065304a31faef5e01",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "f7a85a3d0849fa8d9a065b76128986b1547fafec",
+                "mode": "100644"
+              }
+            },
+            "app/src/main/res/xml/preferences_appearance.xml": {
+              "after": {
+                "blob": "ad87986eee32506f5ad32f1c0ae0839a678fb9d8",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "73e053a3c1e8547f629f2d5da4a5b787ba40fe81",
+                "mode": "100644"
+              }
+            },
+            "app/src/test/java/io/github/muntashirakon/AppManager/main/MaterialDialogsMenusTest.java": {
+              "after": {
+                "blob": "5405e9afeceff1e2aede0828657982597158e1ac",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "5d675476bb8740272223f5c130dbf80dadd3563e",
+                "mode": "100644"
+              }
+            },
+            "app/src/test/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialAppearanceTest.java": {
+              "after": {
+                "blob": "715a81841f6d2ed3f502617e08d0a23d5254ceff",
+                "mode": "100644"
+              },
+              "before": {
+                "blob": "7eff19cc774ad7220b29f528550a607540c754cc",
+                "mode": "100644"
+              }
+            }
+          },
+          "file": "patches/material-you/0004-appearance-settings.patch",
+          "sha256": "d7fece9c600c360ac5b5a7550664c7b866560c4f1bf069416f3c3c53d7b8e7d3"
+        }
+      ]
     }
   ],
   "schema": "appmanagerx.patch-catalog.v1"

@@ -1,0 +1,1293 @@
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/details/AppDetailsComponentsFragment.java b/app/src/main/java/io/github/muntashirakon/AppManager/details/AppDetailsComponentsFragment.java
+index a687fc628bcca85863a8266673e48754c99dd6be..aa2f7b8b4f00e662fefd4f8fc6eb5f674845ed45 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/details/AppDetailsComponentsFragment.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/details/AppDetailsComponentsFragment.java
+@@ -589,7 +589,8 @@ public class AppDetailsComponentsFragment extends AppDetailsFragment {
+             } else if (componentItem.isTracker()) {
+                 holder.itemView.setStrokeColor(mTrackerIndicatorColor);
+             } else {
+-                holder.itemView.setStrokeColor(io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor());
++                holder.itemView.setStrokeColor(io.github.muntashirakon.AppManager.utils.MaterialBorders.frameColor(holder.itemView.getContext(),
++                        io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor()));
+             }
+             if (componentItem.isTracker()) {
+                 holder.chipType.setText(R.string.tracker);
+@@ -710,7 +711,8 @@ public class AppDetailsComponentsFragment extends AppDetailsFragment {
+             } else if (serviceItem.isTracker()) {
+                 holder.itemView.setStrokeColor(mTrackerIndicatorColor);
+             } else {
+-                holder.itemView.setStrokeColor(io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor());
++                holder.itemView.setStrokeColor(io.github.muntashirakon.AppManager.utils.MaterialBorders.frameColor(holder.itemView.getContext(),
++                        io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor()));
+             }
+             if (serviceItem.isTracker()) {
+                 holder.chipType.setText(R.string.tracker);
+@@ -779,7 +781,8 @@ public class AppDetailsComponentsFragment extends AppDetailsFragment {
+             } else if (componentItem.isTracker()) {
+                 holder.itemView.setStrokeColor(mTrackerIndicatorColor);
+             } else {
+-                holder.itemView.setStrokeColor(io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor());
++                holder.itemView.setStrokeColor(io.github.muntashirakon.AppManager.utils.MaterialBorders.frameColor(holder.itemView.getContext(),
++                        io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor()));
+             }
+             if (componentItem.isTracker()) {
+                 holder.chipType.setText(R.string.tracker);
+@@ -840,7 +843,8 @@ public class AppDetailsComponentsFragment extends AppDetailsFragment {
+             } else if (componentItem.isTracker()) {
+                 holder.itemView.setStrokeColor(mTrackerIndicatorColor);
+             } else {
+-                holder.itemView.setStrokeColor(io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor());
++                holder.itemView.setStrokeColor(io.github.muntashirakon.AppManager.utils.MaterialBorders.frameColor(holder.itemView.getContext(),
++                        io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor()));
+             }
+             if (componentItem.isTracker()) {
+                 holder.chipType.setText(R.string.tracker);
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/details/AppDetailsOtherFragment.java b/app/src/main/java/io/github/muntashirakon/AppManager/details/AppDetailsOtherFragment.java
+index 1b9b3ba8a7b9d9e66789e8930cde67e9c1477dd7..55beec15ac086cc7aea5ac78833bd9244e90e3aa 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/details/AppDetailsOtherFragment.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/details/AppDetailsOtherFragment.java
+@@ -331,7 +331,8 @@ public class AppDetailsOtherFragment extends AppDetailsFragment {
+                     break;
+                 }
+             }
+-            holder.itemView.setStrokeColor(io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor());
++            holder.itemView.setStrokeColor(io.github.muntashirakon.AppManager.utils.MaterialBorders.frameColor(holder.itemView.getContext(),
++                        io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor()));
+         }
+ 
+         private void getFeaturesView(@NonNull Context context, @NonNull ViewHolder holder, int index) {
+@@ -344,7 +345,8 @@ public class AppDetailsOtherFragment extends AppDetailsFragment {
+             } else if (!item.available) {
+                 view.setStrokeColor(ContextCompat.getColor(context, io.github.muntashirakon.ui.R.color.disabled_user));
+             } else {
+-                view.setStrokeColor(io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor());
++                view.setStrokeColor(io.github.muntashirakon.AppManager.utils.MaterialBorders.frameColor(view.getContext(),
++                        io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor()));
+             }
+             // Set feature name
+             if (featureInfo.name == null) {
+@@ -369,7 +371,8 @@ public class AppDetailsOtherFragment extends AppDetailsFragment {
+         private void getConfigurationView(@NonNull ViewHolder holder, int index) {
+             MaterialCardView view = holder.itemView;
+             final ConfigurationInfo configurationInfo = (ConfigurationInfo) getItem(index).item;
+-            view.setStrokeColor(io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor());
++            view.setStrokeColor(io.github.muntashirakon.AppManager.utils.MaterialBorders.frameColor(view.getContext(),
++                        io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor()));
+             // GL ES version
+             holder.textView1.setText(String.format(Locale.ROOT, "%s %s",
+                     getString(R.string.gles_version), Utils.getGlEsVersion(configurationInfo.reqGlEsVersion)));
+@@ -402,7 +405,8 @@ public class AppDetailsOtherFragment extends AppDetailsFragment {
+             }
+             textView.setText(builder);
+             textView.setTextIsSelectable(true);
+-            holder.itemView.setStrokeColor(io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor());
++            holder.itemView.setStrokeColor(io.github.muntashirakon.AppManager.utils.MaterialBorders.frameColor(holder.itemView.getContext(),
++                        io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor()));
+         }
+     }
+ }
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/details/AppDetailsPermissionsFragment.java b/app/src/main/java/io/github/muntashirakon/AppManager/details/AppDetailsPermissionsFragment.java
+index 677b94ec598503d0db569f0f24c750ff6c2e59ae..fe6fef4971c374287b39a50afaa6bd3ed70f3292 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/details/AppDetailsPermissionsFragment.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/details/AppDetailsPermissionsFragment.java
+@@ -718,7 +718,8 @@ public class AppDetailsPermissionsFragment extends AppDetailsFragment {
+             if (item.isDangerous) {
+                 holder.itemView.setStrokeColor(ColorCodes.getPermissionDangerousIndicatorColor(context));
+             } else {
+-                holder.itemView.setStrokeColor(io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor());
++                holder.itemView.setStrokeColor(io.github.muntashirakon.AppManager.utils.MaterialBorders.frameColor(holder.itemView.getContext(),
++                        io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor()));
+             }
+             // Op Switch
+             holder.toggleSwitch.setVisibility(mCanModifyAppOpMode ? View.VISIBLE : View.GONE);
+@@ -788,7 +789,8 @@ public class AppDetailsPermissionsFragment extends AppDetailsFragment {
+             if (permissionItem.isDangerous) {
+                 holder.itemView.setStrokeColor(ColorCodes.getPermissionDangerousIndicatorColor(context));
+             } else {
+-                holder.itemView.setStrokeColor(io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor());
++                holder.itemView.setStrokeColor(io.github.muntashirakon.AppManager.utils.MaterialBorders.frameColor(holder.itemView.getContext(),
++                        io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor()));
+             }
+             // Set package name
+             if (permissionInfo.packageName != null) {
+@@ -902,7 +904,8 @@ public class AppDetailsPermissionsFragment extends AppDetailsFragment {
+             if (protectionLevel.contains("dangerous")) {
+                 holder.itemView.setStrokeColor(ColorCodes.getPermissionDangerousIndicatorColor(context));
+             } else {
+-                holder.itemView.setStrokeColor(io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor());
++                holder.itemView.setStrokeColor(io.github.muntashirakon.AppManager.utils.MaterialBorders.frameColor(holder.itemView.getContext(),
++                        io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor()));
+             }
+         }
+ 
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/details/AppDetailsSnoopingFragment.java b/app/src/main/java/io/github/muntashirakon/AppManager/details/AppDetailsSnoopingFragment.java
+index a626b2bee7a82015a4e456b1f6a5b9bd15d36d85..486d7b4ba905c7b9a920c8437dfa95be453e3777 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/details/AppDetailsSnoopingFragment.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/details/AppDetailsSnoopingFragment.java
+@@ -786,11 +786,11 @@ public class AppDetailsSnoopingFragment extends AppDetailsFragment {
+     private static Drawable pillDrawable(@NonNull Context context, @ColorInt int color) {
+         GradientDrawable shape = new GradientDrawable();
+         shape.setShape(GradientDrawable.RECTANGLE);
+-        shape.setColor(Color.TRANSPARENT);
++        shape.setColor(io.github.muntashirakon.AppManager.utils.MaterialBorders.tonalFill(context, Color.TRANSPARENT));
+         // The framework clamps a radius past half the height, so this is a
+         // stadium at whatever height the text ends up needing.
+         shape.setCornerRadius(ForkThemeUtils.dpToPx(context, 100f));
+-        shape.setStroke(Math.round(ForkThemeUtils.dpToPx(context, 1.5f)), color);
++        shape.setStroke(io.github.muntashirakon.AppManager.utils.MaterialBorders.pixels(context, 1.5f), color);
+         return new RippleDrawable(
+                 ColorStateList.valueOf(ColorUtils.setAlphaComponent(color, 0x33)), shape, null);
+     }
+@@ -1597,7 +1597,7 @@ public class AppDetailsSnoopingFragment extends AppDetailsFragment {
+                 // grey hairline, and the device-policy card below sets its own yellow the same way
+                 // (line 1656). A theme colour cannot do it — the fork's ink is configurable and
+                 // read at bind time.
+-                ((MaterialCardView) itemView).setStrokeColor(ForkThemeUtils.getTextColor());
++                ((MaterialCardView) itemView).setStrokeColor(io.github.muntashirakon.AppManager.utils.MaterialBorders.frameColor(itemView.getContext(), ForkThemeUtils.getTextColor()));
+                 TrackerPanel.bind(container, viewModel.getPackageInfo(), viewModel.getUserId());
+             }
+         }
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/details/FolderTabBar.java b/app/src/main/java/io/github/muntashirakon/AppManager/details/FolderTabBar.java
+index dd7c6e8fbf0af0c7cf11e9cefd3d8accd84f2e8a..b37b5f0435d9cd7f0fedc4c1174c7f3eb809b163 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/details/FolderTabBar.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/details/FolderTabBar.java
+@@ -9,6 +9,7 @@ import android.graphics.CornerPathEffect;
+ import android.graphics.Paint;
+ import android.graphics.Path;
+ import android.graphics.Typeface;
++import android.graphics.drawable.GradientDrawable;
+ import android.util.AttributeSet;
+ import android.util.TypedValue;
+ import android.view.Gravity;
+@@ -23,6 +24,9 @@ import androidx.core.graphics.ColorUtils;
+ import androidx.viewpager2.widget.ViewPager2;
+ 
+ import io.github.muntashirakon.AppManager.utils.ForkThemeUtils;
++import io.github.muntashirakon.AppManager.utils.MaterialBorders;
++import io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance;
++import io.github.muntashirakon.AppManager.utils.appearance.MaterialPalette;
+ 
+ /**
+  * Fork (白い熊, +059): folder-style tab bar for the App details pager, in the look 白い熊 設計
+@@ -125,19 +129,32 @@ public class FolderTabBar extends HorizontalScrollView {
+         private void applyStyles() {
+             int ink = ForkThemeUtils.getTextColor();
+             int dim = ColorUtils.setAlphaComponent(ink, 0x8C);   // ~55%
++            MaterialPalette p = MaterialAppearance.palette(getContext());
++            boolean tonal = p != null && p.borderMode != 2;
+             mBorder.setColor(ink);
+             mShaded.setColor(ColorUtils.setAlphaComponent(ink, 0x55));
+             for (int i = 0; i < getChildCount(); i++) {
+                 TextView tab = (TextView) getChildAt(i);
+                 boolean active = i == mSelected;
+-                tab.setTextColor(active ? ink : dim);
++                tab.setSelected(active);
++                if (tonal) {
++                    GradientDrawable fill = new GradientDrawable();
++                    fill.setCornerRadius(16 * mDensity);
++                    fill.setColor(active ? p.selected : Color.TRANSPARENT);
++                    if (active) fill.setStroke(MaterialBorders.pixels(getContext(), 1f), p.outline);
++                    tab.setBackground(fill);
++                    tab.setTextColor(active ? p.attribute("colorOnPrimaryContainer") : p.secondary);
++                } else {
++                    tab.setBackground(null);
++                    tab.setTextColor(active ? ink : dim);
++                }
+                 tab.setTypeface(Typeface.DEFAULT, active ? Typeface.BOLD : Typeface.NORMAL);
+                 LayoutParams lp = (LayoutParams) tab.getLayoutParams();
+                 // The active folder is taller, so it reads as raised above the rest.
+-                int wanted = active ? LayoutParams.MATCH_PARENT : mInactiveHeight;
++                int wanted = active && !tonal ? LayoutParams.MATCH_PARENT : mInactiveHeight;
+                 if (lp.height != wanted) {
+                     lp.height = wanted;
+-                    lp.topMargin = active ? mActiveTopMargin : 0;
++                    lp.topMargin = active && !tonal ? mActiveTopMargin : 0;
+                     tab.setLayoutParams(lp);
+                 }
+             }
+@@ -147,6 +164,7 @@ public class FolderTabBar extends HorizontalScrollView {
+         @Override
+         protected void onDraw(Canvas canvas) {
+             super.onDraw(canvas);
++            if (MaterialAppearance.borderMode(getContext()) != 2) return;
+             float sw = mBorder.getStrokeWidth();
+             float bottom = getHeight() - sw / 2;
+             float endX = getWidth();
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/details/info/AppInfoFragment.java b/app/src/main/java/io/github/muntashirakon/AppManager/details/info/AppInfoFragment.java
+index 4fd20319dd3cc7eb2d3d3802f5679d5fc0259b3e..8013ef61ca1c108e7de9d13bac96369ef9ce7950 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/details/info/AppInfoFragment.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/details/info/AppInfoFragment.java
+@@ -801,7 +801,8 @@ public class AppInfoFragment extends Fragment implements SwipeRefreshLayout.OnRe
+             mInstallSourceCard.setVisibility(View.GONE);
+             return;
+         }
+-        mInstallSourceCard.setStrokeColor(io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor());
++        mInstallSourceCard.setStrokeColor(io.github.muntashirakon.AppManager.utils.MaterialBorders.frameColor(mInstallSourceCard.getContext(),
++                        io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor()));
+         mInstallSourceCard.setVisibility(View.VISIBLE);
+         String store = InstallSourcePrefs.getInstallSource(mPackageName);
+         String label;
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/main/CompactRowPalette.java b/app/src/main/java/io/github/muntashirakon/AppManager/main/CompactRowPalette.java
+index 6556957f182d5224e64d6872883b4187aac5af96..dd0bedbc1aedb6de4b3ba7f9144eda9d4e8cdd26 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/main/CompactRowPalette.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/main/CompactRowPalette.java
+@@ -3,10 +3,11 @@ package io.github.muntashirakon.AppManager.main;
+ 
+ /** Row-local Material tonal roles. The original skin keeps all its existing palette preferences. */
+ final class CompactRowPalette {
+-    final int surface, text, secondary, accent, warning, dormant, absent, selected;
++    final int container, surface, text, secondary, accent, warning, dormant, absent, selected;
+ 
+     CompactRowPalette(boolean light) {
+         surface = light ? 0xFFF8FAFC : 0xFF202428;
++        container = light ? 0xFFEFF3F6 : 0xFF2C3237;
+         text = light ? 0xFF202428 : 0xFFE8EEF2;
+         secondary = light ? 0xFF48545C : 0xFFBDC9D0;
+         accent = light ? 0xFF005C62 : 0xFFA1D6DA;
+@@ -22,7 +23,8 @@ final class CompactRowPalette {
+         secondary = p.secondary;
+         accent = p.primary;
+         warning = p.error;
+-        dormant = p.container;
++        container = p.container;
++        dormant = p.frozen;
+         absent = p.absent;
+         selected = p.selected;
+     }
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/main/MainActivity.java b/app/src/main/java/io/github/muntashirakon/AppManager/main/MainActivity.java
+index 21051af02bafa093815276fea0404b975e00c4ad..28ef3284c30dadb2bd02df9d03a7ebeff615f3ac 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/main/MainActivity.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/main/MainActivity.java
+@@ -2332,7 +2332,8 @@ public class MainActivity extends BaseActivity implements SwipeRefreshLayout.OnR
+         GradientDrawable background = new GradientDrawable();
+         background.setShape(GradientDrawable.RECTANGLE);
+         background.setColor(io.github.muntashirakon.AppManager.utils.ForkPalette.get(io.github.muntashirakon.AppManager.utils.ForkPalette.GROUND));
+-        background.setStroke(Math.round(ForkThemeUtils.dpToPx(this, 1f)),
++        background.setColor(io.github.muntashirakon.AppManager.utils.MaterialBorders.tonalFill(this, io.github.muntashirakon.AppManager.utils.ForkPalette.get(io.github.muntashirakon.AppManager.utils.ForkPalette.GROUND)));
++        background.setStroke(io.github.muntashirakon.AppManager.utils.MaterialBorders.pixels(this, 1f),
+                 ColorUtils.setAlphaComponent(ink, 0x88));
+         mOperationBar.setBackground(background);
+         mOperationBarText.setTextColor(ink);
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/main/MainSeparatorDecoration.java b/app/src/main/java/io/github/muntashirakon/AppManager/main/MainSeparatorDecoration.java
+index 9695784d81cd505858859f6bc074e5742ec2342c..a49f0295809e76fbca3627ee3e227c1b3a0618c6 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/main/MainSeparatorDecoration.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/main/MainSeparatorDecoration.java
+@@ -52,6 +52,11 @@ public class MainSeparatorDecoration extends RecyclerView.ItemDecoration {
+     public void reload(@NonNull Context context) {
+         mHPx = toPx(context, SeparatorPrefs.getWidthDp(context, true));
+         mVPx = toPx(context, SeparatorPrefs.getWidthDp(context, false));
++        int borderMode = io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance.borderMode(context);
++        if (borderMode != 2) {
++            mHPx = Math.min(mHPx, toPx(context, 1f));
++            mVPx = borderMode == 0 ? 0 : Math.min(mVPx, toPx(context, 1f));
++        }
+         mHColor = ColorPrefs.getColor(context, ColorPrefs.SEPARATOR_H);
+         mVColor = ColorPrefs.getColor(context, ColorPrefs.SEPARATOR_V);
+     }
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/main/MainToolbarSkin.java b/app/src/main/java/io/github/muntashirakon/AppManager/main/MainToolbarSkin.java
+index f122e00e96f66c9310f323bfb3296d0f2d87760a..617881dfd05e23a0558129daeb6e3df0dd3d7e89 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/main/MainToolbarSkin.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/main/MainToolbarSkin.java
+@@ -144,7 +144,7 @@ final class MainToolbarSkin {
+         if (compact) {
+             toolbar.setBackgroundColor(palette.surface);
+             GradientDrawable field = new GradientDrawable();
+-            field.setColor(palette.dormant);
++            field.setColor(palette.container);
+             field.setCornerRadius(dp(24));
+             search.setBackground(field);
+             search.setUnconstrainedWidth(0);
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/main/ProfileFilterPicker.java b/app/src/main/java/io/github/muntashirakon/AppManager/main/ProfileFilterPicker.java
+index 0a454e1988ab17603f0627d4f440c1b6ba851f62..8feb9533ca17262e1a72cc84c372789c4704193b 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/main/ProfileFilterPicker.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/main/ProfileFilterPicker.java
+@@ -154,6 +154,26 @@ public final class ProfileFilterPicker {
+     private static void applyRowState(@NonNull Context ctx, @NonNull View row,
+                                       @NonNull TextView name, @NonNull TextView plus,
+                                       @NonNull TextView minus, int state, int yellow) {
++        io.github.muntashirakon.AppManager.utils.appearance.MaterialPalette palette = io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance.palette(ctx);
++        if (palette != null && palette.borderMode != 2) {
++            int includeBg = palette.selected;
++            int includeInk = palette.attribute("colorOnPrimaryContainer");
++            int excludeBg = palette.errorContainer;
++            int excludeInk = palette.onErrorContainer;
++            int rowBg = state == ROW_INCLUDE ? includeBg : state == ROW_EXCLUDE ? excludeBg : palette.surface;
++            int rowInk = state == ROW_INCLUDE ? includeInk : state == ROW_EXCLUDE ? excludeInk : palette.text;
++            row.setBackground(tonal(ctx, rowBg, rowInk, 12f));
++            name.setTextColor(rowInk);
++            plus.setSelected(state == ROW_INCLUDE);
++            minus.setSelected(state == ROW_EXCLUDE);
++            plus.setBackground(tonal(ctx, state == ROW_INCLUDE ? palette.primary : palette.container,
++                    state == ROW_INCLUDE ? palette.onPrimary : palette.primary, 100f));
++            plus.setTextColor(state == ROW_INCLUDE ? palette.onPrimary : palette.primary);
++            minus.setBackground(tonal(ctx, state == ROW_EXCLUDE ? palette.error : palette.container,
++                    state == ROW_EXCLUDE ? palette.onError : palette.error, 100f));
++            minus.setTextColor(state == ROW_EXCLUDE ? palette.onError : palette.error);
++            return;
++        }
+         final int black = io.github.muntashirakon.AppManager.utils.ForkPalette.get(io.github.muntashirakon.AppManager.utils.ForkPalette.GROUND);
+         final float d = ctx.getResources().getDisplayMetrics().density;
+         final int rowRadius = (int) (12 * d);
+@@ -217,6 +237,15 @@ public final class ProfileFilterPicker {
+         }
+     }
+ 
++    @NonNull
++    private static GradientDrawable tonal(Context ctx, int fill, int ink, float radius) {
++        GradientDrawable shape = new GradientDrawable();
++        shape.setColor(fill);
++        shape.setCornerRadius(radius * ctx.getResources().getDisplayMetrics().density);
++        shape.setStroke(io.github.muntashirakon.AppManager.utils.MaterialBorders.pixels(ctx, 1f), ink);
++        return shape;
++    }
++
+     @NonNull
+     private static GradientDrawable neutralPill(int yellow, int stroke, int radius) {
+         GradientDrawable p = new GradientDrawable();
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/processreaper/MonitorSeparatorDecoration.java b/app/src/main/java/io/github/muntashirakon/AppManager/processreaper/MonitorSeparatorDecoration.java
+index 5b5897518c67bc3f285489a04077a3722c4f97e1..556dccebe7b08645df7748b54b39fc857f2572df 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/processreaper/MonitorSeparatorDecoration.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/processreaper/MonitorSeparatorDecoration.java
+@@ -41,6 +41,11 @@ public class MonitorSeparatorDecoration extends RecyclerView.ItemDecoration {
+         mVPx = toPx(context, MonitorSeparatorPrefs.getWidthDp(context, false));
+         mHColor = ColorPrefs.getColor(context, ColorPrefs.MONITOR_SEPARATOR_H);
+         mVColor = ColorPrefs.getColor(context, ColorPrefs.MONITOR_SEPARATOR_V);
++        int borderMode = io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance.borderMode(context);
++        if (borderMode != 2) {
++            mHPx = Math.min(mHPx, toPx(context, 1f));
++            mVPx = borderMode == 0 ? 0 : Math.min(mVPx, toPx(context, 1f));
++        }
+     }
+ 
+     private static int toPx(@NonNull Context context, float dp) {
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/processreaper/PanelViews.java b/app/src/main/java/io/github/muntashirakon/AppManager/processreaper/PanelViews.java
+index 5fd5ad7c9433c26be6535fe165aa5dd4e490f67b..cab9016ce629d639ffe644eace2a397eda81513f 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/processreaper/PanelViews.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/processreaper/PanelViews.java
+@@ -234,8 +234,8 @@ final class PanelViews {
+             LinearLayout cell = column(c);
+             GradientDrawable frame = new GradientDrawable();
+             frame.setCornerRadius(dp(c, 10));
+-            frame.setColor(Color.TRANSPARENT);
+-            frame.setStroke(Math.max(1, dp(c, 1)), ColorUtils.setAlphaComponent(t.color, 150));
++            frame.setColor(io.github.muntashirakon.AppManager.utils.MaterialBorders.tonalFill(c, Color.TRANSPARENT));
++            frame.setStroke(io.github.muntashirakon.AppManager.utils.MaterialBorders.pixels(c, 1), ColorUtils.setAlphaComponent(t.color, 150));
+             cell.setBackground(frame);
+             cell.setPadding(dp(c, 10), dp(c, 6), dp(c, 10), dp(c, 7));
+             TextView label = text(c, t.label, 11.5f, dim(c), false);
+@@ -316,7 +316,8 @@ final class PanelViews {
+         GradientDrawable frame = new GradientDrawable();
+         frame.setCornerRadius(dp(c, 100));
+         frame.setColor(Color.TRANSPARENT);
+-        frame.setStroke(Math.max(1, dp(c, main ? 3f : 1.25f)), color);
++        frame.setColor(io.github.muntashirakon.AppManager.utils.MaterialBorders.tonalFill(c, Color.TRANSPARENT));
++        frame.setStroke(io.github.muntashirakon.AppManager.utils.MaterialBorders.pixels(c, main ? 3f : 1.25f), color);
+         GradientDrawable mask = new GradientDrawable();
+         mask.setCornerRadius(dp(c, 100));
+         mask.setColor(Color.WHITE);
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/processreaper/ProcessMonitorActivity.java b/app/src/main/java/io/github/muntashirakon/AppManager/processreaper/ProcessMonitorActivity.java
+index c393421154e309d0444493af58fe257748b68fd4..2b96515b3a6c6cadbd9c9d33217fd0ac836e63d8 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/processreaper/ProcessMonitorActivity.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/processreaper/ProcessMonitorActivity.java
+@@ -410,7 +410,8 @@ public class ProcessMonitorActivity extends BaseActivity {
+         android.graphics.drawable.GradientDrawable pill = new android.graphics.drawable.GradientDrawable();
+         pill.setColor(android.graphics.Color.TRANSPARENT);
+         pill.setCornerRadius(density * 1000f);  // clamped to half-height → a stadium
+-        pill.setStroke(Math.max(1, Math.round(density * (main ? 3f : 1.25f))), color);
++        pill.setColor(io.github.muntashirakon.AppManager.utils.MaterialBorders.tonalFill(this, android.graphics.Color.TRANSPARENT));
++        pill.setStroke(io.github.muntashirakon.AppManager.utils.MaterialBorders.pixels(this, main ? 3f : 1.25f), color);
+         tv.setBackground(pill);
+         if (main) tv.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
+         // Ripple of the same hue on tap, as the row pills elsewhere in the fork.
+@@ -749,7 +750,7 @@ public class ProcessMonitorActivity extends BaseActivity {
+ 
+     @NonNull
+     private MaterialAlertDialogBuilder themedDialog() {
+-        return new MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_AppTheme_MaterialAlertDialog_YellowOnBlack);
++        return io.github.muntashirakon.AppManager.utils.ForkDialog.builder(this);
+     }
+ 
+     @Nullable
+@@ -1091,7 +1092,7 @@ public class ProcessMonitorActivity extends BaseActivity {
+         if (id == R.id.action_monitor_kill_selected) {
+             List<ProcessMonitorViewModel.Row> sel = mAdapter.getSelectedRows();
+             if (sel.isEmpty()) return true;
+-            presentWithYellowBorder(new MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_AppTheme_MaterialAlertDialog_YellowOnBlack)
++            presentWithYellowBorder(io.github.muntashirakon.AppManager.utils.ForkDialog.builder(this)
+                     .setTitle(getString(R.string.monitor_kill_selected_confirm_title, sel.size()))
+                     .setMessage(R.string.monitor_kill_selected_confirm_msg)
+                     .setPositiveButton(R.string.monitor_kill, (d, w) -> mViewModel.killSelected(sel))
+@@ -1188,7 +1189,7 @@ public class ProcessMonitorActivity extends BaseActivity {
+                 break;
+             }
+         }
+-        presentWithYellowBorder(new MaterialAlertDialogBuilder(this, R.style.ThemeOverlay_AppTheme_MaterialAlertDialog_YellowOnBlack)
++        presentWithYellowBorder(io.github.muntashirakon.AppManager.utils.ForkDialog.builder(this)
+                 .setTitle(R.string.monitor_interval)
+                 .setSingleChoiceItems(labels, checked, (d, which) -> {
+                     mIntervalMs = values[which];
+@@ -1211,7 +1212,7 @@ public class ProcessMonitorActivity extends BaseActivity {
+         AlertDialog dialog = builder.create();
+         dialog.show();
+         Window w = dialog.getWindow();
+-        if (w != null) {
++        if (w != null && io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance.useOriginal(this)) {
+             Drawable bg = ContextCompat.getDrawable(this, R.drawable.alert_dialog_bg_yellow_on_black);
+             if (bg != null) {
+                 int inset = Math.round(getResources().getDisplayMetrics().density * 16);
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/scanner/vt/VtReportActivity.java b/app/src/main/java/io/github/muntashirakon/AppManager/scanner/vt/VtReportActivity.java
+index e2a8c22f113911a670ac2defb3e005bbd4585ef4..81c201b033e2d2f4d1850f62a10bf0543aef77c4 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/scanner/vt/VtReportActivity.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/scanner/vt/VtReportActivity.java
+@@ -147,9 +147,9 @@ public class VtReportActivity extends BaseActivity {
+         // the configurable theme's, which no theme attribute can supply.
+         View panel = findViewById(R.id.vt_report_panel);
+         GradientDrawable frame = new GradientDrawable();
+-        frame.setColor(ForkThemeUtils.getBackgroundColor());
++        frame.setColor(io.github.muntashirakon.AppManager.utils.MaterialBorders.tonalFill(this, ForkThemeUtils.getBackgroundColor()));
+         frame.setCornerRadius(dp(22));
+-        frame.setStroke(Math.max(2, dp(3)), accent());
++        frame.setStroke(io.github.muntashirakon.AppManager.utils.MaterialBorders.pixels(this, 3f), accent());
+         panel.setBackground(frame);
+         panel.setClipToOutline(true);
+         int inset = dp(3);
+@@ -160,7 +160,7 @@ public class VtReportActivity extends BaseActivity {
+         GradientDrawable ring = new GradientDrawable();
+         ring.setShape(GradientDrawable.OVAL);
+         ring.setColor(Color.TRANSPARENT);
+-        ring.setStroke(Math.max(1, dp(1.5f)), accent());
++        ring.setStroke(io.github.muntashirakon.AppManager.utils.MaterialBorders.pixels(this, 1.5f), accent());
+         logo.setBackground(ring);
+         mTitle = findViewById(R.id.vt_report_title);
+         mTitle.setTextColor(accent());
+@@ -468,7 +468,8 @@ public class VtReportActivity extends BaseActivity {
+         GradientDrawable shape = new GradientDrawable();
+         shape.setColor(Color.TRANSPARENT);
+         shape.setCornerRadius(dp(100));
+-        shape.setStroke(Math.max(1, dp(main ? 3f : 1.25f)), frameInk);
++        shape.setColor(io.github.muntashirakon.AppManager.utils.MaterialBorders.tonalFill(this, Color.TRANSPARENT));
++        shape.setStroke(io.github.muntashirakon.AppManager.utils.MaterialBorders.pixels(this, main ? 3f : 1.25f), frameInk);
+         GradientDrawable mask = new GradientDrawable();
+         mask.setColor(Color.WHITE);
+         mask.setCornerRadius(dp(100));
+@@ -689,9 +690,9 @@ public class VtReportActivity extends BaseActivity {
+                     done || now ? accent() : dim(), 12, now);
+             if (now) {
+                 GradientDrawable bg = new GradientDrawable();
+-                bg.setColor(Color.TRANSPARENT);
++                bg.setColor(io.github.muntashirakon.AppManager.utils.MaterialBorders.tonalFill(this, Color.TRANSPARENT));
+                 bg.setCornerRadius(dp(100));
+-                bg.setStroke(Math.max(1, dp(1.25f)), accent());
++                bg.setStroke(io.github.muntashirakon.AppManager.utils.MaterialBorders.pixels(this, 1.25f), accent());
+                 tv.setBackground(bg);
+                 tv.setPadding(dp(8), dp(3), dp(8), dp(3));
+             }
+@@ -839,7 +840,7 @@ public class VtReportActivity extends BaseActivity {
+             GradientDrawable bg = new GradientDrawable();
+             bg.setColor(RowPills.withAlpha(color, 0.10f));
+             bg.setCornerRadius(dp(12));
+-            bg.setStroke(Math.max(1, dp(1.25f)), RowPills.withAlpha(color, 0.75f));
++            bg.setStroke(io.github.muntashirakon.AppManager.utils.MaterialBorders.pixels(this, 1.25f), RowPills.withAlpha(color, 0.75f));
+             tile.setBackground(bg);
+             TextView number = text(String.valueOf(c[i]), color, 22, true);
+             number.setGravity(Gravity.CENTER);
+@@ -963,8 +964,8 @@ public class VtReportActivity extends BaseActivity {
+         chip.setPadding(dp(12), dp(6), dp(12), dp(6));
+         GradientDrawable bg = new GradientDrawable();
+         bg.setCornerRadius(dp(100));
+-        bg.setColor(selected ? color : Color.TRANSPARENT);
+-        bg.setStroke(Math.max(1, dp(1.25f)), color);
++        bg.setColor(selected ? color : io.github.muntashirakon.AppManager.utils.MaterialBorders.tonalFill(this, Color.TRANSPARENT));
++        bg.setStroke(io.github.muntashirakon.AppManager.utils.MaterialBorders.pixels(this, 1.25f), color);
+         chip.setBackground(bg);
+         chip.setOnClickListener(v -> showPage(filter));
+         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+@@ -1041,7 +1042,7 @@ public class VtReportActivity extends BaseActivity {
+             GradientDrawable tb = new GradientDrawable();
+             tb.setCornerRadius(dp(100));
+             tb.setColor(RowPills.withAlpha(color, 0.16f));
+-            tb.setStroke(Math.max(1, dp(1f)), color);
++            tb.setStroke(io.github.muntashirakon.AppManager.utils.MaterialBorders.pixels(this, 1f), color);
+             tag.setBackground(tb);
+             head.addView(tag);
+         }
+@@ -1559,9 +1560,9 @@ public class VtReportActivity extends BaseActivity {
+         int pad = dp(12);
+         box.setPadding(pad, pad, pad, pad);
+         GradientDrawable bg = new GradientDrawable();
+-        bg.setColor(Color.TRANSPARENT);
++        bg.setColor(io.github.muntashirakon.AppManager.utils.MaterialBorders.tonalFill(this, Color.TRANSPARENT));
+         bg.setCornerRadius(dp(14));
+-        bg.setStroke(Math.max(1, dp(1.25f)), RowPills.withAlpha(strokeColor, 0.6f));
++        bg.setStroke(io.github.muntashirakon.AppManager.utils.MaterialBorders.pixels(this, 1.25f), RowPills.withAlpha(strokeColor, 0.6f));
+         box.setBackground(bg);
+         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+@@ -1581,7 +1582,7 @@ public class VtReportActivity extends BaseActivity {
+         GradientDrawable bg = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                 new int[]{RowPills.withAlpha(color, 0.16f), RowPills.withAlpha(color, 0.03f)});
+         bg.setCornerRadius(dp(18));
+-        bg.setStroke(Math.max(1, dp(strokeDp)), color);
++        bg.setStroke(io.github.muntashirakon.AppManager.utils.MaterialBorders.pixels(this, strokeDp), color);
+         box.setBackground(bg);
+         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+@@ -1645,7 +1646,8 @@ public class VtReportActivity extends BaseActivity {
+         GradientDrawable bg = new GradientDrawable();
+         bg.setColor(Color.TRANSPARENT);
+         bg.setCornerRadius(dp(100));
+-        bg.setStroke(Math.max(2, dp(3)), accent());
++        bg.setColor(io.github.muntashirakon.AppManager.utils.MaterialBorders.tonalFill(this, Color.TRANSPARENT));
++        bg.setStroke(io.github.muntashirakon.AppManager.utils.MaterialBorders.pixels(this, 3f), accent());
+         pill.setBackground(bg);
+         pill.setTypeface(Typeface.DEFAULT_BOLD);
+         pill.setOnClickListener(listener);
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/screens/ScreenAdapter.java b/app/src/main/java/io/github/muntashirakon/AppManager/screens/ScreenAdapter.java
+index 7f7ac0fb51986bfb0924ba3813b6087643a1dccf..7c0208ff191b7856d009dd7acc91d6c3f89e36f5 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/screens/ScreenAdapter.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/screens/ScreenAdapter.java
+@@ -189,8 +189,11 @@ public class ScreenAdapter extends RecyclerView.Adapter<ScreenAdapter.ViewHolder
+             if (mSelected.contains(keyOf(row))) {
+                 float density = mContext.getResources().getDisplayMetrics().density;
+                 card.setRadius(SelectionFramePrefs.getRadiusDp(mContext) * density);
+-                card.setStrokeWidth(Math.max(1,
+-                        Math.round(SelectionFramePrefs.getWidthDp(mContext) * density)));
++                io.github.muntashirakon.AppManager.utils.appearance.MaterialPalette palette = io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance.palette(mContext);
++                if (palette != null && palette.borderMode == 0) {
++                    card.setCardBackgroundColor(palette.selected);
++                }
++                card.setStrokeWidth(io.github.muntashirakon.AppManager.utils.MaterialBorders.pixels(mContext, SelectionFramePrefs.getWidthDp(mContext)));
+                 card.setStrokeColor(ColorPrefs.getColor(mContext, ColorPrefs.SELECTED_FRAME));
+             }
+         }
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/settings/AppearancePreferences.java b/app/src/main/java/io/github/muntashirakon/AppManager/settings/AppearancePreferences.java
+index 0f4592a9186bf18d537feab04c9deaabb338447c..834b268119915eea73fa33c3056ef056f5185a0d 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/settings/AppearancePreferences.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/settings/AppearancePreferences.java
+@@ -9,6 +9,7 @@ import androidx.annotation.NonNull;
+ import androidx.annotation.Nullable;
+ import androidx.annotation.StringRes;
+ import androidx.appcompat.app.AppCompatDelegate;
++import androidx.preference.ListPreference;
+ import androidx.preference.Preference;
+ import androidx.preference.SwitchPreferenceCompat;
+ 
+@@ -68,6 +69,8 @@ public class AppearancePreferences extends PreferenceFragment {
+             AppearanceUtils.applyAppearanceChanges();
+             return true;
+         });
++        bindMaterialChoice("amx_ux08_scheme", MaterialAppearance.scheme(requireContext()), true);
++        bindMaterialChoice("amx_ux08_borders", MaterialAppearance.borders(requireContext()), false);
+         // App theme
+         final String[] themes = getResources().getStringArray(R.array.themes);
+         mCurrentTheme = MaterialAppearance.requestedNightMode(requireContext());
+@@ -187,6 +190,20 @@ public class AppearancePreferences extends PreferenceFragment {
+         bindBorderWidthPreference();
+     }
+ 
++    private void bindMaterialChoice(String key, String current, boolean scheme) {
++        ListPreference preference = Objects.requireNonNull(findPreference(key));
++        preference.setValue(current);
++        preference.setEnabled(!MaterialAppearance.useOriginal(requireContext()));
++        preference.setSummaryProvider(ListPreference.SimpleSummaryProvider.getInstance());
++        preference.setOnPreferenceChangeListener((pref, value) -> {
++            if (!(value instanceof String)) return false;
++            if (scheme) MaterialAppearance.setScheme(requireContext(), (String) value);
++            else MaterialAppearance.setBorders(requireContext(), (String) value);
++            AppearanceUtils.applyAppearanceChanges();
++            return true;
++        });
++    }
++
+     // Fork: wire one colour preference to a {@link ColorBinding}, with a preset
+     // picker and a live summary showing the chosen colour's name.
+     private void bindColorPreference(@NonNull String key, @StringRes int titleRes, @NonNull ColorBinding binding) {
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/settings/DirectoryChooserDialog.java b/app/src/main/java/io/github/muntashirakon/AppManager/settings/DirectoryChooserDialog.java
+index 59ccca5acc6078feeab60eb4d9c98efbfa40167d..d42208b1eb03c02fef912fddeaff6e7c5d90d1aa 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/settings/DirectoryChooserDialog.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/settings/DirectoryChooserDialog.java
+@@ -54,8 +54,7 @@ public final class DirectoryChooserDialog {
+         ListView listView = new ListView(context);
+         ArrayAdapter<String> adapter = new ArrayAdapter<>(context, android.R.layout.simple_list_item_1);
+         listView.setAdapter(adapter);
+-        MaterialAlertDialogBuilder builder = new MaterialAlertDialogBuilder(context,
+-                R.style.ThemeOverlay_AppTheme_MaterialAlertDialog_YellowOnBlack)
++        MaterialAlertDialogBuilder builder = io.github.muntashirakon.AppManager.utils.ForkDialog.builder(context)
+                 .setView(listView)
+                 .setPositiveButton(chooseLabelRes, (d, w) -> cb.onChosen(current[0].getFilePath()))
+                 .setNegativeButton(R.string.cancel, null);
+@@ -103,7 +102,7 @@ public final class DirectoryChooserDialog {
+      */
+     public static void applyYellowBorder(@NonNull Context context, @NonNull AlertDialog dialog) {
+         Window w = dialog.getWindow();
+-        if (w != null) {
++        if (w != null && io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance.useOriginal(context)) {
+             Drawable bg = ContextCompat.getDrawable(context, R.drawable.alert_dialog_bg_yellow_on_black);
+             if (bg != null) {
+                 int inset = Math.round(context.getResources().getDisplayMetrics().density * 16);
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/settings/ModeOfOpsPreference.java b/app/src/main/java/io/github/muntashirakon/AppManager/settings/ModeOfOpsPreference.java
+index 5b8724094837b0cef2f7b65af2acc1fcf14263f2..fd449f80a48316332f3348bd0f0469c2f1955afc 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/settings/ModeOfOpsPreference.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/settings/ModeOfOpsPreference.java
+@@ -111,7 +111,7 @@ public class ModeOfOpsPreference extends Fragment {
+         // than in the layout because the palette is a runtime preference.
+         int forkText = ForkThemeUtils.getTextColor();
+         MaterialCardView statusCard = view.findViewById(R.id.status_card);
+-        statusCard.setCardBackgroundColor(ForkThemeUtils.getBackgroundColor());
++        statusCard.setCardBackgroundColor(io.github.muntashirakon.AppManager.utils.MaterialBorders.tonalFill(view.getContext(), ForkThemeUtils.getBackgroundColor()));
+         statusCard.setStrokeColor(ForkThemeUtils.getBorderColor());
+         statusCard.setStrokeWidth(Math.round(ForkThemeUtils.dpToPx(view.getContext(),
+                 ForkThemeUtils.getBorderWidthDp())));
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/settings/SettingsExportImportPanel.java b/app/src/main/java/io/github/muntashirakon/AppManager/settings/SettingsExportImportPanel.java
+index c34205d1efbafbc8ec1415b08ea93f2ab551ef05..7360d71853e8f2514181fb3f4fc502c62ec1c112 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/settings/SettingsExportImportPanel.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/settings/SettingsExportImportPanel.java
+@@ -233,8 +233,7 @@ public final class SettingsExportImportPanel {
+         lp.setMargins(m, m, m, m);
+         scroll.addView(root, lp);
+ 
+-        mDialog = new MaterialAlertDialogBuilder(mActivity,
+-                R.style.ThemeOverlay_AppTheme_MaterialAlertDialog_YellowOnBlack)
++        mDialog = io.github.muntashirakon.AppManager.utils.ForkDialog.builder(mActivity)
+                 .setView(scroll)
+                 .create();
+         mDialog.setOnDismissListener(d -> onDismiss.run());
+@@ -353,8 +352,7 @@ public final class SettingsExportImportPanel {
+         for (int i = 0; i < zips.size(); i++) {
+             names[i] = zips.get(i).getName();
+         }
+-        AlertDialog picker = new MaterialAlertDialogBuilder(mActivity,
+-                R.style.ThemeOverlay_AppTheme_MaterialAlertDialog_YellowOnBlack)
++        AlertDialog picker = io.github.muntashirakon.AppManager.utils.ForkDialog.builder(mActivity)
+                 .setTitle(R.string.settings_import)
+                 .setItems(names, (d, which) -> importFrom(zips.get(which)))
+                 .setNegativeButton(R.string.cancel, null)
+@@ -459,8 +457,7 @@ public final class SettingsExportImportPanel {
+     private AlertDialog infoDialog(@NonNull LinearLayout box, boolean cancelable) {
+         NestedScrollView scroll = new NestedScrollView(mActivity);
+         scroll.addView(box);
+-        return new MaterialAlertDialogBuilder(mActivity,
+-                R.style.ThemeOverlay_AppTheme_MaterialAlertDialog_YellowOnBlack)
++        return io.github.muntashirakon.AppManager.utils.ForkDialog.builder(mActivity)
+                 .setView(scroll)
+                 .setCancelable(cancelable)
+                 .create();
+@@ -502,7 +499,8 @@ public final class SettingsExportImportPanel {
+         GradientDrawable g = new GradientDrawable();
+         g.setColor(io.github.muntashirakon.AppManager.utils.ForkPalette.get(io.github.muntashirakon.AppManager.utils.ForkPalette.GROUND));
+         g.setCornerRadius(cornerDp * mDensity);
+-        g.setStroke(Math.round(strokeDp * mDensity), mYellow);
++        g.setColor(io.github.muntashirakon.AppManager.utils.MaterialBorders.tonalFill(mActivity, io.github.muntashirakon.AppManager.utils.ForkPalette.get(io.github.muntashirakon.AppManager.utils.ForkPalette.GROUND)));
++        g.setStroke(io.github.muntashirakon.AppManager.utils.MaterialBorders.pixels(mActivity, strokeDp), mYellow);
+         return g;
+     }
+ 
+@@ -545,7 +543,7 @@ public final class SettingsExportImportPanel {
+     @NonNull
+     private Button pill(@NonNull String label) {
+         GradientDrawable bg = box(100, 0);
+-        bg.setStroke(Math.round(1.5f * mDensity), mYellow);
++        bg.setStroke(io.github.muntashirakon.AppManager.utils.MaterialBorders.pixels(mActivity, 1.5f), mYellow);
+         RippleDrawable ripple = new RippleDrawable(
+                 ColorStateList.valueOf((mYellow & 0x00FFFFFF) | 0x33000000), bg, null);
+         Button b = new Button(mActivity);
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkDialog.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkDialog.java
+index 4cd0bf665f56fa2d088b3ccd88eea9ad11cbe8b2..dd9d12ec19b2e6cd3d5e9b00a46d1afd3880537e 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkDialog.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkDialog.java
+@@ -3,13 +3,18 @@
+ package io.github.muntashirakon.AppManager.utils;
+ 
+ import android.content.Context;
++import android.util.TypedValue;
+ 
+ import androidx.annotation.NonNull;
++import androidx.annotation.Nullable;
+ import androidx.appcompat.app.AlertDialog;
+ 
+ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+ 
+ import io.github.muntashirakon.AppManager.R;
++import io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance;
++import io.github.muntashirakon.AppManager.utils.appearance.MaterialPalette;
++import io.github.muntashirakon.dialog.DialogAppearance;
+ import io.github.muntashirakon.util.UiUtils;
+ 
+ /**
+@@ -38,12 +43,31 @@ public final class ForkDialog {
+     }
+ 
+     /**
+-     * A {@link MaterialAlertDialogBuilder} pinned to the yellow-on-black dialog
+-     * overlay. Pair with {@link #present(MaterialAlertDialogBuilder)} to also get
+-     * the yellow window border.
++     * The process palette may be active even when this particular context has the
++     * original theme (for example, a preview or a legacy panel). Respect both the
++     * actual host theme and the independent dialog/menu preference.
+      */
++    @Nullable
++    static MaterialPalette materialSurfacePalette(@NonNull Context context) {
++        if (!DialogAppearance.isEnabled(context)) return null;
++        TypedValue theme = new TypedValue();
++        if (!context.getTheme().resolveAttribute(io.github.muntashirakon.ui.R.attr.amxDialogLightTheme,
++                theme, true) || theme.resourceId != R.style.ThemeOverlay_AppManager_Ux08_Dialog_Light) {
++            return null;
++        }
++        return MaterialAppearance.palette(context);
++    }
++
++    /** Explicit fork builder: adapt only when the actual host opted into UX08 dialogs. */
+     @NonNull
+     public static MaterialAlertDialogBuilder builder(@NonNull Context context) {
++        MaterialPalette palette = materialSurfacePalette(context);
++        if (palette != null) {
++            int theme = !palette.dark ? R.style.ThemeOverlay_AppManager_Ux08_Dialog_Light
++                    : palette.black ? R.style.ThemeOverlay_AppManager_Ux08_Dialog_Black
++                    : R.style.ThemeOverlay_AppManager_Ux08_Dialog_Dark;
++            return new MaterialAlertDialogBuilder(context, theme);
++        }
+         return new MaterialAlertDialogBuilder(context,
+                 R.style.ThemeOverlay_AppTheme_MaterialAlertDialog_YellowOnBlack);
+     }
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkPalette.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkPalette.java
+index 7fed98a9cb8bc02d3d2a74f827c55e3159d1254c..7be68f65c49294bce8893729945bb428c8edf6b1 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkPalette.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkPalette.java
+@@ -293,7 +293,12 @@ public final class ForkPalette {
+     // ---- laying the roles over the resources ----
+ 
+     private static int sEpoch = 1;
+-    private static final Map<MaterialPalette, Object> sLoaders = new HashMap<>();
++    private static final Map<MaterialPalette, Object> sLoaders = new java.util.LinkedHashMap<MaterialPalette, Object>(16, 0.75f, true) {
++        @Override
++        protected boolean removeEldestEntry(Map.Entry<MaterialPalette, Object> eldest) {
++            return size() > 24;
++        }
++    };
+     private static final WeakHashMap<Resources, Object> sApplied = new WeakHashMap<>();
+     private static final WeakHashMap<Activity, Integer> sActivityEpoch = new WeakHashMap<>();
+     private static final WeakHashMap<Activity, MaterialPalette> sActivityPalette = new WeakHashMap<>();
+@@ -357,6 +362,7 @@ public final class ForkPalette {
+         map.put(R.color.settings_description, palette == null
+                 ? ColorPrefs.getStoredColor(context, ColorPrefs.SETTINGS_DESCRIPTION, 0xFFC8C800) : palette.secondary);
+         for (Item i : ITEMS) map.put(i.colorRes, palette == null ? getOriginal(context, i.key) : materialColor(palette, i.key));
++        if (palette == null) map.put(R.color.amx_ux08_decorative_stroke, getOriginal(context, TEXT));
+         if (palette != null) {
+             io.github.muntashirakon.AppManager.utils.appearance.MaterialYouResources.apply(map, palette);
+             // Existing screen resources outside the generated role graph also carry semantic colors.
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkThemeUtils.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkThemeUtils.java
+index e22f7b1cb8117378851cf42d4d99399a9c64e936..ec6055986237da7fd03228989d941f8ba547f7e7 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkThemeUtils.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkThemeUtils.java
+@@ -45,7 +45,7 @@ public final class ForkThemeUtils {
+     }
+ 
+     public static int getBorderWidthDp() {
+-        return MaterialAppearance.useOriginal(ContextUtils.getContext()) ? Prefs.Appearance.getThemeBorderWidthDp()
++        return MaterialAppearance.borderMode(ContextUtils.getContext()) == 2 ? Prefs.Appearance.getThemeBorderWidthDp()
+                 : Math.round(MaterialAppearance.decorativeWidth(ContextUtils.getContext(), 1f));
+     }
+ 
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/MenuPills.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/MenuPills.java
+index 7e4db4fbabf750ca72e2a16c58f5f03b5e35bdfb..e97e2aa947406c6633c5ab126712798090410841 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/utils/MenuPills.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/MenuPills.java
+@@ -447,10 +447,10 @@ public final class MenuPills {
+     }
+ 
+     public static int popupTheme(@NonNull Context context, int original) {
+-        io.github.muntashirakon.AppManager.utils.appearance.MaterialPalette p = io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance.palette(context);
++        if (!io.github.muntashirakon.dialog.DialogAppearance.isEnabled(context)) return original;
++        io.github.muntashirakon.AppManager.utils.appearance.MaterialPalette p = ForkDialog.materialSurfacePalette(context);
+         if (p != null) return !p.dark ? R.style.ThemeOverlay_AppManager_Ux08_Menu_Light
+                 : p.black ? R.style.ThemeOverlay_AppManager_Ux08_Menu_Black : R.style.ThemeOverlay_AppManager_Ux08_Menu_Dark;
+-        if (!io.github.muntashirakon.dialog.DialogAppearance.isEnabled(context)) return original;
+         return io.github.muntashirakon.dialog.DialogAppearance.isLight(context)
+                 ? R.style.ThemeOverlay_AppManager_Menu_Light : R.style.ThemeOverlay_AppManager_Menu_Dark;
+     }
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/UIUtils.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/UIUtils.java
+index c8ded4e14ece2305a2433e3778c24e028b25d3f7..080ec8946d1eece2fe6585351ac8137354cac02f 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/utils/UIUtils.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/UIUtils.java
+@@ -14,7 +14,6 @@ import android.graphics.Rect;
+ import android.graphics.Typeface;
+ import android.graphics.drawable.BitmapDrawable;
+ import android.graphics.drawable.Drawable;
+-import android.graphics.drawable.InsetDrawable;
+ import android.os.Build;
+ import android.text.Spannable;
+ import android.text.SpannableStringBuilder;
+@@ -31,7 +30,6 @@ import android.text.style.TypefaceSpan;
+ import android.text.style.UnderlineSpan;
+ import android.util.TypedValue;
+ import android.view.ContextThemeWrapper;
+-import android.view.Window;
+ import android.view.Gravity;
+ import android.view.LayoutInflater;
+ import android.view.View;
+@@ -50,7 +48,6 @@ import androidx.annotation.StringRes;
+ import androidx.annotation.UiThread;
+ import androidx.appcompat.app.ActionBar;
+ import androidx.appcompat.app.AlertDialog;
+-import androidx.core.content.ContextCompat;
+ import androidx.fragment.app.FragmentActivity;
+ 
+ import com.google.android.material.color.MaterialColors;
+@@ -84,21 +81,14 @@ public class UIUtils {
+                                                       @NonNull MaterialAlertDialogBuilder builder) {
+         AlertDialog dialog = builder.create();
+         dialog.show();
+-        Window window = dialog.getWindow();
+-        if (window != null) {
+-            Drawable background = ContextCompat.getDrawable(context, R.drawable.alert_dialog_bg_yellow_on_black);
+-            if (background != null) {
+-                int inset = Math.round(context.getResources().getDisplayMetrics().density * 16);
+-                window.setBackgroundDrawable(new InsetDrawable(background, inset));
+-            }
+-        }
++        UiUtils.applyForkDialogBorder(dialog);
+         return dialog;
+     }
+ 
+     /** A builder carrying the yellow-on-black overlay explicitly — see above. */
+     @NonNull
+     public static MaterialAlertDialogBuilder yellowOnBlackDialog(@NonNull Context context) {
+-        return new MaterialAlertDialogBuilder(context, R.style.ThemeOverlay_AppTheme_MaterialAlertDialog_YellowOnBlack);
++        return ForkDialog.builder(context);
+     }
+ 
+     static final Spannable.Factory sSpannableFactory = Spannable.Factory.getInstance();
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/AppearanceUtils.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/AppearanceUtils.java
+index a561b80eee0e0c566cb9835238bf0f9da010d853..f329e838f21fc551bf30e887f9cfdab3da41ee8c 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/AppearanceUtils.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/AppearanceUtils.java
+@@ -233,6 +233,12 @@ public final class AppearanceUtils {
+ 
+         @Override
+         public void onActivityResumed(@NonNull Activity activity) {
++            // Wallpaper overlays may be updated while the process is backgrounded.
++            // Re-resolve once on resume; isStale compares the actual palette, not just its name.
++            if (!MaterialAppearance.useOriginal(activity) && "dynamic".equals(MaterialAppearance.scheme(activity))) {
++                MaterialAppearance.invalidatePalette();
++                io.github.muntashirakon.AppManager.utils.ForkPalette.apply(activity.getApplication());
++            }
+             // Fork (+123): a colour role changed while this screen was in the back stack.
+             recreateStale(activity);
+         }
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialPalette.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialPalette.java
+index 1a7e7e808c24f8915f70c42fdb07082ffaf8e961..c01ad0e0302c51a63d5ebb8940214afb15182ca6 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialPalette.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialPalette.java
+@@ -89,7 +89,8 @@ public final class MaterialPalette {
+             case "chip": case "addpill": case "freeze_thawed": case "freeze_level_1":
+             case "monitor_killable": case "monitor_detail_section": case "oplog_batch":
+             case "oplog_app": return primary;
+-            case "role_delete": case "section_warning": case "oplog_fail_mark":
++            case "oplog_fail_mark": return onErrorContainer;
++            case "role_delete": case "section_warning":
+             case "label_system": case "package_trackers": case "date_readable": case "uid_shared":
+             case "sdk_cleartext": case "stroke_system": case "monitor_leak": case "oplog_warn":
+             case "label_frozen_system": return error;
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialYouColors.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialYouColors.java
+index 2a7a231f27ccd11e7c39ec1b2a4a3126f179ed19..40907faba1e30a3cb74e84c70d3e81b03b96af45 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialYouColors.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialYouColors.java
+@@ -32,7 +32,17 @@ final class MaterialYouColors {
+             accent(out, new String[]{"Primary", "Secondary", "Tertiary"}[i], dark,
+                     a[0], a[1], a[2], a[3], a[4], a[5]);
+         }
+-        surface(out, dark, black, 0xF8FAF7, 0x111511, 0x191D19, 0xE1E4DE,
++        if ("blue".equals(scheme)) {
++            surface(out, dark, black, 0xF8F9FF, 0x111318, 0x1A1B20, 0xE2E2E9,
++                    0x424754, 0xC2C6D6, 0x737783, 0x8D919E, 0xC3C6D1, 0x424754,
++                    0xFFFFFF, 0xF0F1F8, 0xEAEBF2, 0xE4E5EC, 0xDFE0E7,
++                    0x0D0F14, 0x191B21, 0x1E2026, 0x292B31, 0x33353B);
++        } else if ("neutral".equals(scheme)) {
++            surface(out, dark, black, 0xFAF9FA, 0x141414, 0x1B1B1D, 0xE4E2E4,
++                    0x484649, 0xC8C5C8, 0x777578, 0x939193, 0xCBC7CB, 0x484649,
++                    0xFFFFFF, 0xF3F2F3, 0xEDEBED, 0xE7E5E7, 0xE1DFE1,
++                    0x101010, 0x1B1B1B, 0x212021, 0x2B2A2B, 0x353435);
++        } else surface(out, dark, black, 0xF8FAF7, 0x111511, 0x191D19, 0xE1E4DE,
+                 0x414942, 0xC1C9C0, 0x717970, 0x8B938A, 0xC4CDC3, 0x414942,
+                 0xFFFFFF, 0xF0F4EE, 0xE9EEE8, 0xE3E8E2, 0xDDE3DC,
+                 0x0C100D, 0x191D19, 0x1D221E, 0x272C27, 0x323732);
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialYouResources.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialYouResources.java
+index 064fd1d523a93151871639538586e8e22cefd328..2c6447ffde2fb36ded62be17ad922afebab42903 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialYouResources.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialYouResources.java
+@@ -8,6 +8,8 @@ import io.github.muntashirakon.AppManager.R;
+ public final class MaterialYouResources {
+     private MaterialYouResources() {}
+     public static void apply(Map<Integer, Integer> map, MaterialPalette p) {
++        map.put(R.color.amx_ux08_decorative_stroke, p.borderMode == 0 ? 0
++                : p.borderMode == 1 ? p.attribute("colorOutlineVariant") : p.outline);
+         if (!p.dark) {
+             map.put(R.color.amx_ux08_light_color_primary, p.attribute("colorPrimary"));
+             map.put(R.color.amx_ux08_light_color_on_primary, p.attribute("colorOnPrimary"));
+diff --git a/app/src/main/res/layout/m3_preference_top_switch.xml b/app/src/main/res/layout/m3_preference_top_switch.xml
+index fc1194d0eb1c7026f0ad95598c82d4ce65a1136f..ae97a9d23fb373db8735592670402bcd28776890 100644
+--- a/app/src/main/res/layout/m3_preference_top_switch.xml
++++ b/app/src/main/res/layout/m3_preference_top_switch.xml
+@@ -13,8 +13,8 @@
+     android:layout_height="wrap_content"
+     android:minHeight="?android:attr/listPreferredItemHeightSmall"
+     android:focusable="true"
+-    app:cardBackgroundColor="@android:color/transparent"
+-    app:strokeColor="@color/theme_bright_yellow"
++    app:cardBackgroundColor="?attr/amxUx08TopSwitchFill"
++    app:strokeColor="?attr/amxUx08TopSwitchStroke"
+     app:strokeWidth="2dp"
+     android:layout_marginHorizontal="@dimen/padding_large">
+ 
+diff --git a/app/src/main/res/values-night/amx_ux08_input_defaults.xml b/app/src/main/res/values-night/amx_ux08_input_defaults.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..76929188a60ae56184900d9dc9ff5ba76576fe8d
+--- /dev/null
++++ b/app/src/main/res/values-night/amx_ux08_input_defaults.xml
+@@ -0,0 +1,10 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
++<resources>
++    <style name="AppThemeOverlay" parent="Theme.Material3.Dark.NoActionBar">
++        <item name="android:statusBarColor">@android:color/transparent</item>
++        <item name="android:navigationBarColor">@android:color/transparent</item>
++        <item name="amxUx08InputMode">outline</item>
++        <item name="amxUx08InputFill">@android:color/transparent</item>
++    </style>
++</resources>
+diff --git a/app/src/main/res/values-v23/amx_ux08_input_defaults.xml b/app/src/main/res/values-v23/amx_ux08_input_defaults.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..c159cbb79e41af0d36316146231b27bf2d67a5cb
+--- /dev/null
++++ b/app/src/main/res/values-v23/amx_ux08_input_defaults.xml
+@@ -0,0 +1,11 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
++<resources>
++    <style name="AppThemeOverlay" parent="Theme.Material3.Light.NoActionBar">
++        <item name="android:windowLightStatusBar">true</item>
++        <item name="android:statusBarColor">@android:color/transparent</item>
++        <item name="android:navigationBarColor">#99000000</item>
++        <item name="amxUx08InputMode">outline</item>
++        <item name="amxUx08InputFill">@android:color/transparent</item>
++    </style>
++</resources>
+diff --git a/app/src/main/res/values-v27/amx_ux08_input_defaults.xml b/app/src/main/res/values-v27/amx_ux08_input_defaults.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..f54637e464a5d6ff762fb5242bf114a13e3efc71
+--- /dev/null
++++ b/app/src/main/res/values-v27/amx_ux08_input_defaults.xml
+@@ -0,0 +1,13 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
++<resources>
++    <style name="AppThemeOverlay" parent="Theme.Material3.DayNight.NoActionBar">
++        <item name="android:windowLightStatusBar">true</item>
++        <item name="android:windowLightNavigationBar">true</item>
++        <item name="android:statusBarColor">@android:color/transparent</item>
++        <item name="android:navigationBarColor">@android:color/transparent</item>
++        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
++        <item name="amxUx08InputMode">outline</item>
++        <item name="amxUx08InputFill">@android:color/transparent</item>
++    </style>
++</resources>
+diff --git a/app/src/main/res/values-v29/amx_ux08_input_defaults.xml b/app/src/main/res/values-v29/amx_ux08_input_defaults.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..00661ab2f401878d422c8c49f51b43fc47d6c6f4
+--- /dev/null
++++ b/app/src/main/res/values-v29/amx_ux08_input_defaults.xml
+@@ -0,0 +1,14 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
++<resources>
++    <style name="AppThemeOverlay" parent="Theme.Material3.DayNight.NoActionBar">
++        <item name="android:windowLightStatusBar">true</item>
++        <item name="android:windowLightNavigationBar">true</item>
++        <item name="android:enforceNavigationBarContrast">false</item>
++        <item name="android:statusBarColor">@android:color/transparent</item>
++        <item name="android:navigationBarColor">@android:color/transparent</item>
++        <item name="android:windowLayoutInDisplayCutoutMode">shortEdges</item>
++        <item name="amxUx08InputMode">outline</item>
++        <item name="amxUx08InputFill">@android:color/transparent</item>
++    </style>
++</resources>
+diff --git a/app/src/main/res/values/amx_app_theme.xml b/app/src/main/res/values/amx_app_theme.xml
+index 6284d7cd738c063292505b6cb4e89981a326671f..4b24f561c7f1bfed9687b654ffe45b84dc2fa514 100644
+--- a/app/src/main/res/values/amx_app_theme.xml
++++ b/app/src/main/res/values/amx_app_theme.xml
+@@ -7,6 +7,8 @@
+     <string name="amx_material_unavailable">The application-wide Material palette requires Android 11 or newer and a working resource loader. Your original skin and individual Material layout options remain available.</string>
+     <string name="amx_original_colors_notice">Original skin colors (applied when the original skin is enabled)</string>
+     <style name="AppTheme.AmxMaterial.Base" parent="AppTheme">
++        <item name="amxUx08InputMode">filled</item>
++        <item name="amxUx08InputFill">?attr/colorSurfaceContainerHighest</item>
+         <item name="amxDialogLightTheme">@style/ThemeOverlay.AppManager.Ux08.Dialog.Light</item>
+         <item name="amxDialogDarkTheme">@style/ThemeOverlay.AppManager.Ux08.Dialog.Dark</item>
+         <item name="viewInflaterClass">com.google.android.material.theme.MaterialComponentsViewInflater</item>
+@@ -14,6 +16,8 @@
+         <item name="forkDialogBorderDrawable">@null</item>
+         <item name="elevationOverlayEnabled">false</item>
+         <item name="materialCardViewStyle">@style/Widget.AppManager.Ux08.Card</item>
++        <item name="amxUx08TopSwitchStroke">@color/amx_ux08_decorative_stroke</item>
++        <item name="amxUx08TopSwitchFill">?attr/colorSurfaceContainer</item>
+         <item name="materialSwitchStyle">@style/Widget.Material3.CompoundButton.MaterialSwitch</item>
+         <item name="textInputStyle">@style/Widget.AppManager.Ux08.Input</item>
+         <item name="materialButtonStyle">@style/Widget.Material3.Button</item>
+diff --git a/app/src/main/res/values/amx_ux08_colors.xml b/app/src/main/res/values/amx_ux08_colors.xml
+index 7d58f8e0f047b824e6ebedaac65dc18eff63c15f..bf842fd119aafa73830ea0f773a9c91f5ca38a60 100644
+--- a/app/src/main/res/values/amx_ux08_colors.xml
++++ b/app/src/main/res/values/amx_ux08_colors.xml
+@@ -175,4 +175,5 @@
+     <color name="amx_ux08_black_android_window_background">#000000</color>
+     <color name="amx_ux08_black_elevation_overlay_color">#000000</color>
+     <color name="amx_ux08_black_android_text_color_highlight">#205131</color>
++    <color name="amx_ux08_decorative_stroke">#FFFFFF00</color>
+ </resources>
+diff --git a/app/src/main/res/values/amx_ux08_components.xml b/app/src/main/res/values/amx_ux08_components.xml
+index 4f03abc68607f7d4c3dbecf5993427101edafac1..cbfeb6bf37fcf8f9e7d73c1d67d1868b71e9e59d 100644
+--- a/app/src/main/res/values/amx_ux08_components.xml
++++ b/app/src/main/res/values/amx_ux08_components.xml
+@@ -2,6 +2,8 @@
+ <!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+ <resources>
+     <style name="ThemeOverlay.AppManager.Ux08.Dialog.Light" parent="ThemeOverlay.Material3.MaterialAlertDialog">
++        <item name="amxUx08InputMode">filled</item>
++        <item name="amxUx08InputFill">?attr/colorSurfaceContainerHighest</item>
+         <item name="amxMaterialSurface">true</item>
+         <item name="forkDialogBorderDrawable">@null</item>
+         <item name="forkBottomSheetBorderDrawable">@null</item>
+@@ -88,6 +90,8 @@
+         <item name="actionMenuTextColor">@color/amx_ux08_light_color_on_surface</item>
+     </style>
+     <style name="ThemeOverlay.AppManager.Ux08.Dialog.Dark" parent="ThemeOverlay.Material3.MaterialAlertDialog">
++        <item name="amxUx08InputMode">filled</item>
++        <item name="amxUx08InputFill">?attr/colorSurfaceContainerHighest</item>
+         <item name="amxMaterialSurface">true</item>
+         <item name="forkDialogBorderDrawable">@null</item>
+         <item name="forkBottomSheetBorderDrawable">@null</item>
+@@ -174,6 +178,8 @@
+         <item name="actionMenuTextColor">@color/amx_ux08_dark_color_on_surface</item>
+     </style>
+     <style name="ThemeOverlay.AppManager.Ux08.Dialog.Black" parent="ThemeOverlay.Material3.MaterialAlertDialog">
++        <item name="amxUx08InputMode">filled</item>
++        <item name="amxUx08InputFill">?attr/colorSurfaceContainerHighest</item>
+         <item name="amxMaterialSurface">true</item>
+         <item name="forkDialogBorderDrawable">@null</item>
+         <item name="forkBottomSheetBorderDrawable">@null</item>
+@@ -268,4 +274,36 @@
+         <item name="boxBackgroundColor">?attr/colorSurfaceContainerHighest</item>
+         <item name="shapeAppearanceOverlay">@style/ShapeAppearance.AppTheme.LargeComponent</item>
+     </style>
++    <attr name="amxUx08TopSwitchFill" format="color|reference" />
++    <attr name="amxUx08TopSwitchStroke" format="color|reference" />
++    <style name="Widget.AppTheme.CardView.ListItem.Outlined" parent="Widget.Material3.CardView.Outlined">
++        <item name="cardCornerRadius">?attr/listItemCornerRadius</item>
++        <item name="strokeWidth">1dp</item>
++        <item name="strokeColor">@color/amx_ux08_decorative_stroke</item>
++        <item name="cardBackgroundColor">@macro/m3_comp_elevated_card_container_color</item>
++    </style>
++    <style name="Widget.AppTheme.CardView.Outlined" parent="Widget.Material3.CardView.Outlined">
++        <item name="strokeColor">@color/amx_ux08_decorative_stroke</item>
++    </style>
++    <style name="Widget.AppTheme.CardView.Outlined.DiagonallyRounded" parent="Widget.Material3.CardView.Outlined">
++        <item name="shapeAppearance">@style/ShapeAppearance.AppTheme.DiagonallyRounded</item>
++        <item name="strokeColor">@color/amx_ux08_decorative_stroke</item>
++    </style>
++    <attr name="amxUx08InputMode" format="enum">
++        <enum name="filled" value="1" />
++        <enum name="outline" value="2" />
++    </attr>
++    <attr name="amxUx08InputFill" format="color|reference" />
++    <style name="Widget.AppTheme.TextInputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox.Dense">
++        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.AppTheme.LargeComponent</item>
++        <item name="materialThemeOverlay">@style/ThemeOverlay.AppTheme.TextInputLayout</item>
++        <item name="boxBackgroundMode">?attr/amxUx08InputMode</item>
++        <item name="boxBackgroundColor">?attr/amxUx08InputFill</item>
++    </style>
++    <style name="Widget.AppTheme.TextInputLayout.ExposedDropdownMenu" parent="Widget.Material3.TextInputLayout.OutlinedBox.Dense.ExposedDropdownMenu">
++        <item name="shapeAppearanceOverlay">@style/ShapeAppearance.AppTheme.LargeComponent</item>
++        <item name="materialThemeOverlay">@style/ThemeOverlay.AppTheme.TextInputLayout</item>
++        <item name="boxBackgroundMode">?attr/amxUx08InputMode</item>
++        <item name="boxBackgroundColor">?attr/amxUx08InputFill</item>
++    </style>
+ </resources>
+diff --git a/app/src/main/res/values/amx_ux08_input_defaults.xml b/app/src/main/res/values/amx_ux08_input_defaults.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..39d86e68eb4dcb3fead4558863102b884190d9bf
+--- /dev/null
++++ b/app/src/main/res/values/amx_ux08_input_defaults.xml
+@@ -0,0 +1,10 @@
++<?xml version="1.0" encoding="utf-8"?>
++<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
++<resources>
++    <style name="AppThemeOverlay" parent="Theme.Material3.Light.NoActionBar">
++        <item name="android:statusBarColor">#99000000</item>
++        <item name="android:navigationBarColor">#99000000</item>
++        <item name="amxUx08InputMode">outline</item>
++        <item name="amxUx08InputFill">@android:color/transparent</item>
++    </style>
++</resources>
+diff --git a/app/src/main/res/values/amx_ux08_preferences.xml b/app/src/main/res/values/amx_ux08_preferences.xml
+new file mode 100644
+index 0000000000000000000000000000000000000000..d30936b5cb21e467a96139c3e9184f2be5c52333
+--- /dev/null
++++ b/app/src/main/res/values/amx_ux08_preferences.xml
+@@ -0,0 +1,17 @@
++<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
++<resources>
++    <string name="amx_ux08_scheme_title">Color scheme</string>
++    <string name="amx_ux08_borders_title">Decorative borders</string>
++    <string-array name="amx_ux08_schemes">
++        <item>Dynamic (system colors)</item><item>Green</item><item>Blue</item><item>Neutral</item>
++    </string-array>
++    <string-array name="amx_ux08_scheme_values" translatable="false">
++        <item>dynamic</item><item>green</item><item>blue</item><item>neutral</item>
++    </string-array>
++    <string-array name="amx_ux08_borders">
++        <item>Minimal</item><item>Standard</item><item>Original width</item>
++    </string-array>
++    <string-array name="amx_ux08_border_values" translatable="false">
++        <item>minimal</item><item>standard</item><item>original</item>
++    </string-array>
++</resources>
+diff --git a/app/src/main/res/values/styles.xml b/app/src/main/res/values/styles.xml
+index f7a85a3d0849fa8d9a065b76128986b1547fafec..ec2e3a3025d6abb0caa12d9065304a31faef5e01 100644
+--- a/app/src/main/res/values/styles.xml
++++ b/app/src/main/res/values/styles.xml
+@@ -98,6 +98,8 @@
+     </style>
+ 
+     <style name="AppTheme.YellowOnBlack" parent="AppTheme">
++        <item name="amxUx08TopSwitchFill">@android:color/transparent</item>
++        <item name="amxUx08TopSwitchStroke">@color/theme_bright_yellow</item>
+         <item name="amxDialogLightTheme">@style/ThemeOverlay.AppManager.Dialog.Light</item>
+         <item name="amxDialogDarkTheme">@style/ThemeOverlay.AppManager.Dialog.Dark</item>
+         <!-- Fork (+104): every MaterialSwitch inflated here is the theme's outlined switch. -->
+@@ -253,6 +255,9 @@
+          both layers - the dialog now renders as pure black with a yellow
+          hairline stroke. -->
+     <style name="ThemeOverlay.AppTheme.MaterialAlertDialog.YellowOnBlack" parent="ThemeOverlay.Material3.MaterialAlertDialog">
++        <!-- Explicit legacy fallback must override an inherited UX08 surface marker. -->
++        <item name="amxMaterialSurface">false</item>
++        <item name="materialAlertDialogTheme">@style/ThemeOverlay.AppTheme.MaterialAlertDialog.YellowOnBlack</item>
+         <item name="android:windowBackground">@drawable/alert_dialog_bg_yellow_on_black</item>
+         <item name="alertDialogStyle">@style/MaterialAlertDialog.AppTheme.YellowOnBlack</item>
+         <!-- Fork: the SELECTED control state (radio dot/ring, checkbox, switch)
+diff --git a/app/src/main/res/xml/preferences_appearance.xml b/app/src/main/res/xml/preferences_appearance.xml
+index 73e053a3c1e8547f629f2d5da4a5b787ba40fe81..ad87986eee32506f5ad32f1c0ae0839a678fb9d8 100644
+--- a/app/src/main/res/xml/preferences_appearance.xml
++++ b/app/src/main/res/xml/preferences_appearance.xml
+@@ -17,6 +17,22 @@
+             app:title="@string/pref_app_theme"
+             tools:summary="Follow system" />
+ 
++        <ListPreference
++            app:iconSpaceReserved="false"
++            app:key="amx_ux08_scheme"
++            app:persistent="false"
++            app:title="@string/amx_ux08_scheme_title"
++            app:entries="@array/amx_ux08_schemes"
++            app:entryValues="@array/amx_ux08_scheme_values" />
++
++        <ListPreference
++            app:iconSpaceReserved="false"
++            app:key="amx_ux08_borders"
++            app:persistent="false"
++            app:title="@string/amx_ux08_borders_title"
++            app:entries="@array/amx_ux08_borders"
++            app:entryValues="@array/amx_ux08_border_values" />
++
+         <SwitchPreferenceCompat
+             app:iconSpaceReserved="false"
+             app:key="app_theme_pure_black"
+diff --git a/app/src/test/java/io/github/muntashirakon/AppManager/main/MaterialDialogsMenusTest.java b/app/src/test/java/io/github/muntashirakon/AppManager/main/MaterialDialogsMenusTest.java
+index 5d675476bb8740272223f5c130dbf80dadd3563e..5405e9afeceff1e2aede0828657982597158e1ac 100644
+--- a/app/src/test/java/io/github/muntashirakon/AppManager/main/MaterialDialogsMenusTest.java
++++ b/app/src/test/java/io/github/muntashirakon/AppManager/main/MaterialDialogsMenusTest.java
+@@ -31,6 +31,8 @@ import java.util.concurrent.atomic.AtomicReference;
+ import io.github.muntashirakon.AppManager.R;
+ import io.github.muntashirakon.AppManager.utils.ForkDialog;
+ import io.github.muntashirakon.AppManager.utils.MenuPills;
++import io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance;
++import io.github.muntashirakon.AppManager.utils.appearance.MaterialPalette;
+ import io.github.muntashirakon.dialog.DialogAppearance;
+ import io.github.muntashirakon.dialog.SearchableSingleChoiceDialogBuilder;
+ import io.github.muntashirakon.dialog.TextInputDialogBuilder;
+@@ -71,6 +73,45 @@ public class MaterialDialogsMenusTest {
+         }
+     }
+ 
++    @Test
++    @org.robolectric.annotation.Config(sdk = 35)
++    public void ux08DialogAndMenuRoutingRequiresActualHostAndOptIn() {
++        Context legacy = themedContext();
++        boolean original = MaterialAppearance.prefersOriginal(legacy);
++        boolean enabled = DialogAppearance.isEnabled(legacy);
++        try {
++            MaterialAppearance.setOriginal(legacy, false);
++            DialogAppearance.setEnabled(legacy, true);
++            MaterialPalette palette = MaterialAppearance.palette(legacy);
++            assertNotNull(palette);
++            assertFalse(DialogAppearance.isMaterialSurface(ForkDialog.builder(legacy).getContext()));
++            assertTrue(DialogAppearance.isMaterialSurface(ForkDialog.standardBuilder(legacy).getContext()));
++            {
++                Context host = new ContextThemeWrapper(legacy, MaterialAppearance.theme(legacy, false, false));
++                assertTrue(DialogAppearance.isMaterialSurface(ForkDialog.builder(host).getContext()));
++                assertTrue(DialogAppearance.isMaterialSurface(ForkDialog.standardBuilder(host).getContext()));
++                int menu = !palette.dark ? R.style.ThemeOverlay_AppManager_Ux08_Menu_Light
++                        : palette.black ? R.style.ThemeOverlay_AppManager_Ux08_Menu_Black
++                        : R.style.ThemeOverlay_AppManager_Ux08_Menu_Dark;
++                assertEquals(menu, MenuPills.popupTheme(host, 123));
++                DialogAppearance.setEnabled(host, false);
++                assertFalse(DialogAppearance.isMaterialSurface(ForkDialog.builder(host).getContext()));
++                assertFalse(DialogAppearance.isMaterialSurface(ForkDialog.standardBuilder(host).getContext()));
++                assertEquals(123, MenuPills.popupTheme(host, 123));
++            }
++            DialogAppearance.setEnabled(legacy, false);
++            assertFalse(DialogAppearance.isMaterialSurface(ForkDialog.builder(legacy).getContext()));
++            assertEquals(123, MenuPills.popupTheme(legacy, 123));
++            MaterialAppearance.setOriginal(legacy, true);
++            DialogAppearance.setEnabled(legacy, true);
++            assertNull(MaterialAppearance.palette(legacy));
++            assertFalse(DialogAppearance.isMaterialSurface(ForkDialog.builder(legacy).getContext()));
++        } finally {
++            MaterialAppearance.setOriginal(legacy, original);
++            DialogAppearance.setEnabled(legacy, enabled);
++        }
++    }
++
+     @Test
+     public void explicitConfirmationOnlyAndOriginalCallbacksSurviveBothSkins() {
+         ActivityController<Activity> controller = Robolectric.buildActivity(Activity.class);
+diff --git a/app/src/test/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialAppearanceTest.java b/app/src/test/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialAppearanceTest.java
+index 7eff19cc774ad7220b29f528550a607540c754cc..715a81841f6d2ed3f502617e08d0a23d5254ceff 100644
+--- a/app/src/test/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialAppearanceTest.java
++++ b/app/src/test/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialAppearanceTest.java
+@@ -76,4 +76,27 @@ public class MaterialAppearanceTest {
+         assertTrue(MaterialAppearance.prefersBlack(context));
+         assertEquals(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM, MaterialAppearance.normalizeNightMode(999));
+     }
++    @Test
++    @Config(sdk = 30)
++    public void materialChoicesPersistAndOriginalRemainsIndependent() {
++        Context context = RuntimeEnvironment.getApplication();
++        SharedPreferences store = context.getSharedPreferences(MaterialAppearance.PREF_FILE, Context.MODE_PRIVATE);
++        store.edit().clear().apply();
++        MaterialAppearance.invalidatePalette();
++        assertEquals("dynamic", MaterialAppearance.scheme(context));
++        assertEquals("minimal", MaterialAppearance.borders(context));
++        MaterialAppearance.setScheme(context, "blue");
++        MaterialAppearance.setBorders(context, "standard");
++        assertEquals("blue", MaterialAppearance.scheme(context));
++        assertEquals(1f, MaterialAppearance.decorativeWidth(context, 3f), 0f);
++        MaterialAppearance.setOriginal(context, true);
++        assertNull(MaterialAppearance.palette(context));
++        assertEquals(3f, MaterialAppearance.decorativeWidth(context, 3f), 0f);
++        MaterialAppearance.setOriginal(context, false);
++        MaterialAppearance.setBorders(context, "minimal");
++        assertEquals(0f, MaterialAppearance.decorativeWidth(context, 3f), 0f);
++        assertEquals("blue", MaterialAppearance.scheme(context));
++        store.edit().putString(MaterialAppearance.SCHEME, "invalid").apply();
++        assertEquals("dynamic", MaterialAppearance.scheme(context));
++    }
+ }
