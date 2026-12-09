@@ -1,0 +1,402 @@
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/battery/MainCardBinder.java b/app/src/main/java/io/github/muntashirakon/AppManager/battery/MainCardBinder.java
+index 0176ba47303f706a5fa9a437087feb80300f0ae1..f41a0a7be5111877ab503f23bf86ebf75b9970ca 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/battery/MainCardBinder.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/battery/MainCardBinder.java
+@@ -2,6 +2,8 @@
+ 
+ package io.github.muntashirakon.AppManager.battery;
+ 
++import io.github.muntashirakon.AppManager.utils.MaterialBorders;
++
+ import android.content.Context;
+ import android.content.pm.ApplicationInfo;
+ import android.content.res.ColorStateList;
+@@ -275,7 +277,7 @@ public final class MainCardBinder {
+         if (!frozen) {
+             float boxDp = RunningBoxPrefs.getWidthDp(context);
+             cardView.setRadius(RunningBoxPrefs.getRadiusDp(context) * density);
+-            cardView.setStrokeWidth(boxDp <= 0f ? 0 : Math.max(1, Math.round(boxDp * density)));
++            cardView.setStrokeWidth(MaterialBorders.pixels(context, boxDp));
+             cardView.setStrokeColor(system
+                     ? ColorPrefs.getColor(context, ColorPrefs.STROKE_SYSTEM, orange)
+                     : ColorPrefs.getColor(context, ColorPrefs.STROKE_USER, yellow));
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/details/info/ActionItem.java b/app/src/main/java/io/github/muntashirakon/AppManager/details/info/ActionItem.java
+index d3bd569359db1b967c11e65eb23a01420142b6e7..57ef8f222de136d55482c072ffdcb8a2b50a1db7 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/details/info/ActionItem.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/details/info/ActionItem.java
+@@ -2,6 +2,8 @@
+ 
+ package io.github.muntashirakon.AppManager.details.info;
+ 
++import io.github.muntashirakon.AppManager.utils.MaterialBorders;
++
+ import android.content.Context;
+ import android.content.res.ColorStateList;
+ import android.view.LayoutInflater;
+@@ -55,10 +57,10 @@ class ActionItem {
+                 ? androidx.core.content.ContextCompat.getColor(context, R.color.settings_description)
+                 : io.github.muntashirakon.AppManager.utils.ForkThemeUtils.getTextColor();
+         float density = context.getResources().getDisplayMetrics().density;
+-        button.setBackgroundTintList(ColorStateList.valueOf(android.graphics.Color.TRANSPARENT));
++        button.setBackgroundTintList(ColorStateList.valueOf(MaterialBorders.tonalFill(context, android.graphics.Color.TRANSPARENT)));
+         button.setCornerRadius(Math.round(density * 1000));
+         button.setStrokeColor(ColorStateList.valueOf(ink));
+-        button.setStrokeWidth(Math.round(density * 1.5f));
++        button.setStrokeWidth(MaterialBorders.pixels(context, 1.5f));
+         button.setTextColor(ink);
+         button.setIconTint(ColorStateList.valueOf(ink));
+         button.setRippleColor(ColorStateList.valueOf((ink & 0x00FFFFFF) | 0x33000000));
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/details/info/AppInfoGroupDecoration.java b/app/src/main/java/io/github/muntashirakon/AppManager/details/info/AppInfoGroupDecoration.java
+index dc2fa7b93e2ed6194f4965f1a0632ac0df7cff59..bdb93106f39769c878c563b33858a3aec28520f0 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/details/info/AppInfoGroupDecoration.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/details/info/AppInfoGroupDecoration.java
+@@ -2,6 +2,10 @@
+ 
+ package io.github.muntashirakon.AppManager.details.info;
+ 
++import io.github.muntashirakon.AppManager.utils.MaterialBorders;
++import io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance;
++import io.github.muntashirakon.AppManager.utils.appearance.MaterialPalette;
++
+ import android.content.Context;
+ import android.graphics.Canvas;
+ import android.graphics.Paint;
+@@ -53,7 +57,15 @@ class AppInfoGroupDecoration extends RecyclerView.ItemDecoration {
+     public void onDraw(@NonNull Canvas c, @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
+         RecyclerView.Adapter<?> adapter = parent.getAdapter();
+         if (adapter == null) return;
+-        mStroke.setColor(ForkThemeUtils.getTextColor());
++        MaterialPalette palette = MaterialAppearance.palette(parent.getContext());
++        if (palette != null && palette.borderMode == 0) {
++            mStroke.setStyle(Paint.Style.FILL);
++            mStroke.setColor(palette.container);
++        } else {
++            mStroke.setStyle(Paint.Style.STROKE);
++            mStroke.setStrokeWidth(MaterialBorders.pixels(parent.getContext(), 1.5f));
++            mStroke.setColor(ForkThemeUtils.getTextColor());
++        }
+         float left = parent.getPaddingLeft() + mInset;
+         float right = parent.getWidth() - parent.getPaddingRight() - mInset;
+         int childCount = parent.getChildCount();
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/fonts/UiLanguage.java b/app/src/main/java/io/github/muntashirakon/AppManager/fonts/UiLanguage.java
+index b414b9538b2fd4889bf86e0253bf7a7d5cecc1ef..6b60cc748b82bccaeaa625e7a2699f6997a0fdd9 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/fonts/UiLanguage.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/fonts/UiLanguage.java
+@@ -2,6 +2,8 @@
+ 
+ package io.github.muntashirakon.AppManager.fonts;
+ 
++import io.github.muntashirakon.AppManager.utils.MaterialBorders;
++
+ import android.content.Context;
+ import android.graphics.Typeface;
+ import android.graphics.drawable.Drawable;
+@@ -205,7 +207,7 @@ final class UiLanguage {
+         GradientDrawable panel = new GradientDrawable();
+         panel.setColor(android.graphics.Color.TRANSPARENT);
+         panel.setCornerRadius(12 * d);
+-        panel.setStroke(Math.max(1, Math.round(1.25f * d)), ForkPalette.get(context, ForkPalette.DIALOG_FRAME));
++        panel.setStroke(MaterialBorders.pixels(context, 1.25f), ForkPalette.get(context, ForkPalette.DIALOG_FRAME));
+         box.setBackground(panel);
+         int inset = Math.round(5 * d);
+         box.setPadding(inset, inset, inset, inset);
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/main/MainRecyclerAdapter.java b/app/src/main/java/io/github/muntashirakon/AppManager/main/MainRecyclerAdapter.java
+index 79ca9a94944d2baecfdbd5eabe5b0bd7571f8cbd..d91fa9a722517aee1f94c5087c3a12f48bd08d59 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/main/MainRecyclerAdapter.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/main/MainRecyclerAdapter.java
+@@ -7,6 +7,8 @@ import static io.github.muntashirakon.AppManager.utils.UIUtils.displayLongToast;
+ import static io.github.muntashirakon.AppManager.utils.UIUtils.displayShortToast;
+ import static io.github.muntashirakon.util.AdapterUtils.PAYLOAD_HIGHLIGHT_CHANGED;
+ 
++import io.github.muntashirakon.AppManager.utils.MaterialBorders;
++
+ import android.annotation.SuppressLint;
+ import android.content.Context;
+ import android.content.Intent;
+@@ -817,8 +819,12 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
+         float density = context.getResources().getDisplayMetrics().density;
+         if (isSelected(position)) {
+             float frameWidthDp = SelectionFramePrefs.getWidthDp(context);
++            io.github.muntashirakon.AppManager.utils.appearance.MaterialPalette material = io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance.palette(context);
++            if (material != null && material.borderMode == 0) {
++                cardView.setCardBackgroundColor(ColorUtils.blendARGB(filmColor, material.selected, 0.85f));
++            }
+             cardView.setRadius(SelectionFramePrefs.getRadiusDp(context) * density);
+-            cardView.setStrokeWidth(frameWidthDp <= 0f ? 0 : Math.max(1, Math.round(frameWidthDp * density)));
++            cardView.setStrokeWidth(MaterialBorders.pixels(context, frameWidthDp));
+             cardView.setStrokeColor(ColorPrefs.getColor(context, ColorPrefs.SELECTED_FRAME, mColorYellow));
+         } else {
+             // Fork: active apps (installed, not frozen, not force-stopped) get a
+@@ -830,7 +836,7 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
+             if (item.isInstalled && !item.isFrozen && !item.isStopped) {
+                 float boxDp = RunningBoxPrefs.getWidthDp(context);
+                 cardView.setRadius(RunningBoxPrefs.getRadiusDp(context) * density);
+-                cardView.setStrokeWidth(boxDp <= 0f ? 0 : Math.max(1, Math.round(boxDp * density)));
++                cardView.setStrokeWidth(MaterialBorders.pixels(context, boxDp));
+                 cardView.setStrokeColor(item.isUser ? mcStrokeUser : mcStrokeSystem);
+             } else {
+                 cardView.setRadius(0f);
+@@ -1313,7 +1319,7 @@ public class MainRecyclerAdapter extends MultiSelectionView.Adapter<ApplicationI
+         boolean checked = isSelected(position);
+         holder.itemView.setCardBackgroundColor(palette.background(item.isInstalled, item.isFrozen, checked));
+         holder.itemView.setRadius(compactDp(holder, 12));
+-        holder.itemView.setStrokeWidth(checked ? compactDp(holder, 2) : 0);
++        holder.itemView.setStrokeWidth(checked ? MaterialBorders.pixels(context, 2) : 0);
+         holder.itemView.setStrokeColor(palette.accent);
+         holder.label.setTextColor(item.isInstalled ? palette.text : palette.secondary);
+         holder.label.setTypeface(holder.label.getTypeface(),
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/main/MaterialAppPane.java b/app/src/main/java/io/github/muntashirakon/AppManager/main/MaterialAppPane.java
+index 917f906c3f0f297a287d043433e779a685cc914e..6240e80f3dce5265813bba8acabfecead095bce2 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/main/MaterialAppPane.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/main/MaterialAppPane.java
+@@ -1,6 +1,8 @@
+ // SPDX-License-Identifier: GPL-3.0-or-later
+ package io.github.muntashirakon.AppManager.main;
+ 
++import io.github.muntashirakon.AppManager.utils.MaterialBorders;
++
+ import android.content.Context;
+ import android.content.res.ColorStateList;
+ import android.graphics.Typeface;
+@@ -92,7 +94,10 @@ final class MaterialAppPane {
+         view.setMinWidth(dp(48));
+         view.setPaddingRelative(dp(12), dp(8), dp(12), dp(8));
+         GradientDrawable background = shape(AppPanePolicy.actionFill(palette, active), 10);
+-        if (!active) background.setStroke(Math.max(1, dp(1)), ink);
++        if (!active) {
++            background.setColor(MaterialBorders.tonalFill(context, palette.surface));
++            background.setStroke(MaterialBorders.pixels(context, 1f), ink);
++        }
+         view.setBackground(new RippleDrawable(ColorStateList.valueOf(
+                 ColorUtils.setAlphaComponent(ink, 40)), background, null));
+         view.setClickable(true);
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/main/RowPills.java b/app/src/main/java/io/github/muntashirakon/AppManager/main/RowPills.java
+index 06c90caaa025effd9f4eeeab8d8ea20695cf051a..0b064b0702807167af68623b0cf14c28575a0bd7 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/main/RowPills.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/main/RowPills.java
+@@ -2,6 +2,8 @@
+ 
+ package io.github.muntashirakon.AppManager.main;
+ 
++import io.github.muntashirakon.AppManager.utils.MaterialBorders;
++
+ import android.content.Context;
+ import android.content.res.ColorStateList;
+ import android.graphics.Color;
+@@ -94,9 +96,9 @@ public final class RowPills {
+     private static Drawable outline(@NonNull Context context, @ColorInt int ink) {
+         GradientDrawable shape = new GradientDrawable();
+         shape.setShape(GradientDrawable.RECTANGLE);
+-        shape.setColor(Color.TRANSPARENT);
++        shape.setColor(MaterialBorders.tonalFill(context, Color.TRANSPARENT));
+         shape.setCornerRadius(ForkThemeUtils.dpToPx(context, 100f));
+-        shape.setStroke(Math.max(1, Math.round(ForkThemeUtils.dpToPx(context, STROKE_DP))), ink);
++        shape.setStroke(MaterialBorders.pixels(context, STROKE_DP), ink);
+         return new RippleDrawable(
+                 ColorStateList.valueOf(ColorUtils.setAlphaComponent(ink, 0x33)), shape, null);
+     }
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkCardFrame.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkCardFrame.java
+index e7295c9b9a5b518657ee37f3b6ee07b22a532c98..f8d133da62d57c704423e3580f5e8db02da63431 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkCardFrame.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkCardFrame.java
+@@ -39,9 +39,9 @@ public final class ForkCardFrame {
+     public static void apply(@NonNull Context context, @NonNull MaterialCardView card, boolean system) {
+         float density = context.getResources().getDisplayMetrics().density;
+         float boxDp = RunningBoxPrefs.getWidthDp(context);
+-        card.setCardBackgroundColor(io.github.muntashirakon.AppManager.utils.ForkPalette.get(io.github.muntashirakon.AppManager.utils.ForkPalette.GROUND));
++        card.setCardBackgroundColor(MaterialBorders.tonalFill(context, ForkPalette.get(context, ForkPalette.GROUND)));
+         card.setRadius(RunningBoxPrefs.getRadiusDp(context) * density);
+-        card.setStrokeWidth(boxDp <= 0f ? 0 : Math.max(1, Math.round(boxDp * density)));
++        card.setStrokeWidth(MaterialBorders.pixels(context, boxDp));
+         card.setStrokeColor(system
+                 ? ColorPrefs.getColor(context, ColorPrefs.STROKE_SYSTEM,
+                 ContextCompat.getColor(context, R.color.theme_bright_orange))
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkPalette.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkPalette.java
+index 749651bbeba8aff2172665154fc4b48b76010ae8..7fed98a9cb8bc02d3d2a74f827c55e3159d1254c 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkPalette.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkPalette.java
+@@ -276,6 +276,10 @@ public final class ForkPalette {
+     private static int materialColor(@NonNull MaterialPalette palette, @NonNull String key) {
+         Item item = ITEM_BY_KEY.get(key);
+         if (item == null) return palette.role(key);
++        if (palette.borderMode == 0 && item.kind == 'f' && item.what != null
++                && java.util.Arrays.asList("popup_menu_background_black", "alert_dialog_bg_yellow_on_black",
++                        "bottom_sheet_bg_yellow_on_black", "bg_dialog_pill", "bg_battery_pill", "bg_toast_shiroikuma")
++                        .contains(item.what)) return android.graphics.Color.TRANSPARENT;
+         Integer semantic = palette.attribute(item.attribute);
+         return semantic != null ? semantic : materialColor(palette, item.base);
+     }
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkThemeUtils.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkThemeUtils.java
+index 18b7f0f3b1f8fb7b10f53d55f3307d185e0c59e5..e22f7b1cb8117378851cf42d4d99399a9c64e936 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkThemeUtils.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkThemeUtils.java
+@@ -40,11 +40,13 @@ public final class ForkThemeUtils {
+     @ColorInt
+     public static int getBorderColor() {
+         MaterialPalette palette = MaterialAppearance.palette(ContextUtils.getContext());
+-        return palette == null ? Prefs.Appearance.getThemeBorderColor() : palette.outline;
++        return palette == null ? Prefs.Appearance.getThemeBorderColor()
++                : MaterialBorders.frameColor(ContextUtils.getContext(), palette.outline);
+     }
+ 
+     public static int getBorderWidthDp() {
+-        return MaterialAppearance.useOriginal(ContextUtils.getContext()) ? Prefs.Appearance.getThemeBorderWidthDp() : 1;
++        return MaterialAppearance.useOriginal(ContextUtils.getContext()) ? Prefs.Appearance.getThemeBorderWidthDp()
++                : Math.round(MaterialAppearance.decorativeWidth(ContextUtils.getContext(), 1f));
+     }
+ 
+     /**
+@@ -60,7 +62,7 @@ public final class ForkThemeUtils {
+     public static GradientDrawable makeThemedBackground(@NonNull Context context, float cornerRadiusDp) {
+         GradientDrawable drawable = new GradientDrawable();
+         drawable.setShape(GradientDrawable.RECTANGLE);
+-        drawable.setColor(getBackgroundColor());
++        drawable.setColor(MaterialBorders.tonalFill(context, getBackgroundColor()));
+         drawable.setCornerRadius(dpToPx(context, cornerRadiusDp));
+         drawable.setStroke(Math.round(dpToPx(context, getBorderWidthDp())), getBorderColor());
+         return drawable;
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkTooltips.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkTooltips.java
+index 87afc54bb7ded6fdfc9d811077e15e508fa9b404..b61ba6697cec98afef9d37118dbe9c8fe39c24a2 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkTooltips.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/ForkTooltips.java
+@@ -91,7 +91,7 @@ public final class ForkTooltips {
+         GradientDrawable panel = new GradientDrawable();
+         panel.setCornerRadius(8 * d);
+         panel.setColor(ForkPalette.get(context, ForkPalette.TOOLTIP_BG));
+-        panel.setStroke(Math.max(1, Math.round(1.25f * d)), ForkPalette.get(context, ForkPalette.TOOLTIP_FRAME));
++        panel.setStroke(MaterialBorders.pixels(context, 1.25f), ForkPalette.get(context, ForkPalette.TOOLTIP_FRAME));
+         hint.setBackground(panel);
+         hint.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                 View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/MaterialBorders.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/MaterialBorders.java
+new file mode 100644
+index 0000000000000000000000000000000000000000..2d0b791f3ae6ed8e633395c23610679c81b99290
+--- /dev/null
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/MaterialBorders.java
+@@ -0,0 +1,31 @@
++// SPDX-License-Identifier: GPL-3.0-or-later
++package io.github.muntashirakon.AppManager.utils;
++
++import android.content.Context;
++import android.graphics.Color;
++
++import androidx.annotation.NonNull;
++
++import io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance;
++import io.github.muntashirakon.AppManager.utils.appearance.MaterialPalette;
++
++/** Presentation-only styling policy. Never use for focus, error, progress or status indicators. */
++public final class MaterialBorders {
++    private MaterialBorders() {}
++
++    public static int pixels(@NonNull Context context, float originalDp) {
++        float dp = MaterialAppearance.decorativeWidth(context, originalDp);
++        return dp <= 0 ? 0 : Math.max(1, Math.round(dp * context.getResources().getDisplayMetrics().density));
++    }
++
++    public static int tonalFill(@NonNull Context context, int original) {
++        MaterialPalette p = MaterialAppearance.palette(context);
++        return p != null && p.borderMode == 0 ? p.container : original;
++    }
++
++    public static int frameColor(@NonNull Context context, int original) {
++        MaterialPalette p = MaterialAppearance.palette(context);
++        if (p == null || p.borderMode == 2) return original;
++        return p.borderMode == 0 ? Color.TRANSPARENT : p.attribute("colorOutlineVariant");
++    }
++}
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/MenuPills.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/MenuPills.java
+index 3b3b3d32048568db2aff7ff51e0e03655de13066..721b899a37a535f936fe4be8835237ee4f608dcb 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/utils/MenuPills.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/MenuPills.java
+@@ -375,8 +375,8 @@ public final class MenuPills {
+         row.setPadding(Math.round(14 * d), 0, Math.round(12 * d), 0);
+         android.graphics.drawable.GradientDrawable frame = new android.graphics.drawable.GradientDrawable();
+         frame.setCornerRadius(100 * d);
+-        frame.setColor(android.graphics.Color.TRANSPARENT);
+-        frame.setStroke(Math.max(1, Math.round(1.25f * d)), color);
++        frame.setColor(MaterialBorders.tonalFill(context, android.graphics.Color.TRANSPARENT));
++        frame.setStroke(MaterialBorders.pixels(context, 1.25f), color);
+         android.graphics.drawable.GradientDrawable mask = new android.graphics.drawable.GradientDrawable();
+         mask.setCornerRadius(100 * d);
+         mask.setColor(android.graphics.Color.WHITE);
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/PillMenuItemView.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/PillMenuItemView.java
+index ba1ca753427501be29e4d8bfbf029509dbeb7750..2fa9aaee55a9fe6e4bd05fbe0345411d7ac50077 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/utils/PillMenuItemView.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/PillMenuItemView.java
+@@ -244,8 +244,8 @@ public class PillMenuItemView extends ListMenuItemView {
+         GradientDrawable frame = new GradientDrawable();
+         frame.setShape(GradientDrawable.RECTANGLE);
+         frame.setCornerRadius(radius);
+-        frame.setColor(Color.TRANSPARENT);
+-        frame.setStroke(Math.max(1, Math.round(1.25f * getResources().getDisplayMetrics().density)), color);
++        frame.setColor(MaterialBorders.tonalFill(getContext(), Color.TRANSPARENT));
++        frame.setStroke(MaterialBorders.pixels(getContext(), 1.25f), color);
+ 
+         GradientDrawable mask = new GradientDrawable();
+         mask.setShape(GradientDrawable.RECTANGLE);
+diff --git a/app/src/main/java/io/github/muntashirakon/AppManager/utils/Pills.java b/app/src/main/java/io/github/muntashirakon/AppManager/utils/Pills.java
+index ae6585c5694ee0ca94788715f033e0003833c8bc..d825f61531076ddcaf2d02cb25047643bb8ebc6e 100644
+--- a/app/src/main/java/io/github/muntashirakon/AppManager/utils/Pills.java
++++ b/app/src/main/java/io/github/muntashirakon/AppManager/utils/Pills.java
+@@ -2,6 +2,9 @@
+ 
+ package io.github.muntashirakon.AppManager.utils;
+ 
++import io.github.muntashirakon.AppManager.utils.appearance.MaterialAppearance;
++import io.github.muntashirakon.AppManager.utils.appearance.MaterialPalette;
++
+ import android.content.Context;
+ import android.content.res.ColorStateList;
+ import android.graphics.Color;
+@@ -97,9 +100,9 @@ public final class Pills {
+     public static Drawable frame(@NonNull Context context, boolean main, @ColorInt int color) {
+         float d = context.getResources().getDisplayMetrics().density;
+         GradientDrawable frame = new GradientDrawable();
+-        frame.setColor(Color.TRANSPARENT);
++        frame.setColor(MaterialBorders.tonalFill(context, Color.TRANSPARENT));
+         frame.setCornerRadius(100 * d);
+-        frame.setStroke(Math.max(1, Math.round((main ? MAIN_DP : REGULAR_DP) * d)), color);
++        frame.setStroke(MaterialBorders.pixels(context, main ? MAIN_DP : REGULAR_DP), color);
+         GradientDrawable mask = new GradientDrawable();
+         mask.setCornerRadius(100 * d);
+         mask.setColor(Color.WHITE);
+@@ -118,6 +121,24 @@ public final class Pills {
+             int frame = destructive ? ForkPalette.get(context, ForkPalette.DELETE)
+                     : ForkPalette.get(context, ForkPalette.BUTTON_FRAME);
+             int text = destructive ? frame : ForkPalette.get(context, ForkPalette.BUTTON_TEXT);
++            MaterialPalette p = MaterialAppearance.palette(context);
++            if (p != null && p.borderMode != 2) {
++                int bg = main ? (destructive ? p.error : p.primary) : p.container;
++                int fg = main ? (destructive ? p.onError : p.onPrimary) : (destructive ? p.error : p.text);
++                int selectedInk = p.attribute("colorOnPrimaryContainer");
++                int[][] checks = {{-android.R.attr.state_enabled}, {android.R.attr.state_checked}, {}};
++                b.setBackgroundTintList(b.isCheckable() ? new ColorStateList(checks,
++                        new int[]{ForkPalette.disabled(bg), p.selected, bg}) : states(bg));
++                ColorStateList ink = b.isCheckable() ? new ColorStateList(checks,
++                        new int[]{ForkPalette.disabled(fg), selectedInk, fg}) : states(fg);
++                b.setTextColor(ink);
++                b.setIconTint(ink);
++                b.setStrokeColor(states(p.attribute("colorOutlineVariant")));
++                b.setStrokeWidth(MaterialBorders.pixels(context, 1f));
++                b.setRippleColor(ColorStateList.valueOf(ColorUtils.setAlphaComponent(fg, 40)));
++                b.setCornerRadius(Math.round(100 * d));
++                return;
++            }
+             if (b.isCheckable()) {
+                 // A segment of a selector: the fill marks the chosen one, the frame stays.
+                 int ground = ForkPalette.get(context, ForkPalette.GROUND);
+@@ -192,6 +213,13 @@ public final class Pills {
+             Context context = fab.getContext();
+             float d = context.getResources().getDisplayMetrics().density;
+             int frame = ForkPalette.get(context, ForkPalette.BUTTON_FRAME);
++            MaterialPalette p = MaterialAppearance.palette(context);
++            if (p != null && p.borderMode != 2) {
++                fab.setBackgroundTintList(ColorStateList.valueOf(p.selected));
++                fab.setImageTintList(ColorStateList.valueOf(p.attribute("colorOnPrimaryContainer")));
++                fab.setRippleColor(ColorUtils.setAlphaComponent(p.attribute("colorOnPrimaryContainer"), 40));
++                return;
++            }
+             fab.setBackgroundTintList(ColorStateList.valueOf(ForkPalette.get(context, ForkPalette.GROUND)));
+             fab.setImageTintList(ColorStateList.valueOf(ForkPalette.get(context, ForkPalette.BUTTON_TEXT)));
+             fab.setRippleColor(ColorUtils.setAlphaComponent(frame, 77));

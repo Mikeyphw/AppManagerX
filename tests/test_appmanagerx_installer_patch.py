@@ -6,6 +6,7 @@ The fixture deliberately reads worktree bytes: Devtool validates the staged
 payload before committing, and hosted CI may use a shallow checkout.
 """
 import hashlib
+import json
 import tempfile
 import unittest
 import xml.etree.ElementTree as ET
@@ -44,9 +45,10 @@ class InstallerPatchTests(unittest.TestCase):
         cls.repo.mkdir()
         cls.catalog = (ROOT / patches.CATALOG).read_bytes()
         features = patches.load_catalog(cls.catalog)
-        if len(features) != 1 or features[0]['id'] != FEATURE or len(features[0]['patches']) != 1:
-            raise AssertionError('Expected exactly the reviewed installer feature and atomic payload')
-        cls.feature = features[0]
+        selected = [f for f in features if f['id'] == FEATURE]
+        if len(selected) != 1 or len(selected[0]['patches']) != 1:
+            raise AssertionError('Expected the reviewed installer feature and atomic payload')
+        cls.feature = selected[0]
         cls.patch = cls.feature['patches'][0]
         if set(cls.patch['changes']) != EXPECTED or cls.patch['file'] != PAYLOAD:
             raise AssertionError('Installer patch inventory drift')
@@ -64,7 +66,8 @@ class InstallerPatchTests(unittest.TestCase):
         for path in (patches.CATALOG, PAYLOAD):
             target = cls.repo / path
             target.parent.mkdir(parents=True, exist_ok=True)
-            target.write_bytes((ROOT / path).read_bytes())
+            target.write_bytes((ROOT / path).read_bytes() if path != patches.CATALOG else
+                               json.dumps({'schema': 'appmanagerx.patch-catalog.v1', 'features': selected}).encode())
         (cls.repo / 'unrelated.txt').write_text('preserve\n')
         sync.git(cls.repo, 'add', '-A')
         sync.git(cls.repo, 'commit', '-qm', 'actual unpatched fixture')
