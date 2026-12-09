@@ -7,6 +7,7 @@ import static com.google.android.material.theme.overlay.MaterialThemeOverlay.wra
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.content.res.TypedArray;
 import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Build;
@@ -15,7 +16,6 @@ import android.os.Parcel;
 import android.os.Parcelable;
 import android.text.TextUtils;
 import android.util.AttributeSet;
-import android.util.TypedValue;
 import android.view.Menu;
 import android.view.MenuInflater;
 import android.view.MenuItem;
@@ -28,7 +28,6 @@ import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StyleRes;
-import androidx.appcompat.content.res.AppCompatResources;
 import androidx.appcompat.view.SupportMenuInflater;
 import androidx.appcompat.view.menu.MenuBuilder;
 import androidx.appcompat.view.menu.MenuItemImpl;
@@ -567,17 +566,22 @@ public class MultiSelectionActionsView extends LinearLayoutCompat implements Men
 
     @Nullable
     public ColorStateList createDefaultColorStateList(int baseColorThemeAttr) {
-        final TypedValue value = new TypedValue();
-        if (!getContext().getTheme().resolveAttribute(baseColorThemeAttr, value, true)) {
+        // A theme may resolve to a literal color (resourceId == 0) or a selector.
+        // TypedArray handles both representations without a resource-ID lookup.
+        ColorStateList baseColor;
+        ColorStateList primary;
+        TypedArray colors = getContext().obtainStyledAttributes(new int[]{
+                baseColorThemeAttr, androidx.appcompat.R.attr.colorPrimary});
+        try {
+            baseColor = colors.getColorStateList(0);
+            primary = colors.getColorStateList(1);
+        } finally {
+            colors.recycle();
+        }
+        if (baseColor == null || primary == null) {
             return null;
         }
-        ColorStateList baseColor = AppCompatResources.getColorStateList(getContext(), value.resourceId);
-        if (!getContext()
-                .getTheme()
-                .resolveAttribute(androidx.appcompat.R.attr.colorPrimary, value, true)) {
-            return null;
-        }
-        int colorPrimary = value.data;
+        int colorPrimary = primary.getDefaultColor();
         int defaultColor = baseColor.getDefaultColor();
         return new ColorStateList(
                 new int[][]{DISABLED_STATE_SET, CHECKED_STATE_SET, EMPTY_STATE_SET},

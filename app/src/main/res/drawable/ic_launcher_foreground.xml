@@ -1,18 +1,18 @@
-<!-- SPDX-License-Identifier: GPL-3.0-or-later OR CC-BY-SA-4.0 -->
-<!-- Fork (白い熊, 2026-11-15): the launcher mark is the kanji 応 of 応用管理, traced as a yellow
-     outline on black. The outline is the glyph of Source Han Serif JP Heavy (SIL Open Font
-     License 1.1), scaled to 60 of the 108 viewport units so it stays inside the adaptive-icon
-     safe zone. The splash logo is a layer list over this same drawable. -->
-<vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="108dp"
-    android:height="108dp"
-    android:viewportWidth="108"
-    android:viewportHeight="108">
-    <path
-        android:pathData="M43.16 51.86H43.83Q45.97 56.35 46.43 59.99Q46.88 63.62 46.14 66.3Q45.39 68.97 43.89 70.59Q42.85 71.78 41.37 72.06Q39.89 72.33 38.51 71.77Q37.14 71.2 36.4 69.83Q36.13 69.4 36.01 68.82Q34.51 72.91 31.76 76.73Q29.01 80.55 24.49 83.67L24 83.21Q26.69 78.14 27.88 72.32Q29.07 66.5 29.35 60.51Q29.62 54.52 29.62 48.99V31.02L40.01 34.54H51.22V24.33L62.62 25.16Q62.53 25.8 62.07 26.26Q61.61 26.72 60.3 26.96V34.54H71.3L75.7 28.52Q75.7 28.52 76.49 29.19Q77.28 29.86 78.52 30.9Q79.76 31.94 81.09 33.12Q82.42 34.29 83.52 35.3Q83.24 36.28 81.68 36.28H38.7V48.99Q38.7 52.47 38.48 56.44Q38.27 60.42 37.32 64.45Q37.57 64.2 37.84 63.98Q38.12 63.75 38.39 63.5Q39.52 62.55 40.65 60.77Q41.78 58.98 42.51 56.67Q43.25 54.37 43.16 51.86ZM71.63 64.27 71.88 73.28Q73.46 74.01 73.98 74.84Q74.5 75.66 74.5 76.82Q74.5 79.45 71.78 80.73Q69.07 82.02 62.1 82.02H56.97Q53.7 82.02 51.96 81.41Q50.21 80.79 49.56 79.22Q48.9 77.65 48.9 74.78V45.69L58.34 46.48Q56.72 44.38 54.71 42.53Q52.69 40.68 50.67 39.43L51.1 38.97Q56.72 38.75 60.3 39.81Q63.87 40.86 65.7 42.6Q67.54 44.35 67.9 46.22Q68.27 48.1 67.51 49.59Q66.74 51.07 65.11 51.63Q63.47 52.2 61.3 51.25Q60.91 50.36 60.37 49.43Q59.84 48.5 59.17 47.55Q58.68 48.13 57.55 48.32V72.45Q57.55 73.22 57.9 73.49Q58.25 73.77 59.29 73.77H63.17H66.16Q66.68 73.74 67.05 73.54Q67.42 73.34 67.81 72.82Q68.36 71.93 69.2 69.58Q70.04 67.23 70.99 64.27ZM70.32 51.92 70.81 51.49Q76.46 53.94 79.45 56.81Q82.45 59.68 83.39 62.49Q84.34 65.3 83.81 67.6Q83.27 69.89 81.84 71.19Q80.4 72.48 78.6 72.35Q76.8 72.21 75.24 70.13Q75.3 67.66 74.92 64.45Q74.53 61.24 73.43 57.94Q72.33 54.64 70.32 51.92Z"
-        android:strokeWidth="2.4"
-        android:strokeColor="#FFFF00"
-        android:strokeLineCap="round"
-        android:strokeLineJoin="round"
-        android:fillColor="#000000"/>
+<!-- Generated from app/branding SVGs; do not hand edit. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp" android:viewportWidth="108" android:viewportHeight="108">
+    <group android:translateX="19.8" android:translateY="19.8" android:scaleX=".95" android:scaleY=".95">
+        <path android:pathData="M23 18 17 8 M49 18 55 8" android:fillColor="#000000" android:strokeColor="#9EF5B3" android:strokeWidth="4.5" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M14 33 A22 22 0 0 1 58 33 Z" android:fillColor="#9EF5B3" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M23.3 25.0 A2.7 2.7 0 1 0 28.7 25.0 A2.7 2.7 0 1 0 23.3 25.0 Z" android:fillColor="#143D2B" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M43.3 25.0 A2.7 2.7 0 1 0 48.7 25.0 A2.7 2.7 0 1 0 43.3 25.0 Z" android:fillColor="#143D2B" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M9.0 37.0 H9.0 A3.0 3.0 0 0 1 12.0 40.0 V52.0 A3.0 3.0 0 0 1 9.0 55.0 H9.0 A3.0 3.0 0 0 1 6.0 52.0 V40.0 A3.0 3.0 0 0 1 9.0 37.0 Z" android:fillColor="#9EF5B3" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M63.0 37.0 H63.0 A3.0 3.0 0 0 1 66.0 40.0 V52.0 A3.0 3.0 0 0 1 63.0 55.0 H63.0 A3.0 3.0 0 0 1 60.0 52.0 V40.0 A3.0 3.0 0 0 1 63.0 37.0 Z" android:fillColor="#9EF5B3" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M25.0 54.0 H25.0 A4.0 4.0 0 0 1 29.0 58.0 V62.0 A4.0 4.0 0 0 1 25.0 66.0 H25.0 A4.0 4.0 0 0 1 21.0 62.0 V58.0 A4.0 4.0 0 0 1 25.0 54.0 Z" android:fillColor="#9EF5B3" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M47.0 54.0 H47.0 A4.0 4.0 0 0 1 51.0 58.0 V62.0 A4.0 4.0 0 0 1 47.0 66.0 H47.0 A4.0 4.0 0 0 1 43.0 62.0 V58.0 A4.0 4.0 0 0 1 47.0 54.0 Z" android:fillColor="#9EF5B3" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M16 37 H56 V52 Q56 59 49 59 H23 Q16 59 16 52 Z" android:fillColor="#9EF5B3" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M28.0 40.0 H32.0 A2.0 2.0 0 0 1 34.0 42.0 V45.0 A2.0 2.0 0 0 1 32.0 47.0 H28.0 A2.0 2.0 0 0 1 26.0 45.0 V42.0 A2.0 2.0 0 0 1 28.0 40.0 Z" android:fillColor="#143D2B" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M40.0 40.0 H44.0 A2.0 2.0 0 0 1 46.0 42.0 V45.0 A2.0 2.0 0 0 1 44.0 47.0 H40.0 A2.0 2.0 0 0 1 38.0 45.0 V42.0 A2.0 2.0 0 0 1 40.0 40.0 Z" android:fillColor="#143D2B" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M28.0 50.0 H32.0 A2.0 2.0 0 0 1 34.0 52.0 V55.0 A2.0 2.0 0 0 1 32.0 57.0 H28.0 A2.0 2.0 0 0 1 26.0 55.0 V52.0 A2.0 2.0 0 0 1 28.0 50.0 Z" android:fillColor="#143D2B" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        <path android:pathData="M40.0 50.0 H44.0 A2.0 2.0 0 0 1 46.0 52.0 V55.0 A2.0 2.0 0 0 1 44.0 57.0 H40.0 A2.0 2.0 0 0 1 38.0 55.0 V52.0 A2.0 2.0 0 0 1 40.0 50.0 Z" android:fillColor="#143D2B" android:strokeLineCap="round" android:strokeLineJoin="round" />
+    </group>
 </vector>

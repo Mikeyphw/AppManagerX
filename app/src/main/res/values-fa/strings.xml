@@ -1232,9 +1232,9 @@
     <string name="module_name">نام ماژول</string>
     <string name="xposed_module_info">درباره ماژول Xposed</string>
     <string name="action_lock_app">قفل</string>
-    <string name="app_manager_is_unlocked">قفل 白い熊 応用管理 باز شده</string>
+    <string name="app_manager_is_unlocked">قفل App Manager باز شده</string>
     <string name="tap_to_open_notification_settings">برای پنهان سازی ضربه بزنید</string>
-    <string name="app_manager_is_running">白い熊 応用管理 در حال اجرا است</string>
+    <string name="app_manager_is_running">App Manager در حال اجرا است</string>
     <string name="screen_time">زمان صفحه</string>
     <string name="filter_frozen_apps">برنامه های منجمد</string>
     <string name="file_open_with_os_default_dialog">بازکردن با پیشفرض سیستم عامل</string>

@@ -688,3 +688,27 @@ signing, device acceptance, monotonic version policy, release publication and
 CI24 acceptance remain separate. The first installation over another signer
 normally requires removal of the original package; do not erase user data
 without a verified backup. Ordinary Tests and Lint remain unsigned and unchanged.
+
+### M08A-HF01 — Startup inflation and robot branding
+
+Owner reported a `Resources$NotFoundException: Resource ID #0x0` during
+`MultiSelectionActionsView` inflation in the signed candidate. Theme attributes
+can hold inline colors as well as selectors. Resolve both colors through a
+recycled `TypedArray`, preserving disabled, checked, and default states.
+
+The three owner-approved robot SVGs are retained unchanged in `app/branding/`.
+Generate Android vectors with `python3 -B app/branding/generate.py`; `--legacy`
+requires CairoSVG and Pillow and regenerates density PNGs and the API 21–23
+splash fallback. Adaptive/themed launcher, legacy launcher and notification
+resources, and the native splash mark are bound to the same visual identity.
+The full portrait artwork is displayed with fit-center during authentication,
+leaving live status and version fields visible; Android's system splash uses
+the centered mark rather than a full-screen image. The separate file-manager
+shortcut icon is unchanged. The release label is App Manager; preview label,
+package IDs, certificate pin, companion identities and installer semantics are
+unchanged. UI protection now includes the new reviewed resources; optional
+installer patch pre/postimages are rebound only for the renamed string file.
+
+Local source tests are separate from hosted APK builds, Robolectric UI
+inflation, physical Android startup, visual acceptance and signed release
+qualification.

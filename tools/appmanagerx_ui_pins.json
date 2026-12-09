@@ -1,8 +1,28 @@
 {
   "inventory_commit": "322782f7c3e39526db779186c41e3205078690d2",
   "paths": {
+    "app/branding/app-icon.svg": {
+      "blob": "afb0a71280af01781c14a0793b3cc11b000df5ae",
+      "mode": "100644"
+    },
+    "app/branding/generate.py": {
+      "blob": "4602c0b5a2559e3dc74738c8be3931fc8ad976e9",
+      "mode": "100644"
+    },
+    "app/branding/source-sha256.json": {
+      "blob": "ac8679db1835899fe515a68bd86971724627d573",
+      "mode": "100644"
+    },
+    "app/branding/splash.svg": {
+      "blob": "f5e4d7e047adacce51e66aba5a92fcc052892806",
+      "mode": "100644"
+    },
+    "app/branding/status-bar-icon.svg": {
+      "blob": "4598bedb8deec37cb855e838d9bfa3eb25806efa",
+      "mode": "100644"
+    },
     "app/build.gradle": {
-      "blob": "67888ace329b4ea0771c6961ad76448e01462639",
+      "blob": "46637a861d18943dfc1ea3e81966d13d8fad79af",
       "mode": "100644"
     },
     "app/proguard-rules.pro": {
@@ -16,6 +36,10 @@
     "app/src/debug/java/io/github/muntashirakon/AppManager/debug/R.java": null,
     "app/src/main/AndroidManifest.xml": {
       "blob": "03b8619d87d314364187be4222c82b916702488d",
+      "mode": "100644"
+    },
+    "app/src/main/ic_launcher-playstore.png": {
+      "blob": "d803232e4a40d818881fa8d5e758907a9f5213d1",
       "mode": "100644"
     },
     "app/src/main/java/io/github/muntashirakon/AppManager/PerProcessActivity.java": {
@@ -418,12 +442,60 @@
       "blob": "570d83208dd13e7e347a3d81f9dab77361ee2f5b",
       "mode": "100644"
     },
+    "app/src/main/res/drawable-anydpi-v24/ic_amx_splash_artwork.xml": {
+      "blob": "748183ab1edef5952f2ea80081416feb9e6deff8",
+      "mode": "100644"
+    },
+    "app/src/main/res/drawable-anydpi-v24/ic_default_notification.xml": {
+      "blob": "adbf9d728421763a5f452209564b23edbb955502",
+      "mode": "100644"
+    },
+    "app/src/main/res/drawable-hdpi/ic_default_notification.png": {
+      "blob": "1907b2fd6f2ef257fac6e347687347589880001c",
+      "mode": "100644"
+    },
+    "app/src/main/res/drawable-mdpi/ic_default_notification.png": {
+      "blob": "c89b6f4d7dba444ff03d336cefd20aabd49bf33b",
+      "mode": "100644"
+    },
+    "app/src/main/res/drawable-nodpi/ic_amx_splash_artwork.png": {
+      "blob": "205d1007cee87b6e2953c0e78e9527c902dbb7e8",
+      "mode": "100644"
+    },
+    "app/src/main/res/drawable-xhdpi/ic_default_notification.png": {
+      "blob": "354f2fdeb5c2a701626b7e6250850a94f4d30da6",
+      "mode": "100644"
+    },
+    "app/src/main/res/drawable-xxhdpi/ic_default_notification.png": {
+      "blob": "0ff13d5c17339cf2e11c3c19937e86cac885145d",
+      "mode": "100644"
+    },
     "app/src/main/res/drawable/amx_toolbar_popup_dark.xml": {
       "blob": "e0a78f3cf60112f3b4e5f52a47744733f6eb7699",
       "mode": "100644"
     },
     "app/src/main/res/drawable/amx_toolbar_popup_light.xml": {
       "blob": "70792cc35dccbac9bc1f4ddf6b0f5e8a6d061347",
+      "mode": "100644"
+    },
+    "app/src/main/res/drawable/ic_amx_launcher_background.xml": {
+      "blob": "73cfb83dbf4d3ac5f82a11ede78c37f389b21f6e",
+      "mode": "100644"
+    },
+    "app/src/main/res/drawable/ic_amx_launcher_monochrome.xml": {
+      "blob": "3b1bb66b799e10bec04f4ce6014f78a2a22ff6d5",
+      "mode": "100644"
+    },
+    "app/src/main/res/drawable/ic_launcher_foreground.xml": {
+      "blob": "9e58d1a68a41e11399649cb226da93c844e200a7",
+      "mode": "100644"
+    },
+    "app/src/main/res/drawable/ic_splash_logo.xml": {
+      "blob": "9e58d1a68a41e11399649cb226da93c844e200a7",
+      "mode": "100644"
+    },
+    "app/src/main/res/layout/activity_authentication.xml": {
+      "blob": "2e64df55902edd2841858aa143c7f64071be857b",
       "mode": "100644"
     },
     "app/src/main/res/layout/activity_main.xml": {
@@ -442,12 +514,268 @@
       "blob": "05634c98b94d527e5dab7008864671f5c109242a",
       "mode": "100644"
     },
+    "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml": {
+      "blob": "4b905ab18533320968ba34123b071433bffec5f3",
+      "mode": "100644"
+    },
+    "app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml": {
+      "blob": "4b905ab18533320968ba34123b071433bffec5f3",
+      "mode": "100644"
+    },
+    "app/src/main/res/mipmap-hdpi/ic_launcher.png": {
+      "blob": "57f3da522a1b6bf8a1d7226d01835d62afd0dab9",
+      "mode": "100644"
+    },
+    "app/src/main/res/mipmap-hdpi/ic_launcher_round.png": {
+      "blob": "e4f391478b3e21577454d64d78aceda14a3b67ef",
+      "mode": "100644"
+    },
+    "app/src/main/res/mipmap-mdpi/ic_launcher.png": {
+      "blob": "0354395f8819878842774a3e560fa267ee21113e",
+      "mode": "100644"
+    },
+    "app/src/main/res/mipmap-mdpi/ic_launcher_round.png": {
+      "blob": "6a9d1545d6cc629ce93c08c40e80b1587c32aa9e",
+      "mode": "100644"
+    },
+    "app/src/main/res/mipmap-xhdpi/ic_launcher.png": {
+      "blob": "c5ab4f90dd8607f3bff34a32b6a43fd5fabf224b",
+      "mode": "100644"
+    },
+    "app/src/main/res/mipmap-xhdpi/ic_launcher_round.png": {
+      "blob": "58feb7e3ae264c68081e6d3d94d34cd0febb79f6",
+      "mode": "100644"
+    },
+    "app/src/main/res/mipmap-xxhdpi/ic_launcher.png": {
+      "blob": "96e93d4806d63bd6f6052d7241741a8f4e8368db",
+      "mode": "100644"
+    },
+    "app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png": {
+      "blob": "d893dfe76e84e217a907a37d7fc0b4d1f827e878",
+      "mode": "100644"
+    },
+    "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png": {
+      "blob": "f49f0c4cf1acfb356d2de08ab8f1af5dffe7b0a9",
+      "mode": "100644"
+    },
+    "app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png": {
+      "blob": "b62e08b191626f0bebcca1816a6c6de629c7c5e7",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-ar/strings.xml": {
+      "blob": "a25af08b02b9b731ac50f73766f20c44f3e5a89d",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-cs-rCZ/strings.xml": {
+      "blob": "8dffad73386ab7217d22148b1939ff37450c425f",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-cs/disclaimer.xml": {
+      "blob": "03587ad9e5ef1227feef94ff3012d80297c30992",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-da/strings.xml": {
+      "blob": "1022cf77202c16e210b2c865771212600052bb88",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-de/disclaimer.xml": {
+      "blob": "54b2d9709e36b1e9ec2191d4b3ac95d1c2b794dc",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-de/strings.xml": {
+      "blob": "3983a23d6ed953ad89073a945a4f9728133e3181",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-el/disclaimer.xml": {
+      "blob": "24b8279046325c60531698f783dcee4064358dc1",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-eo/disclaimer.xml": {
+      "blob": "d33fee24b8a20bd3067e8fd1e4a9308ab3d45061",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-es-rES/strings.xml": {
+      "blob": "47d20c408924c2d503ed261450fe4a11cb21eafc",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-es/disclaimer.xml": {
+      "blob": "fa5ae0ca94b60ba6c1c28d3b9c7f9dcd310ecddd",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-fa/disclaimer.xml": {
+      "blob": "00b6694de68cd2de3168c6b56bc529aa7babf499",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-fa/strings.xml": {
+      "blob": "e39bd884473d4f0742af719c38a017c6c2768b89",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-fr/disclaimer.xml": {
+      "blob": "5ef95d2b9cc87c57bedda995484a5724b1ccf2ea",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-fr/strings.xml": {
+      "blob": "70c182bdf78b3b27c6b7bd84650c5ea4129662cf",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-hi/strings.xml": {
+      "blob": "e07eb73b124595f3d20f286e0be44e3eed670a85",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-hu/disclaimer.xml": {
+      "blob": "c7517e9bf717e2affee29cdfbefde1aeb8068424",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-hu/strings.xml": {
+      "blob": "f10124803fe51baa3746cb243d7ca09763729e1c",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-in-rID/disclaimer.xml": {
+      "blob": "501fa1d388ef726de43e1c83f3f26fbf77dcf62a",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-in-rID/strings.xml": {
+      "blob": "0c2cb350ffed7304211905b3f3929d8cad5a0b7f",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-it-rIT/disclaimer.xml": {
+      "blob": "2f1689d5efa68d79eb8bd2d9c078ba6cfb00c6c3",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-it-rIT/strings.xml": {
+      "blob": "1a3cef97365c4a60bb678dc07dfaccca35f1aa4c",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-iw/disclaimer.xml": {
+      "blob": "ae2a7d533a96de8f9334ba961f7d2f1fd959dc63",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-ja/disclaimer.xml": {
+      "blob": "8c932d5f8c7cfe435707f30b9be147f7e16042af",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-ja/strings.xml": {
+      "blob": "b31e48a84dd73796dfb13a7cf091a3545da7af5c",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-ja/strings_fork.xml": {
+      "blob": "e441aeb8f2f86acae8f36a0442098d5d5b13a257",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-ko/strings.xml": {
+      "blob": "1fd551c655d2d8f3fa40818fefaaef99cf5f1ea9",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-lv/disclaimer.xml": {
+      "blob": "675893e0469b10c7a90bca55dcc3ab99f74dcb3b",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-lv/strings.xml": {
+      "blob": "4818b2bc9e40a6c4a8875c7d871f25d67b6b1735",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-nb-rNO/disclaimer.xml": {
+      "blob": "80853a68865982c6e3ac75b721a3b149479eed04",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-nb-rNO/strings.xml": {
+      "blob": "cc873541d1e121c19016f8697d4bd8675068ccd1",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-nl/disclaimer.xml": {
+      "blob": "5d1c3e9cf71d04380eb69ce828cb14504e917319",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-nl/strings.xml": {
+      "blob": "66fd06fd83f6e26933645b8fc5d6f70be000e131",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-pl/strings.xml": {
+      "blob": "76d3b17d6d5086a406cd4d4394b3108d742120e1",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-pt-rBR/disclaimer.xml": {
+      "blob": "2a3c45d781b47300522fd172c1fdbe880cdaee78",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-pt-rBR/strings.xml": {
+      "blob": "71be58011bcb06dad68e4394a83d3f8a51920cb5",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-pt/disclaimer.xml": {
+      "blob": "19918d6bbcefc311fd5c922b09d8373830bdb01e",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-pt/strings.xml": {
+      "blob": "966a77cd86f20fa58955a2251d59f6f3245c9473",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-ro/disclaimer.xml": {
+      "blob": "037cad81be36b8928ca8f886d71fc0fb93da11ea",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-ro/strings.xml": {
+      "blob": "f9f793ec4dc5a0c38521db797942bada685ca36a",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-ru-rRU/disclaimer.xml": {
+      "blob": "1b51677ae5faba102b954bd861d85a8926e12f4f",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-ru-rRU/strings.xml": {
+      "blob": "a51201bd744781ce10359d17bb3ae3100df18de2",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-sq/disclaimer.xml": {
+      "blob": "e9153a5a8841e5853cbd5ee7cf780e15dbe3ed4d",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-sv/strings.xml": {
+      "blob": "661488d6b04d95370de142ff37b883db4b25956a",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-tr-rTR/disclaimer.xml": {
+      "blob": "cef94e9bcd984192205e38779c4022ec889f45f7",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-tr-rTR/strings.xml": {
+      "blob": "ab344f9021d6d5bd0934a6ce2bcd470115b2aadf",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-uk-rUA/strings.xml": {
+      "blob": "44224918b47e9779a48441cc8d5f06c1fbe84b9f",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-uk/disclaimer.xml": {
+      "blob": "8aa588a0a4f83a410e15e472eaf334faefe2f5ed",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-vi/strings.xml": {
+      "blob": "c46c45ba144b5667759ffeba75f5b86110ebad14",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-zh-rCN/disclaimer.xml": {
+      "blob": "c7942bfcd71fef9337adddc457c0b7918f9efac0",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-zh-rCN/strings.xml": {
+      "blob": "d955870a9f9cac6ca02df8788b3e37214c61f295",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-zh-rTW/disclaimer.xml": {
+      "blob": "9b069dfff569308b486441a2e03e3af1fa2e5628",
+      "mode": "100644"
+    },
+    "app/src/main/res/values-zh-rTW/strings.xml": {
+      "blob": "a6bebdbb087b3a2ae38b4fc75b65722e6761b63e",
+      "mode": "100644"
+    },
     "app/src/main/res/values/amx_app_pane.xml": {
       "blob": "2059a41293393bc99e163ac1dfdc0eaac39e7caa",
       "mode": "100644"
     },
     "app/src/main/res/values/amx_app_theme.xml": {
-      "blob": "f325e29f214378fbc4531a836eb239a02fa209f1",
+      "blob": "dc13bd7e14a6c8631973efd0e3162d580dd258ee",
       "mode": "100644"
     },
     "app/src/main/res/values/amx_dialogs_menus.xml": {
@@ -462,12 +790,16 @@
       "blob": "3eaf69449206035c67d88a3d351cae5c954e425e",
       "mode": "100644"
     },
+    "app/src/main/res/values/ic_launcher_background.xml": {
+      "blob": "58e7619f2b4c4301f4bc994919815d5748d35a40",
+      "mode": "100644"
+    },
     "app/src/main/res/values/strings.xml": {
-      "blob": "807038d0ce5339454809c9a5ff8b87c239b58024",
+      "blob": "51a82eabadaf37b1c1d9fb82e4ce3195ee1af1d0",
       "mode": "100644"
     },
     "app/src/main/res/values/styles.xml": {
-      "blob": "5f6bcc8b81b29b7cc470455f601edd5ec9322e94",
+      "blob": "f7a85a3d0849fa8d9a065b76128986b1547fafec",
       "mode": "100644"
     },
     "app/src/main/res/xml/preferences_appearance.xml": {
@@ -556,6 +888,10 @@
     },
     "app/src/test/java/io/github/muntashirakon/AppManager/utils/appearance/MaterialPaletteTest.java": {
       "blob": "2edc716b170034a199ccf720adf25f6aa9e10de1",
+      "mode": "100644"
+    },
+    "app/src/test/java/io/github/muntashirakon/AppManager/utils/appearance/MultiSelectionInflationTest.java": {
+      "blob": "9135b3cf363ba34c9d60c0efeb2a579921b59bef",
       "mode": "100644"
     },
     "app/src/test/java/io/github/muntashirakon/io/LocalFileOverlayIdentityTest.java": {
@@ -700,6 +1036,10 @@
     },
     "libcore/ui/src/main/java/io/github/muntashirakon/dialog/TextInputDropdownDialogBuilder.java": {
       "blob": "05071e8f803c5b7f90692b0f94bf9ba6a1b8fbd6",
+      "mode": "100644"
+    },
+    "libcore/ui/src/main/java/io/github/muntashirakon/multiselection/MultiSelectionActionsView.java": {
+      "blob": "ea415f16069eb920ea40e0b310aee23c429969d3",
       "mode": "100644"
     },
     "libcore/ui/src/main/res/values/attrs.xml": {

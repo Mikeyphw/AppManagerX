@@ -1,5 +1,4 @@
 <!-- SPDX-License-Identifier: GPL-3.0-or-later OR CC-BY-SA-4.0 -->
 <resources>
-    <!-- Fork: pure black to match the black/yellow theme. -->
-    <color name="ic_launcher_background">#000000</color>
+    <color name="ic_launcher_background">#102C23</color>
 </resources>

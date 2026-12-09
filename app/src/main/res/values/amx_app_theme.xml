@@ -173,8 +173,8 @@
         <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
     </style>
     <style name="AppTheme.AmxSplash.Light" parent="AppTheme.Splash">
-        <item name="windowSplashScreenBackground">#F8FAFC</item>
-        <item name="android:windowBackground">#F8FAFC</item>
+        <item name="windowSplashScreenBackground">#102C23</item>
+        <item name="android:windowBackground">#102C23</item>
         <item name="postSplashScreenTheme">@style/AppTheme.AmxMaterial.Light</item>
     </style>
     <style name="AppTheme.AmxMaterial.Dark.Transparent" parent="AppTheme.AmxMaterial.Dark">
@@ -195,8 +195,8 @@
         <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
     </style>
     <style name="AppTheme.AmxSplash.Dark" parent="AppTheme.Splash">
-        <item name="windowSplashScreenBackground">#202428</item>
-        <item name="android:windowBackground">#202428</item>
+        <item name="windowSplashScreenBackground">#102C23</item>
+        <item name="android:windowBackground">#102C23</item>
         <item name="postSplashScreenTheme">@style/AppTheme.AmxMaterial.Dark</item>
     </style>
     <style name="AppTheme.AmxMaterial.Black.Transparent" parent="AppTheme.AmxMaterial.Black">
@@ -217,8 +217,8 @@
         <item name="android:windowAnimationStyle">@android:style/Animation.Dialog</item>
     </style>
     <style name="AppTheme.AmxSplash.Black" parent="AppTheme.Splash">
-        <item name="windowSplashScreenBackground">#000000</item>
-        <item name="android:windowBackground">#000000</item>
+        <item name="windowSplashScreenBackground">#102C23</item>
+        <item name="android:windowBackground">#102C23</item>
         <item name="postSplashScreenTheme">@style/AppTheme.AmxMaterial.Black</item>
     </style>
 </resources>

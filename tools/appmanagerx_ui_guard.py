@@ -49,6 +49,96 @@ IDENTITY_PATHS = tuple(JAVA + path for path in (
 )
 
 
+# Reviewed runtime correction and robot branding resources, independent of M05 history.
+BRANDING_PATHS = (
+    'app/branding/app-icon.svg',
+    'app/branding/generate.py',
+    'app/branding/source-sha256.json',
+    'app/branding/splash.svg',
+    'app/branding/status-bar-icon.svg',
+    'app/src/main/ic_launcher-playstore.png',
+    'app/src/main/res/drawable-anydpi-v24/ic_amx_splash_artwork.xml',
+    'app/src/main/res/drawable-anydpi-v24/ic_default_notification.xml',
+    'app/src/main/res/drawable-hdpi/ic_default_notification.png',
+    'app/src/main/res/drawable-mdpi/ic_default_notification.png',
+    'app/src/main/res/drawable-nodpi/ic_amx_splash_artwork.png',
+    'app/src/main/res/drawable-xhdpi/ic_default_notification.png',
+    'app/src/main/res/drawable-xxhdpi/ic_default_notification.png',
+    'app/src/main/res/drawable/ic_amx_launcher_background.xml',
+    'app/src/main/res/drawable/ic_amx_launcher_monochrome.xml',
+    'app/src/main/res/drawable/ic_launcher_foreground.xml',
+    'app/src/main/res/drawable/ic_splash_logo.xml',
+    'app/src/main/res/layout/activity_authentication.xml',
+    'app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml',
+    'app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml',
+    'app/src/main/res/mipmap-hdpi/ic_launcher.png',
+    'app/src/main/res/mipmap-hdpi/ic_launcher_round.png',
+    'app/src/main/res/mipmap-mdpi/ic_launcher.png',
+    'app/src/main/res/mipmap-mdpi/ic_launcher_round.png',
+    'app/src/main/res/mipmap-xhdpi/ic_launcher.png',
+    'app/src/main/res/mipmap-xhdpi/ic_launcher_round.png',
+    'app/src/main/res/mipmap-xxhdpi/ic_launcher.png',
+    'app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png',
+    'app/src/main/res/mipmap-xxxhdpi/ic_launcher.png',
+    'app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png',
+    'app/src/main/res/values-ar/strings.xml',
+    'app/src/main/res/values-cs-rCZ/strings.xml',
+    'app/src/main/res/values-cs/disclaimer.xml',
+    'app/src/main/res/values-da/strings.xml',
+    'app/src/main/res/values-de/disclaimer.xml',
+    'app/src/main/res/values-de/strings.xml',
+    'app/src/main/res/values-el/disclaimer.xml',
+    'app/src/main/res/values-eo/disclaimer.xml',
+    'app/src/main/res/values-es-rES/strings.xml',
+    'app/src/main/res/values-es/disclaimer.xml',
+    'app/src/main/res/values-fa/disclaimer.xml',
+    'app/src/main/res/values-fa/strings.xml',
+    'app/src/main/res/values-fr/disclaimer.xml',
+    'app/src/main/res/values-fr/strings.xml',
+    'app/src/main/res/values-hi/strings.xml',
+    'app/src/main/res/values-hu/disclaimer.xml',
+    'app/src/main/res/values-hu/strings.xml',
+    'app/src/main/res/values-in-rID/disclaimer.xml',
+    'app/src/main/res/values-in-rID/strings.xml',
+    'app/src/main/res/values-it-rIT/disclaimer.xml',
+    'app/src/main/res/values-it-rIT/strings.xml',
+    'app/src/main/res/values-iw/disclaimer.xml',
+    'app/src/main/res/values-ja/disclaimer.xml',
+    'app/src/main/res/values-ja/strings.xml',
+    'app/src/main/res/values-ja/strings_fork.xml',
+    'app/src/main/res/values-ko/strings.xml',
+    'app/src/main/res/values-lv/disclaimer.xml',
+    'app/src/main/res/values-lv/strings.xml',
+    'app/src/main/res/values-nb-rNO/disclaimer.xml',
+    'app/src/main/res/values-nb-rNO/strings.xml',
+    'app/src/main/res/values-nl/disclaimer.xml',
+    'app/src/main/res/values-nl/strings.xml',
+    'app/src/main/res/values-pl/strings.xml',
+    'app/src/main/res/values-pt-rBR/disclaimer.xml',
+    'app/src/main/res/values-pt-rBR/strings.xml',
+    'app/src/main/res/values-pt/disclaimer.xml',
+    'app/src/main/res/values-pt/strings.xml',
+    'app/src/main/res/values-ro/disclaimer.xml',
+    'app/src/main/res/values-ro/strings.xml',
+    'app/src/main/res/values-ru-rRU/disclaimer.xml',
+    'app/src/main/res/values-ru-rRU/strings.xml',
+    'app/src/main/res/values-sq/disclaimer.xml',
+    'app/src/main/res/values-sv/strings.xml',
+    'app/src/main/res/values-tr-rTR/disclaimer.xml',
+    'app/src/main/res/values-tr-rTR/strings.xml',
+    'app/src/main/res/values-uk-rUA/strings.xml',
+    'app/src/main/res/values-uk/disclaimer.xml',
+    'app/src/main/res/values-vi/strings.xml',
+    'app/src/main/res/values-zh-rCN/disclaimer.xml',
+    'app/src/main/res/values-zh-rCN/strings.xml',
+    'app/src/main/res/values-zh-rTW/disclaimer.xml',
+    'app/src/main/res/values-zh-rTW/strings.xml',
+    'app/src/main/res/values/ic_launcher_background.xml',
+    'app/src/test/java/io/github/muntashirakon/AppManager/utils/appearance/MultiSelectionInflationTest.java',
+    'libcore/ui/src/main/java/io/github/muntashirakon/multiselection/MultiSelectionActionsView.java',
+)
+
+
 def identity_input(path):
     """Recognize additional build inputs/manifest overlays introduced upstream."""
     name = path.rsplit('/', 1)[-1]
@@ -87,7 +177,8 @@ CONTROLS = (MANIFEST, 'tools/appmanagerx_ui_guard.py', 'tools/appmanagerx_sync.p
             'tools/appmanagerx_dual_build.py', 'tests/test_appmanagerx_dual_build.py',
             'tools/appmanagerx_reconcile.py', 'tests/test_appmanagerx_reconcile.py',
             'tests/test_appmanagerx_identity.py', 'tests/probe_appmanagerx_automation.py',
-            'tools/appmanagerx_release_identity.py', 'tests/test_appmanagerx_release_identity.py')
+            'tools/appmanagerx_release_identity.py', 'tests/test_appmanagerx_release_identity.py',
+            'tests/test_appmanagerx_branding.py')
 OID = re.compile(r'[0-9a-f]{40}\Z')
 
 
@@ -105,7 +196,7 @@ def unique_pairs(pairs):
 
 
 def safe_path(path):
-    if (not isinstance(path, str) or not (path.startswith(PREFIXES) or path in IDENTITY_PATHS or identity_input(path))
+    if (not isinstance(path, str) or not (path.startswith(PREFIXES) or path in IDENTITY_PATHS or path in BRANDING_PATHS or identity_input(path))
             or any(c in path for c in ('\\', '\x00', '\n', '\r'))
             or any(x in ('', '.', '..') for x in path.split('/'))
             or str(PurePosixPath(path)) != path):
@@ -189,7 +280,7 @@ def historical_inventory(repo, git):
 def required_inventory(repo, git, current=None):
     # Derive the immutable historical set independently. Baseline build inputs
     # cannot be dropped merely by deleting them from the current checkout.
-    return (historical_inventory(repo, git) | set(IDENTITY_PATHS)
+    return (historical_inventory(repo, git) | set(IDENTITY_PATHS) | set(BRANDING_PATHS)
             | identity_inventory(entries(repo, M05, git))
             | identity_inventory(current or {}))
 

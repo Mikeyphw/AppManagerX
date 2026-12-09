@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24">
+<title>App Manager notification icon</title>
+<g fill="#FFFFFF" stroke-linecap="round">
+<path d="M8 5.3 6.3 2.8 M16 5.3 17.7 2.8" fill="none" stroke="#FFFFFF" stroke-width="1.5"/>
+<path fill-rule="evenodd" d="M4.5 10 A7.5 7.5 0 0 1 19.5 10 Z M9.5 7.4 A.9 .9 0 1 0 7.7 7.4 A.9 .9 0 1 0 9.5 7.4 Z M16.3 7.4 A.9 .9 0 1 0 14.5 7.4 A.9 .9 0 1 0 16.3 7.4 Z"/>
+<path fill-rule="evenodd" d="M5 11.5 H19 V18 Q19 19.5 17.5 19.5 H16.5 V21 A1.5 1.5 0 0 1 13.5 21 V19.5 H10.5 V21 A1.5 1.5 0 0 1 7.5 21 V19.5 H6.5 Q5 19.5 5 18 Z M8.5 13 H11 V15.5 H8.5 Z M13 13 H15.5 V15.5 H13 Z M8.5 16.5 H11 V19 H8.5 Z M13 16.5 H15.5 V19 H13 Z"/>
+<rect x="1.5" y="11.5" width="2.2" height="7" rx="1.1"/><rect x="20.3" y="11.5" width="2.2" height="7" rx="1.1"/>
+</g></svg>

@@ -135,11 +135,11 @@
             },
             "app/src/main/res/values/strings.xml": {
               "after": {
-                "blob": "d58b2fe575cb901b3d7a567cc337197c79c14a56",
+                "blob": "4e1a700a61e3855f0096360157ee902cd32c0ea0",
                 "mode": "100644"
               },
               "before": {
-                "blob": "807038d0ce5339454809c9a5ff8b87c239b58024",
+                "blob": "51a82eabadaf37b1c1d9fb82e4ce3195ee1af1d0",
                 "mode": "100644"
               }
             },
@@ -172,7 +172,7 @@
             }
           },
           "file": "patches/optional-apk-cleanup/0001-installer-cleanup.patch",
-          "sha256": "04e1d75510f1522c67e9dc093388ffbdaafe7efb3f589f27af963c31512bbc09"
+          "sha256": "3d21dab97e2d9cf7bddf424f7282a8a5aab4b809429ea370af1fae4a87484aac"
         }
       ]
     }

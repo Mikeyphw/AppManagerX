@@ -79,7 +79,7 @@ android {
         release {
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
-            resValue "string", "app_name", "白い熊 応用管理"
+            resValue "string", "app_name", "App Manager"
         }
         debug {
             applicationIdSuffix '.appmanagerx.debug'
